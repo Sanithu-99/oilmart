@@ -1,0 +1,321 @@
+{
+  "assets": {
+    "motor-oil": {
+      "url": "/images/products/representative/motor-oil.webp",
+      "alt": "Motor oil - representative category photograph",
+      "width": 788,
+      "height": 1098,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Motor_oil.JPG",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "originally Interiot; retouched by Where next Columbus?; brand name removed by H Padleckas",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Motor_oil.JPG",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Motor_oil.JPG"
+      }
+    },
+    "coolant": {
+      "url": "/images/products/representative/coolant.webp",
+      "alt": "Antifreeze - representative category photograph",
+      "width": 960,
+      "height": 1200,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Antifreeze.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "dno1967",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Antifreeze.jpg"
+      }
+    },
+    "cleaning": {
+      "url": "/images/products/representative/cleaning.webp",
+      "alt": "Bucket with cleaning products - representative category photograph",
+      "width": 900,
+      "height": 1200,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bucket_with_cleaning_products.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Panamitsu",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bucket_with_cleaning_products.jpg"
+      }
+    },
+    "cloth": {
+      "url": "/images/products/representative/cloth.webp",
+      "alt": "Cloth, microfiber, folding step 01 - representative category photograph",
+      "width": 960,
+      "height": 880,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cloth,_microfiber,_folding_step_01.JPG",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Bjornwireen",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Cloth,_microfiber,_folding_step_01.JPG",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cloth,_microfiber,_folding_step_01.JPG"
+      }
+    },
+    "fuse": {
+      "url": "/images/products/representative/fuse.webp",
+      "alt": "Electrical fuses, plug-in type, different sizes - representative category photograph",
+      "width": 794,
+      "height": 560,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Electrical_fuses,_plug-in_type,_different_sizes.jpeg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "havarhen",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Electrical_fuses,_plug-in_type,_different_sizes.jpeg"
+      }
+    },
+    "knife": {
+      "url": "/images/products/representative/knife.webp",
+      "alt": "Box-cutter - representative category photograph",
+      "width": 1200,
+      "height": 686,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Box-cutter.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Evan-Amos",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Box-cutter.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Box-cutter.jpg"
+      }
+    },
+    "suction-cup": {
+      "url": "/images/products/representative/suction-cup.webp",
+      "alt": "Suction cup 1 - representative category photograph",
+      "width": 960,
+      "height": 720,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Suction_cup_1.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Couch-scratching-cats",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Suction_cup_1.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Suction_cup_1.jpg"
+      }
+    },
+    "grease": {
+      "url": "/images/products/representative/grease.webp",
+      "alt": "Graphite grease - Графитовая смазка - representative category photograph",
+      "width": 960,
+      "height": 640,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Graphite_grease_-_%D0%93%D1%80%D0%B0%D1%84%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D1%81%D0%BC%D0%B0%D0%B7%D0%BA%D0%B0.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Retired electrician",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Graphite_grease_-_%D0%93%D1%80%D0%B0%D1%84%D0%B8%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D1%81%D0%BC%D0%B0%D0%B7%D0%BA%D0%B0.jpg"
+      }
+    },
+    "air-freshener": {
+      "url": "/images/products/representative/air-freshener.webp",
+      "alt": "Car-bokeh-air-freshener (23956581049) - representative category photograph",
+      "width": 960,
+      "height": 640,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Car-bokeh-air-freshener_(23956581049).jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "www.Pixel.la Free Stock Photos",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Car-bokeh-air-freshener_(23956581049).jpg"
+      }
+    },
+    "filter-cutaway": {
+      "url": "/images/products/representative/filter-cutaway.webp",
+      "alt": "Engine oil filter cutaway - representative category photograph",
+      "width": 960,
+      "height": 720,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Engine_oil_filter_cutaway.JPG",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Harrikkamies",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Engine_oil_filter_cutaway.JPG",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Engine_oil_filter_cutaway.JPG"
+      }
+    },
+    "air-filter": {
+      "url": "/images/products/representative/air-filter.webp",
+      "alt": "Air filter for Toyota 1KR-FE - representative category photograph",
+      "width": 960,
+      "height": 640,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Air_filter_for_Toyota_1KR-FE.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Ilya Plekhanov",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Air_filter_for_Toyota_1KR-FE.jpg"
+      }
+    },
+    "battery": {
+      "url": "/images/products/representative/battery.webp",
+      "alt": "Car battery - representative category photograph",
+      "width": 960,
+      "height": 720,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Car_battery.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Azorbli",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Car_battery.jpg"
+      }
+    },
+    "tools": {
+      "url": "/images/products/representative/tools.webp",
+      "alt": "Socket set - representative category photograph",
+      "width": 900,
+      "height": 1200,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Socket_set.jpg",
+      "highResolution": true,
+      "representative": true,
+      "credit": {
+        "author": "Eunosfire986",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Socket_set.jpg"
+      }
+    },
+    "brake": {
+      "url": "/images/products/inventory/caltex-brake-fluid-dot3.webp",
+      "alt": "Caltex DOT 3 brake fluid - representative brake-fluid category photo; brand and pack may differ",
+      "width": 900,
+      "height": 900,
+      "representative": true,
+      "sourceUrl": "https://www.caltex.com/ph/products/caltex-brake-clutch-fluid-dot-3.html",
+      "highResolution": false,
+      "credit": {
+        "author": "Caltex",
+        "license": "Manufacturer product reference",
+        "sourceUrl": "https://www.caltex.com/ph/products/caltex-brake-clutch-fluid-dot-3.html",
+        "licenseUrl": "https://www.caltex.com/ph/products/caltex-brake-clutch-fluid-dot-3.html"
+      }
+    }
+  },
+  "skuAssets": {
+    "INV-C5C98DEFEA": "tools",
+    "INV-0860348163": "tools",
+    "INV-848DB26DA8": "coolant",
+    "INV-BCD0547A5C": "coolant",
+    "INV-EA7E2998C2": "tools",
+    "INV-0E93287FF4": "motor-oil",
+    "INV-1D8D9C43AA": "coolant",
+    "INV-3AF788D56C": "coolant",
+    "INV-11421F6D4B": "coolant",
+    "INV-4DCB48C27E": "coolant",
+    "INV-15B3BE2327": "coolant",
+    "INV-0B098497A9": "coolant",
+    "INV-D452282B03": "coolant",
+    "INV-4762A84EE9": "coolant",
+    "INV-1590B99BF5": "air-filter",
+    "INV-581A3400BC": "air-filter",
+    "INV-3F5B260267": "filter-cutaway",
+    "INV-566B4AD5A8": "filter-cutaway",
+    "INV-C29981FE64": "filter-cutaway",
+    "INV-3AFACCCF12": "filter-cutaway",
+    "INV-A5B65A9BFF": "filter-cutaway",
+    "INV-0E860C5D34": "filter-cutaway",
+    "INV-95AE843141": "filter-cutaway",
+    "INV-0C0101BE6F": "filter-cutaway",
+    "INV-43FF498C59": "filter-cutaway",
+    "INV-0D12FBEA6F": "motor-oil",
+    "INV-0383CFF47E": "motor-oil",
+    "INV-BA5EBDEC74": "filter-cutaway",
+    "INV-66C3EB7E5D": "motor-oil",
+    "INV-4DF4EBE95E": "grease",
+    "INV-92C6B5404E": "motor-oil",
+    "INV-B6F3C5E037": "grease",
+    "INV-DFCFC5CC90": "coolant",
+    "INV-73F5148DA0": "air-freshener",
+    "INV-634234B1C7": "air-freshener",
+    "INV-7207534A45": "air-freshener",
+    "INV-5CFEBEA6CA": "air-freshener",
+    "INV-A9BDEDA545": "air-freshener",
+    "INV-4CF6C3E1EB": "cleaning",
+    "INV-F9FCCB1270": "grease",
+    "INV-2BB631320C": "brake",
+    "INV-C79C0A7CF8": "brake",
+    "INV-8BE93F0978": "motor-oil",
+    "INV-646825FE06": "motor-oil",
+    "INV-B412BA1170": "motor-oil",
+    "INV-89BC5354BB": "motor-oil",
+    "INV-EAECDAA5C2": "air-freshener",
+    "INV-DA54A87A3C": "motor-oil",
+    "INV-3F717B333C": "cleaning",
+    "INV-403F7A5725": "cloth",
+    "INV-0E664A0443": "cloth",
+    "INV-D88D3EC8FE": "cleaning",
+    "INV-C15852AB7C": "cleaning",
+    "INV-C7626178E3": "cleaning",
+    "INV-E9205C2635": "motor-oil",
+    "INV-EF98FEE630": "coolant",
+    "INV-67D807988A": "filter-cutaway",
+    "INV-6A843FC1CF": "filter-cutaway",
+    "INV-DE35501820": "filter-cutaway",
+    "INV-5751A0B879": "motor-oil",
+    "INV-48D2B749D6": "motor-oil",
+    "INV-3E6F44D691": "filter-cutaway",
+    "INV-A16DDB6B74": "motor-oil",
+    "INV-DF32678B91": "motor-oil",
+    "INV-4ECBC5A81D": "motor-oil",
+    "INV-21B2FC5AB7": "cleaning",
+    "INV-169C1F36AF": "motor-oil",
+    "INV-24243DA6A0": "motor-oil",
+    "INV-FD67C8AE3B": "coolant",
+    "INV-217039A6A4": "brake",
+    "INV-67B5E7D73F": "brake",
+    "INV-E20E00F36F": "brake",
+    "INV-865DED790F": "brake",
+    "INV-272092424D": "cleaning",
+    "INV-5AD027B934": "cleaning",
+    "INV-84C4A25B78": "coolant",
+    "INV-A9CD5D6686": "coolant",
+    "INV-F0DC5FC6D4": "brake",
+    "INV-92B1E12837": "cleaning",
+    "INV-7F58985F69": "coolant",
+    "INV-F264C2B76F": "coolant",
+    "INV-7A9F55B80D": "tools",
+    "INV-B0F1EC4BF2": "fuse",
+    "INV-B88F113924": "air-freshener",
+    "INV-3FC48DF292": "air-freshener",
+    "INV-64D92A5F8A": "battery",
+    "INV-A5ECE2CBDC": "battery",
+    "INV-C022AE6286": "battery",
+    "INV-BFB6297DA6": "battery",
+    "INV-69CABEF828": "tools",
+    "INV-3DE84E2535": "cleaning",
+    "INV-B86808E97A": "cleaning",
+    "INV-7C2CC73A79": "cleaning",
+    "INV-73D06B7F19": "cleaning",
+    "INV-5DF0EF1EDF": "cleaning",
+    "INV-414DBABBCD": "motor-oil",
+    "INV-E7E62A327B": "tools",
+    "INV-42C1F7D354": "cloth",
+    "INV-2F5A2C4B6A": "knife",
+    "INV-2E725E2E8E": "tools",
+    "INV-4E2110E2B9": "tools",
+    "INV-119AFDF22D": "tools",
+    "INV-152A5E6E48": "suction-cup",
+    "INV-590EDA3113": "tools",
+    "INV-C34C07AF7B": "tools"
+  }
+}

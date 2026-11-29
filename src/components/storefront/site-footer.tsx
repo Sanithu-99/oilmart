@@ -1,3 +1,4 @@
+import { photoCopy } from "@/lib/i18n/product-photos";
 import Link from "next/link";
 
 import { storeConfig } from "@/lib/config/store";
@@ -23,7 +24,7 @@ export function SiteFooter({ locale, dictionary }: { locale: StoreLocale; dictio
       </section>
     </div>
     <div className="site-container footer-meta"><Link href={`/${locale}`} className="footer-small-wordmark"><span className="footer-small-wordmark-copy"><strong>Saranankara</strong><span>Oil Mart</span></span></Link><p>© {new Date().getFullYear()} {storeConfig.name}. {dictionary.footer.rights}</p></div>
-    <nav className="site-container footer-legal-links" aria-label="Store policies"><Link href={`/${locale}/terms`}>{legalLabels[0]}</Link><Link href={`/${locale}/privacy`}>{legalLabels[1]}</Link></nav>
+    <nav className="site-container footer-legal-links" aria-label="Store policies"><Link href={`/${locale}/terms`}>{legalLabels[0]}</Link><Link href={`/${locale}/privacy`}>{legalLabels[1]}</Link><Link href={`/${locale}/photo-credits`}>{photoCopy(locale).credits}</Link></nav>
     <section className="footer-oil-signoff" aria-label="Interactive Saranankara Oil Mart particle wordmark">
       <span className="footer-oil-content">
         <span className="footer-oil-caption">Automotive oils · Dehiwala</span>

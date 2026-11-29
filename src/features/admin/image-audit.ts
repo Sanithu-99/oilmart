@@ -51,5 +51,5 @@ export async function getProductImageAudit() {
     select: { id: true, sku: true, slug: true, name: true, brand: { select: { name: true, slug: true, logoUrl: true } }, images: { orderBy: [{ primary: "desc" }, { sortOrder: "asc" }], select: { url: true, width: true, height: true } } },
   });
   const rows = await buildProductImageAudit(products);
-  return { rows, checkedAt: new Date(), counts: { total: rows.length, missing: rows.filter(row => row.missingProductPhoto).length, logoOnly: rows.filter(row => row.status === "logo-only").length, lowDetail: rows.filter(row => row.lowDetail).length, shared: rows.filter(row => row.sharedImportedImage).length, review: rows.filter(row => row.qualityUnknown).length, unreadable: rows.filter(row => row.unreadable).length } };
+  return { rows, checkedAt: new Date(), counts: { total: rows.length, missing: rows.filter(row => row.missingProductPhoto).length, representative: rows.filter(row => row.representativePhoto).length, logoOnly: rows.filter(row => row.status === "logo-only").length, lowDetail: rows.filter(row => row.lowDetail).length, shared: rows.filter(row => row.sharedImportedImage).length, review: rows.filter(row => row.qualityUnknown).length, unreadable: rows.filter(row => row.unreadable).length } };
 }

@@ -11,6 +11,7 @@ import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 import { publicProductName } from "@/lib/catalog/product-options";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
 import { officialProductImage } from "@/lib/catalog/official-images";
+import { representativeProductImage } from "@/lib/catalog/representative-photos";
 
 const cartInclude = {
   items: {
@@ -73,7 +74,8 @@ async function presentCart(cart: CartRecord | null) {
     items: cart.items.map((item, index) => {
       const manufacturer = officialProductImage(item.product.sku) ?? manufacturerImage(item.product.brand?.name,item.product.name);
       const uploaded = item.product.images[0];
-      const image = manufacturer && (!uploaded || uploaded.url.startsWith("/images/products/inventory/")) ? {url:manufacturer.url,alt:manufacturer.alt} : uploaded ? {url:uploaded.url,alt:publicProductName(uploaded.altText)} : null;
+      const representative = !manufacturer && !uploaded ? representativeProductImage(item.product.sku) : null;
+      const image = manufacturer && (!uploaded || uploaded.url.startsWith("/images/products/inventory/")) ? {url:manufacturer.url,alt:manufacturer.alt} : uploaded ? {url:uploaded.url,alt:publicProductName(uploaded.altText)} : representative ? {url:representative.url,alt:representative.alt,representative:true} : null;
       const available = Math.max(
         0,
         Number(item.variant.inventory?.quantityOnHand.toString() ?? 0) -

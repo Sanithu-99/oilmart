@@ -5,7 +5,7 @@ import { requireAdminPage } from "@/features/admin/auth/authorization";
 import { getProductImageAudit } from "@/features/admin/image-audit";
 import { filterImageAudit, imageAuditFilters } from "@/lib/catalog/image-audit";
 
-const labels: Record<string, string> = { missing: "Missing product photos", "logo-only": "Brand logo only", "low-detail": "Needs clearer photo", "shared-import": "Shared imported photos", unreadable: "Unreadable images", review: "Quality unmeasured", ready: "No automatic issue", all: "All active products" };
+const labels: Record<string, string> = { missing: "Missing product photos", "logo-only": "Brand logo only", representative: "Representative photo; exact pack needed", "low-detail": "Needs clearer photo", "shared-import": "Shared imported photos", unreadable: "Unreadable images", review: "Quality unmeasured", ready: "No automatic issue", all: "All active products" };
 type Search = { q?: string; issue?: string; brand?: string; page?: string };
 const hrefFor = (params: Search, page?: number, exportCsv = false) => {
   const query = new URLSearchParams();
@@ -32,6 +32,7 @@ export default async function ProductImagesPage({ searchParams }: { searchParams
     <section className="admin-source-summary-grid" aria-label="Image audit summary">
       <Link href="/admin/products/images?issue=missing"><Camera size={20}/><div><strong>{audit.counts.missing} missing product photos</strong><span>{audit.counts.logoOnly} currently show only a brand logo</span></div></Link>
       <Link href="/admin/products/images?issue=low-detail"><ImageIcon size={20}/><div><strong>{audit.counts.lowDetail} need a clearer photo</strong><span>{audit.counts.total} active products checked · {audit.counts.shared} share imported images</span></div></Link>
+      <Link href="/admin/products/images?issue=representative"><Camera size={20}/><div><strong>{audit.counts.representative} representative photos</strong><span>Clearly labelled illustrations; exact shop photos can replace them</span></div></Link>
     </section>
     <aside className="admin-source-policy"><strong>A logo is not a product photograph</strong><p>Use a clear front-label photo of the exact grade, size and part code. Owner uploads stay in place. The clarity check flags small original or visible product detail; large canvases cannot prove sharpness. Remote image quality needs manual review.</p><span>Checked {audit.checkedAt.toLocaleString("en-LK")}</span></aside>
     <form className="admin-filterbar admin-source-filter" method="get">

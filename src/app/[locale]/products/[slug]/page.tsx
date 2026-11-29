@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: result.product.name,
     description: result.product.shortDescription ?? result.product.description ?? undefined,
     alternates: { canonical: `/${locale}/products/${slug}`, languages: { en: `/en/products/${slug}`, si: `/si/products/${slug}`, ta: `/ta/products/${slug}` } },
-    openGraph: { title: result.product.name, description: result.product.shortDescription ?? undefined, images: result.product.images[0]?.url ? [result.product.images[0].url] : [] },
+    openGraph: { title: result.product.name, description: result.product.shortDescription ?? undefined, images: result.product.images.filter(image => !image.representative).map(image => image.url) },
   };
 }
 
@@ -52,12 +52,12 @@ export default async function ProductPage({ params }: Props) {
   const discounted = hasPrice && product.priceMinor < product.standardPriceMinor;
   const priceLabel = product.priceSource === "LOYALTY" ? d.common.memberPrice : product.priceSource === "PROMOTION" ? d.common.promotionPrice : null;
   const specs = publicSpecifications(product.technicalSpecs);
-  const jsonLd = { "@context": "https://schema.org", "@type": "Product", name: product.name, image: product.images.map((item) => item.url), description: product.shortDescription, ...(hasPrice ? { offers: { "@type": "Offer", priceCurrency: product.currency, price: Number(product.priceMinor) / 100, availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } } : {}) };
+  const jsonLd = { "@context": "https://schema.org", "@type": "Product", name: product.name, image: product.images.filter(item => !item.representative).map((item) => item.url), description: product.shortDescription, ...(hasPrice ? { offers: { "@type": "Offer", priceCurrency: product.currency, price: Number(product.priceMinor) / 100, availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } } : {}) };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <div className="site-container py-8"><Link href={`/${locale}/products`} className="text-link"><ArrowLeft size={16}/>{d.nav.shop}</Link></div>
     <section className="site-container grid gap-10 pb-16 lg:grid-cols-[1.1fr_.9fr]">
-      <ProductGallery images={product.images} fallbackLogo={brandLogo} fallbackName={product.brand?.name ?? product.category.name}/>
+      <ProductGallery images={product.images} fallbackLogo={brandLogo} fallbackName={product.brand?.name ?? product.category.name} locale={locale}/>
       <div className="self-center"><p className="eyebrow">{product.brand?.name ?? product.category.name}</p><h1 className="mt-3 font-display text-5xl leading-[1.02] tracking-[-.035em] sm:text-6xl">{product.name}</h1><p className="mt-3 text-slate-600">{product.shortDescription}</p><div className="mt-5 flex flex-wrap gap-4 border-y py-4 text-sm text-slate-600"><span className="flex items-center gap-2"><CheckCircle2 size={16}/>{product.category.name}</span>{packSize && <span className="flex items-center gap-2"><PackageCheck size={16}/>{packSize}</span>}</div><div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">{hasPrice ? <p className="font-display text-4xl text-[var(--store-accent)]">{d.common.from} {formatLkr(product.priceMinor, priceLocale)}</p> : <p className="font-display text-3xl text-[var(--store-accent)]">Price on Request · {product.inStock ? "Live Stock Available" : "Confirm Stock"}</p>}{discounted && <p className="text-sm text-slate-500 line-through">{d.common.standardPrice} {formatLkr(product.standardPriceMinor, priceLocale)}</p>}{priceLabel && <span className="w-full text-xs font-bold uppercase tracking-[.13em] text-[var(--store-accent)]">{priceLabel}</span>}</div><p className="price-change-notice">{commerce.priceNotice}</p><RetailPriceNote date={product.retailPriceReference?.sourceDate}/><p className={`mt-3 text-sm font-medium ${product.inStock ? "text-emerald-700" : "text-red-700"}`}><span className="mr-2 inline-block h-2 w-2 rounded-full bg-current"/>{product.inStock ? `${d.common.stock} · ${product.available}` : d.common.unavailable}</p>
         <ProductOptions variants={product.variants} sizes={sizes} slug={product.slug} locale={locale} addLabel={d.common.add} loose={product.type === "LOOSE_OIL"}/>
         {!hasPrice ? <div className="product-detail-confirm-actions">

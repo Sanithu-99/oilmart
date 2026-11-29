@@ -1,5 +1,6 @@
 "use client";
 
+import { photoCopy } from "@/lib/i18n/product-photos";
 import { stepQuantity, belowMinimum, exceedsAvailable } from "@/lib/quantity";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ type CartItem = {
   id: string; variantId: string; slug: string; name: string; sku: string; quantity: string; quantityStep: string; minQuantity: string;
   available: number; inStock: boolean; priceAvailable: boolean; standardUnitPriceMinor: string; unitPriceMinor: string; lineTotalMinor: string;
   priceSource: "STANDARD" | "LOYALTY" | "PROMOTION";
-  image: { url: string; alt: string } | null;
+  image: { url: string; alt: string; representative?: boolean } | null;
 };
 type Cart = { cardTotalMinor: string; cardSurchargeMinor: string; itemCount: number; items: CartItem[]; subtotalMinor: string; totalMinor: string; currency: string; hasUnavailablePrices: boolean };
 type CartContextValue = {
@@ -99,7 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           {!cart?.items.length ? <div className="grid h-full place-items-center text-center"><div><ShoppingBag className="mx-auto mb-4 text-amber-700" size={34}/><p>Your cart is empty.</p></div></div> : <ul className="space-y-5">
             {cart.items.map((item) => <li className="flex gap-4 border-b pb-5" key={item.id}>
               <div className="relative h-24 w-20 shrink-0 rounded-xl bg-[#f2eee5]">{item.image && <Image src={item.image.url} alt={item.image.alt} fill sizes="80px" className="object-contain p-2" />}</div>
-              <div className="min-w-0 flex-1"><Link href={`/${locale}/products/${item.slug}`} onClick={() => setOpen(false)} className="font-display text-lg leading-tight hover:text-amber-700">{item.name}</Link><div className="mt-1 flex flex-wrap items-baseline gap-2"><p className="text-sm text-muted-foreground">{item.priceAvailable ? format(item.unitPriceMinor) : labels.confirmation}</p>{item.priceAvailable && BigInt(item.unitPriceMinor) < BigInt(item.standardUnitPriceMinor) && <p className="text-xs text-slate-400 line-through">{format(item.standardUnitPriceMinor)}</p>}{item.priceAvailable && item.priceSource !== "STANDARD" && <span className="w-full text-[9px] font-bold uppercase tracking-[.11em] text-amber-800">{item.priceSource === "LOYALTY" ? labels.loyalty : labels.promotion}</span>}</div>
+              <div className="min-w-0 flex-1"><Link href={`/${locale}/products/${item.slug}`} onClick={() => setOpen(false)} className="font-display text-lg leading-tight hover:text-amber-700">{item.name}</Link>{item.image?.representative && <p className="text-xs text-amber-800">{photoCopy(locale).label}</p>}<div className="mt-1 flex flex-wrap items-baseline gap-2"><p className="text-sm text-muted-foreground">{item.priceAvailable ? format(item.unitPriceMinor) : labels.confirmation}</p>{item.priceAvailable && BigInt(item.unitPriceMinor) < BigInt(item.standardUnitPriceMinor) && <p className="text-xs text-slate-400 line-through">{format(item.standardUnitPriceMinor)}</p>}{item.priceAvailable && item.priceSource !== "STANDARD" && <span className="w-full text-[9px] font-bold uppercase tracking-[.11em] text-amber-800">{item.priceSource === "LOYALTY" ? labels.loyalty : labels.promotion}</span>}</div>
                 <p className="price-change-notice">{commerceCopy(locale).priceNotice}</p><div className="mt-3 flex items-center justify-between"><div className="quantity-control"><button onClick={() => belowMinimum(stepQuantity(item.quantity, item.quantityStep, -1), item.minQuantity) ? value.remove(item.id) : value.update(item.id, stepQuantity(item.quantity, item.quantityStep, -1))}><Minus size={14}/></button><span>{item.quantity}</span><button disabled={exceedsAvailable(stepQuantity(item.quantity, item.quantityStep, 1), item.available)} onClick={() => value.update(item.id, stepQuantity(item.quantity, item.quantityStep, 1))}><Plus size={14}/></button></div><button className="text-amber-700" onClick={() => value.remove(item.id)}><Trash2 size={17}/><span className="sr-only">Remove</span></button></div>
               </div>
             </li>)}

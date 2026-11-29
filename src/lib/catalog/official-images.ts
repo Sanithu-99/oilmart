@@ -3,11 +3,13 @@
  */
 import { mobilImageUpgrades } from "./image-upgrades-mobil";
 import { photoUpgradesNovember28 } from "./image-upgrades-2026-11-28";
+import retailerPhotos from "./retailer-photo-data.json";
 import { caltexImageUpgrades } from "./image-upgrades-caltex";
 import { accessoryImageUpgrade, accessoryImageUpgradeSkus } from "./image-upgrades-accessories";
 
 const images: Record<string, { url: string; alt: string; width: number; height: number; sourceUrl: string; highResolution: boolean }> = {
   ...photoUpgradesNovember28,
+  ...retailerPhotos,
   ...mobilImageUpgrades,
   ...caltexImageUpgrades,
   ...Object.fromEntries(accessoryImageUpgradeSkus.map(sku => [sku, accessoryImageUpgrade(sku)!])),

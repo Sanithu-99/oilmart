@@ -12,6 +12,7 @@ import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
 import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 import { officialProductImage } from "@/lib/catalog/official-images";
 import { normalizeGrade, normalizeGradeSpecifications } from "@/lib/catalog/grades";
+import { representativeProductImage, type ProductPhoto } from "@/lib/catalog/representative-photos";
 import { localeToDb, type StoreLocale } from "@/lib/i18n/config";
 
 const productInclude = {
@@ -50,7 +51,7 @@ export type ClientCatalogProduct = {
   category: { name: string; slug: string };
   catalogueSections: string[];
   variantCount: number;
-  images: Array<{ url: string; alt: string; width: number; height: number }>;
+  images: ProductPhoto[];
   variant: { id: string; available: number } | null;
   available: number;
   inStock: boolean;
@@ -122,7 +123,7 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
     category: product.category,
     catalogueSections: product.catalogueSections,
     variantCount: product.variants.length,
-    images: product.images,
+    images: product.images.map(({ url, alt, width, height, representative }) => ({ url, alt, width, height, ...(representative ? { representative } : {}) })),
     variant: product.variant ? { id: product.variant.id, available: product.variant.available } : null,
     available: product.available,
     inStock: product.inStock,
@@ -150,6 +151,9 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const manufacturer = manufacturerContent(product.brand?.name, product.name);
   const verifiedImage = officialProductImage(product.sku) ?? manufacturerImage(product.brand?.name, product.name);
   const hasOwnerImage = product.images.some((image) => !image.url.startsWith("/images/products/inventory/"));
+  const actualImages: ProductPhoto[] = verifiedImage && !hasOwnerImage ? [verifiedImage] : product.images.map(image => ({ url: image.url, alt: publicProductName(image.altText), width: image.width ?? 900, height: image.height ?? 900 }));
+  const representative = !actualImages.length ? representativeProductImage(product.sku) : null;
+  const displayImages: ProductPhoto[] = representative ? [representative] : actualImages;
   const description = translation?.description ?? product.description;
 
   return {
@@ -186,12 +190,7 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
       const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: base, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
       return { id: item.id, name: item.name, priceMinor: (promotion?.unitPriceMinor ?? base).toString(), standardPriceMinor: standard.toString(), available: Math.max(0, decimalNumber(item.inventory?.quantityOnHand) - decimalNumber(item.inventory?.quantityReserved)), minQuantity: item.minQuantity.toString(), quantityStep: item.quantityStep.toString() };
     }),
-    images: verifiedImage && !hasOwnerImage ? [verifiedImage] : product.images.map((image) => ({
-      url: image.url,
-      alt: publicProductName(image.altText),
-      width: image.width ?? 900,
-      height: image.height ?? 900,
-    })),
+    images: displayImages,
     variant: variant
       ? {
           id: variant.id,

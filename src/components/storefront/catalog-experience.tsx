@@ -1,5 +1,6 @@
 "use client";
 
+import { photoCopy } from "@/lib/i18n/product-photos";
 import Image from "next/image";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -314,6 +315,7 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
   return <article className="discovery-product-card product-card group">
     <Link href={`/${locale}/products/${product.slug}`} className="discovery-product-link">
       <div className="discovery-product-media">
+        {image?.representative && <span className="representative-photo-badge">{photoCopy(locale).label}</span>}
         {badge && <span className="product-grade-badge">{badge}</span>}
         {image ? <Image src={image.url} alt={image.alt} fill sizes="(max-width: 639px) calc(100vw - 42px), (max-width: 1023px) 42vw, 22vw" unoptimized className="discovery-product-image"/> : <div className="product-brand-fallback">{brandLogo ? <Image src={brandLogo} alt={`${product.brand?.name ?? product.category.name} logo`} fill sizes="220px" unoptimized className="product-brand-fallback-logo"/> : <span>{product.brand?.name ?? product.category.name}</span>}</div>}
       </div>
