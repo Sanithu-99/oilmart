@@ -627,8 +627,8 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
           <div className="discovery-hero-frame">
             <div className="discovery-hero-video-shell" aria-hidden="true">
               <ViewportVideo
-                src="/videos/hero-supercar.mp4"
-                poster="/images/storefront/hero-supercar-poster.jpg"
+                src="/videos/hero-bmw-m5.mp4"
+                poster="/images/storefront/hero-bmw-m5-poster.jpg"
                 className="discovery-hero-video"
                 playbackRate={.7}
                 introPlaybackRate={.48}
