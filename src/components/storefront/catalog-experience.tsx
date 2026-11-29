@@ -31,7 +31,6 @@ import type { StoreLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { AddToCart } from "./add-to-cart";
 import { ViewportVideo } from "./viewport-video";
-import { HeroVideoBackground } from "./hero-video-background";
 import { RetailPriceNote } from "./retail-price-note";
 
 type InitialFilters = {
@@ -626,7 +625,16 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
       <div className="site-container">
         <div className="discovery-hero-shell">
           <div className="discovery-hero-frame">
-            <HeroVideoBackground locale={locale}/>
+            <div className="discovery-hero-video-shell" aria-hidden="true">
+              <ViewportVideo
+                src="/videos/hero-supercar.mp4"
+                poster="/images/storefront/hero-supercar-poster.jpg"
+                className="discovery-hero-video"
+                playbackRate={.7}
+                introPlaybackRate={.48}
+                introDuration={3.4}
+              />
+            </div>
             <div className="discovery-hero-grid">
               <div className="discovery-hero-copy">
                 <p className="discovery-eyebrow">{copy.eyebrow.replace("313", String(products.length))}</p>

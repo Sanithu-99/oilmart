@@ -52,7 +52,3 @@ Prices always carry the localized price-change notice. The stock-confirmation no
 ## Responsive and motion rules
 
 Use the established single-column phone layout and two-column desktop detail/admin layout. Fields may shrink and long product names or references wrap. Native dropdowns remain keyboard-operable. Preserve the existing reduced-motion rules and avoid new ambient animation for commerce controls. Validate changed desktop/mobile workflows with the dedicated Playwright requirements suite.
-
-## Homepage background films
-
-The owner explicitly requires the original homepage layout: preserve the standard header, rounded hero, existing headline, red actions, overlaid quick selector and catalogue order. The supplied reference informs background footage only. Two local compressed films fill the existing hero frame; small scene and pause controls are the only added interface. Reduced-motion and data-saving preferences retain the poster without loading the video. Hidden or offscreen films pause; loading errors keep the matching poster. Do not apply the reference's typography, gold palette, navigation or section structure.

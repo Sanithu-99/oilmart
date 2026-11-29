@@ -9,10 +9,6 @@ type ViewportVideoProps = {
   playbackRate?: number;
   introPlaybackRate?: number;
   introDuration?: number;
-  paused?: boolean;
-  playRequest?: number;
-  onPlayingChange?: (playing: boolean) => void;
-  onError?: () => void;
 };
 
 function resolvePlaybackRate(currentTime: number, playbackRate: number, introPlaybackRate: number, introDuration: number) {
@@ -29,51 +25,47 @@ export function ViewportVideo({
   playbackRate = 1,
   introPlaybackRate = playbackRate,
   introDuration = 0,
-  paused = false,
-  playRequest = 0,
-  onPlayingChange,
-  onError,
 }: ViewportVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const sourceRef = useRef<HTMLSourceElement>(null);
+  const loadedRef = useRef(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    let visible = false;
+    const source = sourceRef.current;
+    if (!video || !source || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     video.defaultPlaybackRate = playbackRate;
     video.playbackRate = resolvePlaybackRate(video.currentTime, playbackRate, introPlaybackRate, introDuration);
 
     const loadVideo = () => {
-      if (video.getAttribute("src") === src) return;
-      video.src = src;
+      if (loadedRef.current) return;
+      source.src = source.dataset.src ?? "";
       video.load();
+      loadedRef.current = true;
     };
 
-    const updatePlayback = () => {
-      if (!visible || paused || document.hidden || motion.matches || connection?.saveData) {
-        video.pause();
-        return;
-      }
+    const playVideo = () => {
       loadVideo();
       void video.play().catch(() => undefined);
     };
-    const observer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-      visible = entries[0]?.isIntersecting ?? false;
-      updatePlayback();
-    }, { threshold: 0.01 }) : null;
-    if (observer) observer.observe(video);
-    else { visible = true; updatePlayback(); }
-    document.addEventListener("visibilitychange", updatePlayback);
-    motion.addEventListener("change", updatePlayback);
+
+    if (!("IntersectionObserver" in window)) {
+      playVideo();
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries[0]?.isIntersecting ?? false;
+      if (visible) playVideo();
+      else video.pause();
+    }, { rootMargin: "300px 0px", threshold: 0.01 });
+
+    observer.observe(video);
     return () => {
-      observer?.disconnect();
-      document.removeEventListener("visibilitychange", updatePlayback);
-      motion.removeEventListener("change", updatePlayback);
+      observer.disconnect();
       video.pause();
     };
-  }, [introDuration, introPlaybackRate, playbackRate, paused, playRequest, src]);
+  }, [introDuration, introPlaybackRate, playbackRate]);
 
   return <video
       ref={videoRef}
@@ -83,12 +75,8 @@ export function ViewportVideo({
       playsInline
       preload="none"
       poster={poster}
-      data-src={src}
       tabIndex={-1}
       aria-hidden="true"
-      onPlaying={() => onPlayingChange?.(true)}
-      onPause={() => onPlayingChange?.(false)}
-      onError={onError}
       onLoadedMetadata={(event) => {
         event.currentTarget.defaultPlaybackRate = playbackRate;
         event.currentTarget.playbackRate = resolvePlaybackRate(event.currentTarget.currentTime, playbackRate, introPlaybackRate, introDuration);
@@ -96,5 +84,7 @@ export function ViewportVideo({
       onTimeUpdate={(event) => {
         event.currentTarget.playbackRate = resolvePlaybackRate(event.currentTarget.currentTime, playbackRate, introPlaybackRate, introDuration);
       }}
-    />;
+    >
+      <source ref={sourceRef} data-src={src} type="video/mp4"/>
+    </video>;
 }
