@@ -8,7 +8,9 @@ import {
   ProductType,
   PublicationStatus,
   UnitOfSale,
+  type Prisma,
 } from "../src/generated/prisma/client";
+import { normalizeGradeSpecifications } from "../src/lib/catalog/grades";
 import { applicationsForInventoryProduct } from "../src/lib/catalog/applications";
 import caltexRetailPriceList from "./data/caltex-retail-price-list-2026-10-26.json";
 import inventoryProducts from "./data/inventory-products.json";
@@ -188,7 +190,7 @@ async function main() {
     // Public product specifications stay customer-facing. Supplier material codes,
     // source rows and effective dates remain available through SourceCatalogueItem
     // in the admin dashboard instead of leaking into the storefront specification table.
-    const technicalSpecs = item.specifications;
+    const technicalSpecs = normalizeGradeSpecifications(item.specifications) as Prisma.InputJsonObject;
     const retailPriceMinor = BigInt(priceListItem?.retailPriceMinor ?? item.priceMinor);
     const product = await db.product.upsert({
       where: { sku: item.sku },

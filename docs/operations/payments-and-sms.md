@@ -10,6 +10,8 @@ Genie/Dialog Pay Business or another approved provider can supply a manual hoste
 
 ## Customer and shop workflow
 
+Approved preorders use the separate [50% deposit and arrival/balance workflow](catalogue-and-preorders.md). The steps below describe ordinary in-stock goods and quotation fees. For preorders, merchant links and payment verification must use the current installment amount, rather than the full order total.
+
 1. Customer reviews the cart and chooses **Request stock confirmation**. Account checkout requires email verification and a saved mobile number. Guest WhatsApp inquiries remain available.
 2. Submission creates an unpaid `DRAFT`. It neither reserves stock nor displays payment instructions. Repeated submission of the same cart returns the existing order. A changed cart, price or quotation revision requires another review.
 3. In `/admin/orders`, the shop physically checks stock and confirms the request. A serializable transaction reserves the exact quantities and creates the payment request. Insufficient stock or a stale record blocks confirmation. Receiving details are snapshotted so an account-setting change cannot silently redirect an existing invoice.

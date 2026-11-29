@@ -7,6 +7,7 @@ import { calculatePrice } from "@/features/pricing/service";
 import { resolvePromotionUnitPrice } from "@/features/pricing/promotions";
 import { loyaltyContactsVerified } from "@/features/customer/loyalty/eligibility";
 import { db } from "@/lib/db/client";
+import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 import { publicProductName } from "@/lib/catalog/product-options";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
 import { officialProductImage } from "@/lib/catalog/official-images";
@@ -45,14 +46,14 @@ async function presentCart(cart: CartRecord | null) {
   const lines = cart.items.map((item) => ({
     productId: item.productId,
     quantity: item.quantity.toString(),
-    standardUnitPriceMinor: item.variant.priceOverrideMinor ?? item.product.standardPriceMinor,
+    standardUnitPriceMinor: resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor,
     loyaltyUnitPriceMinor: item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor,
     promotionUnitPriceMinor: resolvePromotionUnitPrice({
       productId: item.productId,
       categoryId: item.product.categoryId,
       baseUnitPriceMinor: loyaltyEligible
-        ? item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor ?? item.variant.priceOverrideMinor ?? item.product.standardPriceMinor
-        : item.variant.priceOverrideMinor ?? item.product.standardPriceMinor,
+        ? item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor ?? resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor
+        : resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor,
       loyaltyEligible,
       promotions: promotions.map((promotion) => ({ ...promotion, productIds: promotion.products.map((entry) => entry.productId), categoryIds: promotion.categories.map((entry) => entry.categoryId) })),
     })?.unitPriceMinor,
@@ -91,7 +92,7 @@ async function presentCart(cart: CartRecord | null) {
         available,
         inStock: available > 0,
         priceAvailable: lines[index]!.standardUnitPriceMinor > 0n,
-        standardUnitPriceMinor: (item.variant.priceOverrideMinor ?? item.product.standardPriceMinor).toString(),
+        standardUnitPriceMinor: (resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor).toString(),
         unitPriceMinor: pricing.lines[index]!.unitPriceMinor.toString(),
         priceSource: pricing.lines[index]!.priceSource,
         lineTotalMinor: pricing.lines[index]!.lineTotalMinor.toString(),
@@ -137,10 +138,10 @@ export async function addCartItem(identity: CartIdentity, variantId: string, qua
   const quantity = new Decimal(quantityInput);
   const variant = await db.productVariant.findFirst({
     where: { id: variantId, active: true, product: { status: PublicationStatus.ACTIVE } },
-    include: { product: true, inventory: true },
+    include: { product: { include: { brand: true } }, inventory: true },
   });
   if (!variant) throw new Error("Product variant is unavailable");
-  if ((variant.priceOverrideMinor ?? variant.product.standardPriceMinor) <= 0n) {
+  if ((resolveSourceRetailPrice(variant.product, variant.priceOverrideMinor, variant.name).priceMinor) <= 0n) {
     throw new Error("Please contact the store to confirm this product's retail price");
   }
   if (quantity.lt(variant.minQuantity) || !quantity.minus(variant.minQuantity).mod(variant.quantityStep).eq(0)) {

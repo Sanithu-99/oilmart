@@ -9,6 +9,9 @@ import { writeAudit } from "@/features/admin/audit";
 import type { Prisma } from "@/generated/prisma/client";
 import { assertCurrentVersion, assertQuantity, CommerceError, stockMovement, purchaseFingerprint, type checkoutSchema } from "./rules";
 import type { z } from "zod";
+import { createPreorderPlan } from "./preorder";
+import { deliveryAddressSchema, deliverySettingsSchema, quoteDelivery } from "./delivery";
+import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 
 const orderInclude = { items: true, payments: { include: { attempts: { orderBy: { createdAt: "desc" as const }, take: 1 } } }, sourceQuotation: true, sourcePreOrder: true } satisfies Prisma.OrderInclude;
 export type ManagedOrder = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -36,12 +39,13 @@ export async function createOrder(customerId: string, userId: string, input: z.i
     if ("expiresAt" in source && source.expiresAt && source.expiresAt <= now) throw new CommerceError("This request has expired.");
     if (input.source === "cart" && source.status !== "ACTIVE") throw new CommerceError("This cart is no longer active.");
     if (input.source === "preorder" && source.status !== "APPROVED") throw new CommerceError("Shop approval is required before continuing with a pre-order.");
+    if (input.source === "preorder" && input.preorderTermsAccepted !== "on") throw new CommerceError("Accept the 50% pre-order deposit and ten-working-day arrival terms before continuing.");
     if ("validUntil" in source && source.validUntil && source.validUntil <= now) throw new CommerceError("This quotation has expired.");
     if (input.source === "quotation" && !["PREPARED", "SENT"].includes(source.status)) throw new CommerceError("The owner must prepare your quotation fee first.");
     const fee = "feeMinor" in source ? source.feeMinor : null;
     const requested = "items" in source ? source.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity.toString() })) : "variantId" in source ? [{ variantId: source.variantId, quantity: source.quantity.toString() }] : [];
     if (fee === null && !requested.length) throw new CommerceError("Your cart is empty.");
-    const variants = await tx.productVariant.findMany({ where: { id: { in: requested.map((item) => item.variantId) }, active: true, product: { status: "ACTIVE" } }, include: { product: true } });
+    const variants = await tx.productVariant.findMany({ where: { id: { in: requested.map((item) => item.variantId) }, active: true, product: { status: "ACTIVE" } }, include: { product: { include: { brand: true } } } });
     const membership = customer.loyaltyMembership;
     const loyaltyEligible = Boolean(customer.user.emailVerified && customer.user.phoneVerifiedAt && membership?.status === "ACTIVE" && (!membership.expiresAt || membership.expiresAt > now));
     const promotions = await tx.promotion.findMany({ where: { active: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gte: now } }] }] }, include: { products: true, categories: true } });
@@ -49,7 +53,7 @@ export async function createOrder(customerId: string, userId: string, input: z.i
       const variant = variants.find((entry) => entry.id === item.variantId);
       if (!variant) throw new CommerceError("A selected product or size is unavailable.");
       assertQuantity(item.quantity, variant.minQuantity.toString(), variant.quantityStep.toString());
-      const standardUnitPriceMinor = variant.priceOverrideMinor ?? variant.product.standardPriceMinor;
+      const standardUnitPriceMinor = resolveSourceRetailPrice(variant.product, variant.priceOverrideMinor, variant.name).priceMinor;
       if (standardUnitPriceMinor <= 0n) throw new CommerceError("Ask the shop to confirm the price before ordering.");
       const loyaltyUnitPriceMinor = variant.loyaltyPriceMinor ?? variant.product.loyaltyPriceMinor;
       const base = loyaltyEligible && loyaltyUnitPriceMinor != null ? loyaltyUnitPriceMinor : standardUnitPriceMinor;
@@ -59,20 +63,36 @@ export async function createOrder(customerId: string, userId: string, input: z.i
     // Actual hosted payments never use the unapproved card-surcharge estimate.
     const pricing = calculatePrice(pricedInput, { loyaltyEligible });
     if (input.source === "cart" && (!input.fingerprint || input.fingerprint !== purchaseFingerprint(requested.map((item, index) => ({ ...item, unitPriceMinor: pricing.lines[index]!.unitPriceMinor.toString() }))))) throw new CommerceError("Your cart changed. Reload and review the selected items before continuing.");
-    const total = fee ?? pricing.totalMinor;
+    let deliveryMinor = 0n;
+    let deliveryAddress: Prisma.InputJsonObject | undefined;
+    let deliveryZone: Prisma.InputJsonObject | undefined;
+    if (input.fulfillment === "DELIVERY") {
+      if (input.method === "CASH") throw new CommerceError("Cash on delivery is not enabled. Choose an available electronic payment or store pickup.");
+      if (fee !== null) throw new CommerceError("A quotation preparation fee has no delivery. Request delivery with the merchandise order.");
+      const deliveryRow = await tx.storeSetting.findUnique({ where: { key_locale: { key: "commerce.delivery", locale: "EN" } } });
+      if ((deliveryRow?.updatedAt.toISOString() ?? "") !== input.deliverySettingsVersion) throw new CommerceError("Delivery fees or areas changed. Reload and review the current options.");
+      const deliverySettings = deliverySettingsSchema.parse(deliveryRow?.value ?? {});
+      const zone = quoteDelivery(deliverySettings, input.deliveryZoneId ?? "", pricing.totalMinor);
+      const address = deliveryAddressSchema.safeParse({ line1: input.deliveryLine1, line2: input.deliveryLine2 ?? "", city: input.deliveryCity, postalCode: input.deliveryPostalCode, instructions: input.deliveryInstructions ?? "" });
+      if (!address.success) throw new CommerceError("Enter a complete Sri Lankan delivery address and five-digit postal code.");
+      deliveryMinor = BigInt(zone.feeMinor);
+      deliveryAddress = { ...address.data, country: "LK", zoneId: zone.id, zoneName: zone.name };
+      deliveryZone = { id: zone.id, name: zone.name, feeMinor: zone.feeMinor, settingsVersion: deliveryRow?.updatedAt.toISOString() ?? "" };
+    }
+    const total = fee ?? pricing.totalMinor + deliveryMinor;
     if (total !== BigInt(input.expectedTotal)) throw new CommerceError("The price changed. Reload and review the current total before continuing.");
     const order = await tx.order.create({ data: {
       orderNumber: `SOM-${randomUUID()}`, customerId, cartId: input.source === "cart" ? source.id : null,
-      status: "DRAFT", fulfillmentMethod: "PICKUP", locale: input.locale.toUpperCase() as "EN" | "SI" | "TA", customerName: customer.user.name ?? customer.firstName ?? "Customer", customerPhone: customer.user.phone, customerEmail: customer.user.email,
-      subtotalMinor: fee ?? pricing.subtotalMinor, discountMinor: fee !== null ? 0n : pricing.discountMinor, totalMinor: total,
-      pricingSnapshot: { kind: fee !== null ? "QUOTATION_FEE" : "GOODS", source: input.source, sourceId: source.id, paymentChoice: input.method, loyaltyEligible, stockConfirmed: false, feeAcceptedMinor: fee?.toString() ?? null, feeTerms: "terms" in source ? source.terms : null }, placedAt: now,
+      status: "DRAFT", fulfillmentMethod: input.fulfillment ?? "PICKUP", locale: input.locale.toUpperCase() as "EN" | "SI" | "TA", customerName: customer.user.name ?? customer.firstName ?? "Customer", customerPhone: customer.user.phone, customerEmail: customer.user.email, ...(deliveryAddress ? { deliveryAddress } : {}),
+      subtotalMinor: fee ?? pricing.subtotalMinor, discountMinor: fee !== null ? 0n : pricing.discountMinor, deliveryMinor, totalMinor: total,
+      pricingSnapshot: { kind: fee !== null ? "QUOTATION_FEE" : input.source === "preorder" ? "PREORDER_GOODS" : "GOODS", source: input.source, sourceId: source.id, paymentChoice: input.method, loyaltyEligible, stockConfirmed: false, ...(deliveryZone ? { deliveryZone } : {}), ...(input.source === "preorder" ? { preorder: createPreorderPlan(total), preorderTermsAcceptedAt: now.toISOString(), depositRequestConfirmed: false } : {}), feeAcceptedMinor: fee?.toString() ?? null, feeTerms: "terms" in source ? source.terms : null }, placedAt: now,
       items: { create: requested.map((item, index) => { const variant = variants.find((entry) => entry.id === item.variantId)!; return { productId: variant.productId, variantId: variant.id, sku: variant.sku, productName: variant.product.name, variantName: variant.name, quantity: item.quantity, unitPriceMinor: pricing.lines[index]!.unitPriceMinor, discountMinor: pricing.lines[index]!.lineDiscountMinor, lineTotalMinor: pricing.lines[index]!.lineTotalMinor }; }) },
-      statusHistory: { create: { toStatus: "DRAFT", actorId: userId, reason: fee !== null ? "Customer accepted the owner-set quotation fee. Awaiting shop confirmation." : "Awaiting physical stock confirmation. No payment requested." } },
+      statusHistory: { create: { toStatus: "DRAFT", actorId: userId, reason: fee !== null ? "Customer accepted the owner-set quotation fee. Awaiting shop confirmation." : input.source === "preorder" ? "Approved pre-order accepted. A 50% deposit must be verified before supplier ordering; arrival at the store is within ten working days after verified deposit." : "Awaiting physical stock confirmation. No payment requested." } },
     } });
     if (input.source === "cart") await tx.cart.update({ where: { id: source.id }, data: { status: "CONVERTED" } });
     if (input.source === "preorder") {
       await tx.preOrder.update({ where: { id: source.id }, data: { status: "CONVERTED_TO_ORDER", orderId: order.id } });
-      await tx.preOrderHistory.create({ data: { preOrderId: source.id, fromStatus: "APPROVED", toStatus: "CONVERTED_TO_ORDER", actorId: userId, notes: `Customer continued to ${order.orderNumber}; stock confirmation is still required.` } });
+      await tx.preOrderHistory.create({ data: { preOrderId: source.id, fromStatus: "APPROVED", toStatus: "CONVERTED_TO_ORDER", actorId: userId, notes: `Customer accepted a 50% deposit plan for ${order.orderNumber}. Do not place the supplier order until the deposit is verified.` } });
     }
     if (input.source === "quotation") {
       await tx.quotation.update({ where: { id: source.id }, data: { status: "ACCEPTED", acceptedAt: now, orderId: order.id, feeCollectionEnabled: true } });

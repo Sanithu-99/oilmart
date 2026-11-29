@@ -18,6 +18,7 @@ import {
   type Prisma,
 } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
+import { normalizeGradeSpecifications } from "@/lib/catalog/grades";
 
 const slug = z.string().trim().min(2).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const required = z.string().trim().min(1).max(500);
@@ -44,7 +45,7 @@ function technicalSpecsFromForm(form: FormData): Prisma.InputJsonObject | undefi
     ...advanced,
     ...Object.fromEntries(publicFields.filter(([, value]) => Boolean(value))),
   };
-  return Object.keys(technicalSpecs).length ? technicalSpecs : undefined;
+  return Object.keys(technicalSpecs).length ? normalizeGradeSpecifications(technicalSpecs) as Prisma.InputJsonObject : undefined;
 }
 
 function moneyMinor(value: string) {

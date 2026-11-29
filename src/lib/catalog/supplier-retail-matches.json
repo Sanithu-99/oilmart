@@ -1,0 +1,749 @@
+{
+  "INV-03F07B1FBF": {
+    "retailPriceMinor": "392500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-226",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-226"
+    ],
+    "packLabel": null
+  },
+  "INV-0AAA9549D3": {
+    "retailPriceMinor": "287000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, O-119",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "O-119"
+    ],
+    "packLabel": null
+  },
+  "INV-0BC6C1D4E2": {
+    "retailPriceMinor": "166000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-307 / C-1605",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-307",
+      "C-1605",
+      "C-307"
+    ],
+    "packLabel": null
+  },
+  "INV-0FAB2EB2A0": {
+    "retailPriceMinor": "129500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-901 / C-1809",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-901",
+      "C-1809",
+      "C-901"
+    ],
+    "packLabel": null
+  },
+  "INV-0FF4ADF640": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-110",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-110"
+    ],
+    "packLabel": null
+  },
+  "INV-115F00477C": {
+    "retailPriceMinor": "156500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SO-503 / O-1502",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SO-503",
+      "O-1502",
+      "O-503"
+    ],
+    "packLabel": null
+  },
+  "INV-160C4D1346": {
+    "retailPriceMinor": "219500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 4, SFC-226 / FC-1803",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SFC-226",
+      "FC-1803",
+      "FC-226"
+    ],
+    "packLabel": null
+  },
+  "INV-1893FA10FD": {
+    "retailPriceMinor": "122500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 3, SC-933 / C-1404",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-933",
+      "C-1404",
+      "C-933"
+    ],
+    "packLabel": null
+  },
+  "INV-19451EBEB0": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 2, C-415",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-415"
+    ],
+    "packLabel": null
+  },
+  "INV-1BCA24D37E": {
+    "retailPriceMinor": "241500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SO-206 / EO-1801",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SO-206",
+      "EO-1801",
+      "O-206"
+    ],
+    "packLabel": null
+  },
+  "INV-1CE92A5D31": {
+    "retailPriceMinor": "452500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 3, C-412",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-412"
+    ],
+    "packLabel": null
+  },
+  "INV-1E83523F4E": {
+    "retailPriceMinor": "290000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 4, SFC-184 / FC-1108",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SFC-184",
+      "FC-1108",
+      "FC-184"
+    ],
+    "packLabel": null
+  },
+  "INV-1FDFD5B8AA": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 4, C-932",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-932"
+    ],
+    "packLabel": null
+  },
+  "INV-2611D7EEAA": {
+    "retailPriceMinor": "44500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 3, SO-1401 / O-1401",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SO-1401",
+      "O-1401"
+    ],
+    "packLabel": null
+  },
+  "INV-268D1F54D6": {
+    "retailPriceMinor": "1054000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 6, F-337",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "F-337"
+    ],
+    "packLabel": null
+  },
+  "INV-2ABD3F702E": {
+    "retailPriceMinor": "139000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-207 / C-1805",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-207",
+      "C-1805",
+      "C-207"
+    ],
+    "packLabel": null
+  },
+  "INV-2F69276B93": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 3, C-901",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-901"
+    ],
+    "packLabel": null
+  },
+  "INV-3002D2ECFC": {
+    "retailPriceMinor": "124000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-225 / C-1821",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-225",
+      "C-1821",
+      "C-225"
+    ],
+    "packLabel": null
+  },
+  "INV-30994FB7C8": {
+    "retailPriceMinor": "252000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-506 / C-1504",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-506",
+      "C-1504",
+      "C-506"
+    ],
+    "packLabel": null
+  },
+  "INV-31DA078A41": {
+    "retailPriceMinor": "569000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-107 / C-1108",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-107",
+      "C-1108",
+      "C-107"
+    ],
+    "packLabel": null
+  },
+  "INV-446CC13787": {
+    "retailPriceMinor": "211000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 4, SFC-158 / FC-1104",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SFC-158",
+      "FC-1104",
+      "FC-158"
+    ],
+    "packLabel": null
+  },
+  "INV-45D02B0C72": {
+    "retailPriceMinor": "124000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-224 / C-1823",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-224",
+      "C-1823",
+      "C-224"
+    ],
+    "packLabel": null
+  },
+  "INV-487952A1AB": {
+    "retailPriceMinor": "147500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-218 / C-1814",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-218",
+      "C-1814",
+      "C-218"
+    ],
+    "packLabel": null
+  },
+  "INV-4CA177ABA5": {
+    "retailPriceMinor": "249000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-412 / C-1712",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-412",
+      "C-1712",
+      "C-412"
+    ],
+    "packLabel": null
+  },
+  "INV-578F21DFC8": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-224",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-224"
+    ],
+    "packLabel": null
+  },
+  "INV-5B6AABC8FD": {
+    "retailPriceMinor": "611500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 5, FC-158",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "FC-158"
+    ],
+    "packLabel": null
+  },
+  "INV-6D4C50E968": {
+    "retailPriceMinor": "243500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 3, C-502",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-502"
+    ],
+    "packLabel": null
+  },
+  "INV-6DA258BE2A": {
+    "retailPriceMinor": "150000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-111 / C-1142",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-111",
+      "C-1142",
+      "C-111"
+    ],
+    "packLabel": null
+  },
+  "INV-6E2EB2E9D5": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-111",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-111"
+    ],
+    "packLabel": null
+  },
+  "INV-72C50EB669": {
+    "retailPriceMinor": "302500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-517 / C-1525",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-517",
+      "C-1525",
+      "C-517"
+    ],
+    "packLabel": null
+  },
+  "INV-7495B88326": {
+    "retailPriceMinor": "189000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 5, SFC-326 / FC-1006",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SFC-326",
+      "FC-1006",
+      "FC-326"
+    ],
+    "packLabel": null
+  },
+  "INV-7EC8AE1208": {
+    "retailPriceMinor": "124000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-110 / C-1132",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-110",
+      "C-1132",
+      "C-110"
+    ],
+    "packLabel": null
+  },
+  "INV-842639E583": {
+    "retailPriceMinor": "180500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 3, SC-2103 / C-2103",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-2103",
+      "C-2103"
+    ],
+    "packLabel": null
+  },
+  "INV-852E452903": {
+    "retailPriceMinor": "141000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 4, SFC-208A / FC-1821",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SFC-208A",
+      "FC-1821",
+      "FC-208A"
+    ],
+    "packLabel": null
+  },
+  "INV-870AEE98FD": {
+    "retailPriceMinor": "237000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-209",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-209"
+    ],
+    "packLabel": null
+  },
+  "INV-8A473A46CE": {
+    "retailPriceMinor": "221500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-502 / C-1503",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-502",
+      "C-1503",
+      "C-502"
+    ],
+    "packLabel": null
+  },
+  "INV-937FA46EE3": {
+    "retailPriceMinor": "189000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-303 / C-1003",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-303",
+      "C-1003",
+      "C-303"
+    ],
+    "packLabel": null
+  },
+  "INV-93B77D8ADE": {
+    "retailPriceMinor": "219500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 2, SC-512 / C-1511",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-512",
+      "C-1511",
+      "C-512"
+    ],
+    "packLabel": null
+  },
+  "INV-A2A6E86DEE": {
+    "retailPriceMinor": "200000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-206 / C-1804",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-206",
+      "C-1804",
+      "C-206"
+    ],
+    "packLabel": null
+  },
+  "INV-A3AB5DB2DD": {
+    "retailPriceMinor": "650500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 5, FC-184",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "FC-184"
+    ],
+    "packLabel": null
+  },
+  "INV-A817BA3BA3": {
+    "retailPriceMinor": "197500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-207",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-207"
+    ],
+    "packLabel": null
+  },
+  "INV-AD6C724333": {
+    "retailPriceMinor": "162000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-101 / C-1121",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-101",
+      "C-1121",
+      "C-101"
+    ],
+    "packLabel": null
+  },
+  "INV-AE09717ABB": {
+    "retailPriceMinor": "425000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-112",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-112"
+    ],
+    "packLabel": null
+  },
+  "INV-B4856AD3C4": {
+    "retailPriceMinor": "1780000",
+    "sourceDate": "2026-08-13",
+    "sourceKey": "castrol-amw-2026-08-13",
+    "sourceReference": "User-supplied Associated Motorways Castrol retail list screenshot, 13 August 2026; GTX 20W-50 4L, RSP WV",
+    "taxTreatment": "RSP WV (VAT included), as identified in the supplied list.",
+    "aliases": [
+      "GTX 20W50 SLCF 4 L"
+    ],
+    "packLabel": "4 L"
+  },
+  "INV-B6FB57F13A": {
+    "retailPriceMinor": "296000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-306 / C-1008-1",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-306",
+      "C-1008-1",
+      "C-306"
+    ],
+    "packLabel": null
+  },
+  "INV-BC8C347A41": {
+    "retailPriceMinor": "175000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 3, SC-805 / C-1701",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-805",
+      "C-1701",
+      "C-805"
+    ],
+    "packLabel": null
+  },
+  "INV-CC8C71CBE2": {
+    "retailPriceMinor": "264000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-115 / C-1112",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-115",
+      "C-1112",
+      "C-115"
+    ],
+    "packLabel": null
+  },
+  "INV-CD80BC53B0": {
+    "retailPriceMinor": "479500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 2, C-306",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-306"
+    ],
+    "packLabel": null
+  },
+  "INV-D3AC1B4A1F": {
+    "retailPriceMinor": "370000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 7, SAN-212S / AS-1825",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SAN-212S",
+      "AS-1825"
+    ],
+    "packLabel": null
+  },
+  "INV-D8A2B700EF": {
+    "retailPriceMinor": "227000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-206",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-206"
+    ],
+    "packLabel": null
+  },
+  "INV-E0F44A0985": {
+    "retailPriceMinor": "237000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-101",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-101"
+    ],
+    "packLabel": null
+  },
+  "INV-E85440794B": {
+    "retailPriceMinor": "269500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, O-117",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "O-117"
+    ],
+    "packLabel": null
+  },
+  "INV-E975158932": {
+    "retailPriceMinor": "250000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-112 / C-1111",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-112",
+      "C-1111",
+      "C-112"
+    ],
+    "packLabel": null
+  },
+  "INV-EC2F163DD6": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-113",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-113"
+    ],
+    "packLabel": null
+  },
+  "INV-ECC33572ED": {
+    "retailPriceMinor": "200000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 1, SC-103 / C-1102",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SC-103",
+      "C-1102",
+      "C-103"
+    ],
+    "packLabel": null
+  },
+  "INV-EEBE056B02": {
+    "retailPriceMinor": "200000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 2, C-934",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-934"
+    ],
+    "packLabel": null
+  },
+  "INV-F0ABE56DD6": {
+    "retailPriceMinor": "343500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "sakura-2024-04-25",
+    "sourceReference": "Sakura PRICE LIST 25 APRIL 2024.pdf, page 8, SA-898V / A-90170",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "SA-898V",
+      "A-90170",
+      "A-898V"
+    ],
+    "packLabel": null
+  },
+  "INV-F46D8367D7": {
+    "retailPriceMinor": "187000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-218",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-218"
+    ],
+    "packLabel": null
+  },
+  "INV-F7C65B5B2D": {
+    "retailPriceMinor": "296000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 5, F-193",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "F-193"
+    ],
+    "packLabel": null
+  },
+  "INV-F91E4C289F": {
+    "retailPriceMinor": "197500",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 4, C-808",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-808"
+    ],
+    "packLabel": null
+  },
+  "INV-FB354046AE": {
+    "retailPriceMinor": "201000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 1, C-102",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-102"
+    ],
+    "packLabel": null
+  },
+  "INV-FE7E088638": {
+    "retailPriceMinor": "210000",
+    "sourceDate": "2024-04-25",
+    "sourceKey": "vic-2024-04-25",
+    "sourceReference": "VIC PRICE LIST 25 APRIL 2024.pdf, page 2, C-303",
+    "taxTreatment": "Not stated in supplied sheet; listed Price column retained.",
+    "aliases": [
+      "C-303"
+    ],
+    "packLabel": null
+  }
+}

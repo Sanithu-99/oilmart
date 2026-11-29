@@ -3,16 +3,20 @@ import { requireAdminPage } from "@/features/admin/auth/authorization";
 import { getPaymentSettings } from "@/features/payments/settings";
 import { db } from "@/lib/db/client";
 import { getEnv } from "@/lib/env";
+import { DeliverySettingsForm } from "@/components/admin/delivery-settings";
+import { getDeliverySettings } from "@/features/orders/delivery-settings";
 
 export default async function PaymentsPage() {
   await requireAdminPage("settings.manage");
   const [settings, row] = await Promise.all([getPaymentSettings(), db.storeSetting.findUnique({ where: { key_locale: { key: "commerce.payments", locale: "EN" } } })]);
   const env = getEnv();
+  const delivery = await getDeliverySettings();
   const payhereHost = env.PAYHERE_MODE === "live" ? "www.payhere.lk" : "sandbox.payhere.lk";
   const payhereConfigured = Boolean(env.PAYHERE_MERCHANT_ID && env.PAYHERE_MERCHANT_SECRET);
   return <>
     <header className="admin-page-heading"><div><p className="admin-eyebrow">Owner settings</p><h1>Payment methods</h1><p>Configure verified receiving details. Payment instructions are shown only after the shop confirms an order.</p></div></header>
     <section className="admin-panel"><PaymentSettingsForm key={row?.updatedAt.toISOString() ?? "new"} settings={settings} updatedAt={row?.updatedAt.toISOString() ?? ""}/></section>
+    <section className="admin-panel mt-6"><h2>Delivery areas, fees and limits</h2><DeliverySettingsForm key={delivery.updatedAt || "new-delivery"} settings={delivery.settings} updatedAt={delivery.updatedAt}/></section>
     <section className="admin-panel mt-6"><h2>Automatic gateway checkout</h2>
       <p>{payhereConfigured ? `PayHere ${env.PAYHERE_MODE ?? "sandbox"} credentials configured.` : "PayHere is implemented but merchant credentials have not been configured."}</p>
       <p className="mt-3">For automatic PayHere checkout, enable hosted payments above and set the checkout hostname to <strong>{payhereHost}</strong>. Use sandbox credentials before enabling real payments. The deployed site must accept payment notifications at <code>/api/payments/payhere/notify</code>.</p>

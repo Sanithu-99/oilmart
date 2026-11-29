@@ -10,6 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = locales.flatMap((locale) => [
     { url: `${base}/${locale}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: locale === "en" ? 1 : .8 },
     { url: `${base}/${locale}/products`, lastModified: new Date(), changeFrequency: "daily" as const, priority: .9 },
+    { url: `${base}/${locale}/terms`, lastModified: new Date("2026-11-27"), changeFrequency: "monthly" as const, priority: .3 },
+    { url: `${base}/${locale}/privacy`, lastModified: new Date("2026-11-27"), changeFrequency: "monthly" as const, priority: .3 },
   ]);
   const productRoutes = products.flatMap((product) => locales.map((locale) => ({ url: `${base}/${locale}/products/${product.slug}`, lastModified: product.updatedAt, changeFrequency: "weekly" as const, priority: .7 })));
   return [...staticRoutes, ...productRoutes];

@@ -8,7 +8,7 @@ import type { ManagedOrder } from "@/features/orders/service";
 
 const now = new Date("2026-11-25T12:00:00Z");
 function linkedOrder(): ManagedOrder {
-  return { status: "PENDING_PAYMENT", totalMinor: 10000n, currency: "LKR", payments: [{ method: "ONLINE_PROVIDER", status: "PENDING", attempts: [{ status: "PENDING", requestMetadata: { amountMinor: "10000", currency: "LKR" }, responseMetadata: { url: "https://checkout.example.com/pay/unique", expiresAt: "2026-11-25T13:00:00Z" } }] }] } as unknown as ManagedOrder;
+  return { status: "PENDING_PAYMENT", totalMinor: 10000n, currency: "LKR", pricingSnapshot: { kind: "GOODS", stockConfirmed: true }, payments: [{ method: "ONLINE_PROVIDER", amountMinor: 10000n, status: "PENDING", attempts: [{ status: "PENDING", requestMetadata: { amountMinor: "10000", currency: "LKR" }, responseMetadata: { url: "https://checkout.example.com/pay/unique", expiresAt: "2026-11-25T13:00:00Z" } }] }] } as unknown as ManagedOrder;
 }
 beforeEach(() => vi.clearAllMocks());
 describe("payment configuration and hosted links", () => {

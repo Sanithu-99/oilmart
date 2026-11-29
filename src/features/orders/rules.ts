@@ -7,6 +7,9 @@ export const checkoutSchema = z.object({
   locale: z.enum(["en", "si", "ta"]), method: z.enum(["CASH", "BANK", "PHONE", "HOSTED"]),
   expectedTotal: z.string().regex(/^\d+$/), accepted: z.literal("on"),
   sourceVersion: z.string().optional(), fingerprint: z.string().max(30000).optional(),
+  preorderTermsAccepted: z.string().optional(),
+  fulfillment: z.enum(["PICKUP", "DELIVERY"]).optional(), deliveryZoneId: z.string().max(60).optional(), deliverySettingsVersion: z.string().optional(),
+  deliveryLine1: z.string().max(200).optional(), deliveryLine2: z.string().max(200).optional(), deliveryCity: z.string().max(100).optional(), deliveryPostalCode: z.string().max(10).optional(), deliveryInstructions: z.string().max(300).optional(),
 });
 export type CheckoutMethod = z.infer<typeof checkoutSchema>["method"];
 

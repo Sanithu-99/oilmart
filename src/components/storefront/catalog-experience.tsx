@@ -21,6 +21,8 @@ import {
 
 import type { ClientCatalogBrand, ClientCatalogProduct } from "@/features/catalog/queries";
 import { commerceCopy } from "@/lib/i18n/commerce";
+import { catalogueSearchScore } from "@/lib/catalog/part-number-search";
+import { normalizeGrade } from "@/lib/catalog/grades";
 import { getBrandLogoPath } from "@/lib/catalog/brand-logos";
 import { storeConfig } from "@/lib/config/store";
 import { inquiryListWhatsAppUrl, oilMatchWhatsAppUrl, productConfirmationWhatsAppUrl } from "@/lib/contact/whatsapp";
@@ -28,6 +30,7 @@ import type { StoreLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { AddToCart } from "./add-to-cart";
 import { ViewportVideo } from "./viewport-video";
+import { RetailPriceNote } from "./retail-price-note";
 
 type InitialFilters = {
   q?: string;
@@ -276,10 +279,6 @@ const labels = {
 
 type DiscoveryCopy = { [Key in keyof typeof labels.en]: string };
 
-function normalize(value: string) {
-  return value.toLocaleLowerCase("en").replace(/(\d{1,2})\s*w\s*[- ]?\s*(\d{2})/g, "$1w$2").replace(/[^a-z0-9]+/g, " ").trim();
-}
-
 function categoryGroup(category?: string) {
   if (!category) return "all";
   return Object.entries(groupCategories).find(([, slugs]) => slugs.includes(category))?.[0] ?? category;
@@ -326,6 +325,7 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
           {hasPrice ? <><strong><span>{copy.from}</span> {formatLkr(product.priceMinor, locale)}</strong>{discounted && <s>{formatLkr(product.standardPriceMinor, locale)}</s>}</> : <strong>{product.inStock ? copy.request : copy.requestUnavailable}</strong>}
         </div>
         <p className="price-change-notice">{commerceCopy(locale).priceNotice}</p>
+        <RetailPriceNote date={product.retailPriceDate}/>
         <p className={`discovery-stock ${product.inStock ? "is-in" : "is-out"}`}><span/>{product.inStock ? "Live stock available" : "Confirm current stock"}</p>
       </div>
     </Link>
@@ -485,10 +485,9 @@ function CategorySpotlight({ products, activeIndex, copy, onChange, onChoose }: 
   </section>;
 }
 
-function BrandFilterButton({ item, active, duplicate = false, onSelect }: {
+function BrandFilterButton({ item, active, onSelect }: {
   item: ClientCatalogBrand;
   active: boolean;
-  duplicate?: boolean;
   onSelect(slug: string): void;
 }) {
   const logo = getBrandLogoPath(item.slug, item.logoUrl);
@@ -496,38 +495,21 @@ function BrandFilterButton({ item, active, duplicate = false, onSelect }: {
     type="button"
     className={`brand-marquee-card ${active ? "active" : ""}`}
     onClick={() => onSelect(item.slug)}
-    aria-label={duplicate ? undefined : `Filter by ${item.name}`}
-    aria-pressed={duplicate ? undefined : active}
-    tabIndex={duplicate ? -1 : 0}
+    aria-label={`Filter by ${item.name}`}
+    aria-pressed={active}
   >
-    {logo ? <span className="brand-marquee-logo"><Image src={logo} alt={duplicate ? "" : `${item.name} logo`} fill sizes="150px" unoptimized/></span> : <span className="brand-marquee-name">{item.name}</span>}
+    {logo ? <span className="brand-marquee-logo"><Image src={logo} alt={`${item.name} logo`} fill sizes="150px" unoptimized/></span> : <span className="brand-marquee-name">{item.name}</span>}
     <strong>{item.count}<span>SKUs</span></strong>
   </button>;
 }
 
-function BrandFilterRow({ items, activeBrand, reverse = false, onSelect }: {
-  items: ClientCatalogBrand[];
-  activeBrand: string;
-  reverse?: boolean;
-  onSelect(slug: string): void;
-}) {
-  return <div className={`brand-marquee-row${reverse ? " reverse" : ""}`}>
-    <div className="brand-marquee-track">
-      <div className="brand-marquee-group">{items.map((item) => <BrandFilterButton item={item} active={activeBrand === item.slug} onSelect={onSelect} key={item.slug}/>)}</div>
-      <div className="brand-marquee-group" aria-hidden="true">{items.map((item) => <BrandFilterButton item={item} active={activeBrand === item.slug} duplicate onSelect={onSelect} key={`${item.slug}-duplicate`}/>)}</div>
-    </div>
-  </div>;
-}
-
-function BrandFilterMarquee({ brands, activeBrand, onSelect }: {
+function BrandFilterGrid({ brands, activeBrand, onSelect }: {
   brands: ClientCatalogBrand[];
   activeBrand: string;
   onSelect(slug: string): void;
 }) {
-  const splitAt = Math.ceil(brands.length / 2);
-  return <div className="brand-filter-marquee brand-marquee" aria-label="Available brands">
-    <BrandFilterRow items={brands.slice(0, splitAt)} activeBrand={activeBrand} onSelect={onSelect}/>
-    <BrandFilterRow items={brands.slice(splitAt).reverse()} activeBrand={activeBrand} reverse onSelect={onSelect}/>
+  return <div className="brand-filter-grid" aria-label="Available brands">
+    {brands.map((item) => <BrandFilterButton item={item} active={activeBrand === item.slug} onSelect={onSelect} key={item.slug}/>)}
   </div>;
 }
 
@@ -537,10 +519,13 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
   const deferredQuery = useDeferredValue(query);
   const [group, setGroup] = useState(categoryGroup(initialFilters.category));
   const [brand, setBrand] = useState(initialFilters.brand ?? "");
-  const [section, setSection] = useState(initialFilters.section ?? "");
+  const [section, setSection] = useState(() => {
+    const selected = initialFilters.section;
+    return products.find((product) => product.category.slug === selected || product.catalogueSections.includes(selected ?? ""))?.category.slug ?? "";
+  });
   const commerce = commerceCopy(locale);
-  const sectionOptions = [...new Set(products.flatMap((product) => product.catalogueSections))].sort();
-  const [grade, setGrade] = useState(initialFilters.grade ?? "");
+  const sectionOptions = [...new Map(products.map((product) => [product.category.slug, product.category])).values()].sort((a, b) => a.name.localeCompare(b.name));
+  const [grade, setGrade] = useState(normalizeGrade(initialFilters.grade) ?? "");
   const [stock, setStock] = useState(initialFilters.availability === "in" ? "in" : "");
   const [visible, setVisible] = useState(showHero ? 12 : 24);
   const [inquiryIds, setInquiryIds] = useState<string[]>([]);
@@ -572,25 +557,24 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
   }, [section, brand, grade, group, query, stock, syncUrl]);
 
   const gradeOptions = useMemo(() => {
-    const values = new Set(products.filter((product) => !section || product.catalogueSections.includes(section)).map((product) => product.grade).filter((value): value is string => Boolean(value)));
+    const values = new Set(products.filter((product) => !section || product.category.slug === section).map((product) => normalizeGrade(product.grade)).filter((value): value is string => Boolean(value)));
     return [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   }, [products, section]);
 
   const filtered = useMemo(() => {
-    const tokens = normalize(deferredQuery).split(" ").filter(Boolean);
+    const scores = new Map(products.map((product) => [product.id, catalogueSearchScore(deferredQuery, product)]));
     const categorySlugs = groupCategories[group] ?? (group === "all" ? undefined : [group]);
     const result = products.filter((product) => {
-      const indexed = `${product.searchText} ${normalize(product.searchText).replace(/ /g, "")}`;
-      if (tokens.length && !tokens.every((token) => indexed.includes(token))) return false;
+      if ((scores.get(product.id) ?? -1) < 0) return false;
       if (categorySlugs && !categorySlugs.includes(product.category.slug)) return false;
       if (brand && product.brand?.slug !== brand) return false;
-      if (section && !product.catalogueSections.includes(section)) return false;
-      if (grade && product.grade !== grade) return false;
+      if (section && product.category.slug !== section) return false;
+      if (grade && normalizeGrade(product.grade) !== grade) return false;
       if (stock === "in" && !product.inStock) return false;
       return true;
     });
     return result.sort((a, b) => {
-      return Number(b.inStock) - Number(a.inStock);
+      return (scores.get(a.id) ?? 3) - (scores.get(b.id) ?? 3) || Number(b.inStock) - Number(a.inStock);
     });
   }, [section, brand, deferredQuery, grade, group, products, stock]);
 
@@ -663,7 +647,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
           </div>
           <div className="quick-selector-card" id="quick-oil-selector">
             <div className="quick-selector-heading"><div><h2>{copy.selector}</h2></div><p>{commerce.selectorHint}</p><a className="selector-location" href={storeConfig.mapsUrl} target="_blank" rel="noreferrer"><span className="status-dot"/><span>{copy.status}</span><strong><MapPin size={13}/>{copy.directions}</strong></a></div>
-            <label><span>{commerce.category}</span><div className="selector-control"><select value={section} onChange={(event) => { setSection(event.target.value); setGroup("all"); setGrade(""); }}><option value="">{commerce.allCategories}</option>{sectionOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select><ChevronDown size={17}/></div></label>
+            <label><span>{commerce.category}</span><div className="selector-control"><select value={section} onChange={(event) => { setSection(event.target.value); setGroup("all"); setGrade(""); }}><option value="">{commerce.allCategories}</option>{sectionOptions.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select><ChevronDown size={17}/></div></label>
             <label><span>{copy.grade}</span><div className="selector-control"><select value={grade} onChange={(event) => setGrade(event.target.value)}><option value="">{copy.anyGrade}</option>{gradeOptions.map((item) => <option value={item} key={item}>{item}</option>)}</select><ChevronDown size={17}/></div></label>
             <button type="button" onClick={applySelector}><span>{copy.selectorAction.replace("{count}", String(products.length))}</span><ArrowRight size={17}/></button>
           </div>
@@ -681,7 +665,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
 
         <section className="brand-filter-section" id="brands" aria-labelledby="brand-filter-title">
           <div className="brand-filter-heading"><div><p>Trusted catalogue</p><h2 id="brand-filter-title">{copy.brands}</h2></div><span>{copy.brandBody}</span><button type="button" className={`brand-filter-all-control ${brand === "" ? "active" : ""}`} onClick={() => chooseBrand("")}><ShoppingBag size={19}/><span>{copy.allBrands}</span><strong>{products.length}</strong></button></div>
-          <BrandFilterMarquee brands={brands} activeBrand={brand} onSelect={chooseBrand}/>
+          <BrandFilterGrid brands={brands} activeBrand={brand} onSelect={chooseBrand}/>
         </section>
 
         <section className="catalog-trust-bar" aria-label="Store service promises">
@@ -694,7 +678,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
           <label className="instant-search"><Search size={19}/><input ref={searchInput} name="q" value={query} onChange={(event) => { setQuery(event.target.value); resetVisible(); }} placeholder={dictionary.catalog.search} aria-label={dictionary.catalog.search} autoComplete="off"/>{query && <button type="button" aria-label={dictionary.catalog.clear} onClick={() => { setQuery(""); resetVisible(); searchInput.current?.focus(); }}><X size={16}/></button>}<kbd>⌘ K</kbd></label>
           <label className="instant-select"><span className="sr-only">Brand</span><select name="brand" value={brand} onChange={(event) => { setBrand(event.target.value); resetVisible(); }}><option value="">{copy.allBrands}</option>{brands.map((item) => <option value={item.slug} key={item.slug}>{item.name} ({item.count})</option>)}</select><ChevronDown size={15}/></label>
           <label className="instant-select"><span className="sr-only">Availability</span><select name="availability" value={stock} onChange={(event) => { setStock(event.target.value); resetVisible(); }}><option value="">{copy.anyStock}</option><option value="in">{copy.inStock}</option></select><ChevronDown size={15}/></label>
-          <label className="instant-select"><span className="sr-only">{commerce.category}</span><select value={section} onChange={(event) => { setSection(event.target.value); setGroup("all"); resetVisible(); }}><option value="">{commerce.allCategories}</option>{sectionOptions.map((item) => <option key={item}>{item}</option>)}</select><ChevronDown size={15}/></label>
+          <label className="instant-select"><span className="sr-only">{commerce.category}</span><select value={section} onChange={(event) => { setSection(event.target.value); setGroup("all"); resetVisible(); }}><option value="">{commerce.allCategories}</option>{sectionOptions.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select><ChevronDown size={15}/></label>
         </div>
 
         <div className="catalog-result-heading" id="catalog-grid"><div><strong>{filtered.length}</strong><span>{copy.results}</span></div>{(query || group !== "all" || brand || section || grade || stock) && <button type="button" onClick={clearFilters}><X size={15}/>{copy.reset}</button>}</div>

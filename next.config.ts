@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   poweredByHeader: false,
   reactStrictMode: true,
+  // The admin audit decodes these local files at request time. Include them in
+  // the server traces as well as serving them as public CDN assets.
+  outputFileTracingIncludes: {
+    "/admin/products/images{,/**}": ["./public/images/**/*"],
+  },
   experimental: {
     agentUpgrade: "security",
     serverActions: {

@@ -9,7 +9,9 @@ import { db } from "@/lib/db/client";
 import { catalogueSections, offerTitle, productFamilyKey, publicProductName } from "@/lib/catalog/product-options";
 import { manufacturerContent, withoutCompatibilityCopy } from "@/lib/catalog/manufacturer-content";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
+import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 import { officialProductImage } from "@/lib/catalog/official-images";
+import { normalizeGrade, normalizeGradeSpecifications } from "@/lib/catalog/grades";
 import { localeToDb, type StoreLocale } from "@/lib/i18n/config";
 
 const productInclude = {
@@ -42,6 +44,7 @@ export type ClientCatalogProduct = {
   priceMinor: string;
   standardPriceMinor: string;
   priceSource: "STANDARD" | "LOYALTY" | "PROMOTION";
+  retailPriceDate?: string;
   currency: string;
   brand: { name: string; slug: string } | null;
   category: { name: string; slug: string };
@@ -87,7 +90,7 @@ function productGrade(product: StoreProduct) {
   const atf = source.match(/\b(?:ATF\s*)?(?:DEXRON|DEX)\s*(?:II|III|IV|VI|2|3|4|6)\b/i)?.[0];
   if (atf) return atf.toUpperCase().replace(/^DEX\s*/, "DEXRON ").replace(/\s+/g, " ");
   const specialist = source.match(/\b(?:CVTF|CVT|DCTF|ATF|DOT\s*[345]|SAE\s*\d{2,3})\b/i)?.[0];
-  return specialist?.toUpperCase().replace(/\s+/g, " ") ?? null;
+  return normalizeGrade(specialist?.toUpperCase().replace(/\s+/g, " "));
 }
 
 function clientProduct(product: StoreProduct): ClientCatalogProduct {
@@ -113,6 +116,7 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
     priceMinor: product.priceMinor.toString(),
     standardPriceMinor: product.standardPriceMinor.toString(),
     priceSource: product.priceSource,
+    retailPriceDate: product.retailPriceReference?.sourceDate,
     currency: product.currency,
     brand: product.brand,
     category: product.category,
@@ -136,7 +140,8 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const onHand = decimalNumber(variant?.inventory?.quantityOnHand);
   const reserved = decimalNumber(variant?.inventory?.quantityReserved);
   const available = Math.max(0, onHand - reserved);
-  const standardPriceMinor = variant?.priceOverrideMinor ?? product.standardPriceMinor;
+  const sourceRetail = resolveSourceRetailPrice(product, variant?.priceOverrideMinor, variant?.name);
+  const standardPriceMinor = sourceRetail.priceMinor;
   const loyaltyPriceMinor = variant?.loyaltyPriceMinor ?? product.loyaltyPriceMinor;
   const basePriceMinor = pricing.loyaltyEligible && loyaltyPriceMinor != null ? loyaltyPriceMinor : standardPriceMinor;
   const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: basePriceMinor, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
@@ -155,10 +160,11 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     shortDescription: translation?.shortDescription ?? product.shortDescription,
     description: withoutCompatibilityCopy(manufacturer && (!description || description.startsWith("Available from Saranankara")) ? manufacturer.description : description),
     manufacturerUrl: manufacturer?.url ?? null,
-    technicalSpecs: (translation?.technicalSpecs ?? product.technicalSpecs) as Record<string, unknown> | null,
+    technicalSpecs: normalizeGradeSpecifications((translation?.technicalSpecs ?? product.technicalSpecs ?? {}) as Record<string, unknown>),
     usedFallback: locale !== "en" && !translation,
     priceMinor,
     standardPriceMinor,
+    retailPriceReference: sourceRetail.reference,
     loyaltyPriceMinor,
     priceSource: applicablePromotion ? "PROMOTION" as const : pricing.loyaltyEligible && loyaltyPriceMinor != null ? "LOYALTY" as const : "STANDARD" as const,
     currency: product.currency,
@@ -174,7 +180,7 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     },
     catalogueSections: catalogueSections(product.sourceCatalogueItems.map((item) => item.sourceCategory), product.brand?.name, categoryTranslation?.name ?? product.category.name),
     variants: product.variants.map((item) => {
-      const standard = item.priceOverrideMinor ?? product.standardPriceMinor;
+      const standard = resolveSourceRetailPrice(product, item.priceOverrideMinor, item.name).priceMinor;
       const loyalty = item.loyaltyPriceMinor ?? product.loyaltyPriceMinor;
       const base = pricing.loyaltyEligible && loyalty != null ? loyalty : standard;
       const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: base, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });

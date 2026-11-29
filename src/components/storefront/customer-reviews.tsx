@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, PenLine, Star } from "lucide-react";
 
+import { getGoogleReviews } from "@/features/catalog/google-reviews";
 import { storeConfig } from "@/lib/config/store";
 import type { StoreLocale } from "@/lib/i18n/config";
 
@@ -9,11 +10,6 @@ const copy = {
     eyebrow: "Customer reviews",
     title: "A local reputation built one visit at a time.",
     body: "Read independent feedback before you order, then share your own experience after visiting our Dehiwala store.",
-    quote: "An efficient motor oil retailer.",
-    author: "Rikaz Sheriff",
-    attribution: "Public Google-linked review",
-    date: "11 May 2017",
-    viewReview: "View source",
     liveTitle: "See the latest feedback",
     liveBody: "Ratings and new comments can change. Open our live Google listing for the most current, unedited customer feedback.",
     liveAction: "Read all Google reviews",
@@ -25,11 +21,6 @@ const copy = {
     eyebrow: "පාරිභෝගික සමාලෝචන",
     title: "එක් එක් පැමිණීමෙන් ගොඩනැඟුණු දේශීය විශ්වාසය.",
     body: "ඇණවුම් කිරීමට පෙර ස්වාධීන අදහස් කියවා, දෙහිවල වෙළඳසැලට පැමිණීමෙන් පසු ඔබගේ අත්දැකීම බෙදාගන්න.",
-    quote: "An efficient motor oil retailer.",
-    author: "Rikaz Sheriff",
-    attribution: "පොදු Google-සම්බන්ධිත සමාලෝචනය",
-    date: "2017 මැයි 11",
-    viewReview: "මූලාශ්‍රය බලන්න",
     liveTitle: "නවතම අදහස් බලන්න",
     liveBody: "ඇගයීම් සහ අදහස් වෙනස් විය හැක. නවතම, සංස්කරණය නොකළ අදහස් සඳහා සජීවී Google ලැයිස්තුව විවෘත කරන්න.",
     liveAction: "Google සමාලෝචන බලන්න",
@@ -41,11 +32,6 @@ const copy = {
     eyebrow: "வாடிக்கையாளர் மதிப்புரைகள்",
     title: "ஒவ்வொரு வருகையிலும் உருவான உள்ளூர் நம்பிக்கை.",
     body: "ஆர்டர் செய்வதற்கு முன் சுயாதீன கருத்துகளைப் படியுங்கள்; தெஹிவளை கடைக்கு வந்த பிறகு உங்கள் அனுபவத்தையும் பகிருங்கள்.",
-    quote: "An efficient motor oil retailer.",
-    author: "Rikaz Sheriff",
-    attribution: "பொது Google-இணைக்கப்பட்ட மதிப்புரை",
-    date: "11 மே 2017",
-    viewReview: "மூலத்தைப் பார்க்கவும்",
     liveTitle: "சமீபத்திய கருத்துகளைப் பாருங்கள்",
     liveBody: "மதிப்பீடுகளும் புதிய கருத்துகளும் மாறலாம். சமீபத்திய, திருத்தப்படாத கருத்துகளுக்கு நேரடி Google பட்டியலைத் திறக்கவும்.",
     liveAction: "Google மதிப்புரைகளைப் படிக்கவும்",
@@ -55,8 +41,9 @@ const copy = {
   },
 } as const;
 
-export function CustomerReviews({ locale }: { locale: StoreLocale }) {
+export async function CustomerReviews({ locale }: { locale: StoreLocale }) {
   const text = copy[locale];
+  const reviews = await getGoogleReviews();
 
   return <section className="customer-reviews" id="reviews" aria-labelledby="customer-reviews-title">
     <div className="site-container customer-reviews-shell">
@@ -65,16 +52,17 @@ export function CustomerReviews({ locale }: { locale: StoreLocale }) {
         <h2 id="customer-reviews-title">{text.title}</h2>
         <span>{text.body}</span>
       </header>
-      <div className="customer-reviews-grid">
-        <blockquote className="customer-review-featured">
+      <div className={`customer-reviews-grid${reviews.length ? " has-live-reviews" : " reviews-links-only"}`}>
+        {reviews.map((review) => <blockquote className="customer-review-featured" key={review.name}>
           <header className="google-review-header">
-            <span className="google-review-avatar" aria-hidden="true">RS</span>
-            <span className="google-review-person"><strong>{text.author}</strong><small>{text.date}</small></span>
-            <span className="google-review-brand" aria-label="Google review"><Image src="/images/brands/google-g.svg" alt="" width={30} height={30}/><strong>Google</strong></span>
+            {review.authorAttribution.photoUri && <Image className="google-review-author-photo" src={review.authorAttribution.photoUri} alt="" width={48} height={48} unoptimized/>}
+            <span className="google-review-person"><a href={review.authorAttribution.uri} target="_blank" rel="noreferrer"><strong>{review.authorAttribution.displayName}</strong></a><small><time dateTime={review.publishTime}>{new Intl.DateTimeFormat(`${locale}-LK`, { dateStyle: "medium", timeZone: "Asia/Colombo" }).format(new Date(review.publishTime))}</time></small></span>
+            <span className="google-review-brand"><Image src="/images/brands/google-g.svg" alt="Google" width={30} height={30}/></span>
           </header>
-          <p>“{text.quote}”</p>
-          <footer><span>{text.attribution}</span><a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer">{text.viewReview}<ArrowUpRight aria-hidden="true"/></a></footer>
-        </blockquote>
+          <span className="google-review-rating" aria-label={`${review.rating} out of 5 stars`}>{"\u2605".repeat(Math.round(review.rating))}</span>
+          <p lang={review.originalText?.languageCode ?? review.text?.languageCode}>{review.originalText?.text ?? review.text?.text}</p>
+          <footer><span>Google Maps</span><a href={review.googleMapsUri ?? storeConfig.mapsUrl} target="_blank" rel="noreferrer">View on Google Maps<ArrowUpRight aria-hidden="true"/></a></footer>
+        </blockquote>)}
         <article className="customer-review-action">
           <div className="customer-review-action-icon"><Star aria-hidden="true"/></div>
           <div><h3>{text.liveTitle}</h3><p>{text.liveBody}</p></div>
@@ -86,6 +74,7 @@ export function CustomerReviews({ locale }: { locale: StoreLocale }) {
           <a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer">{text.shareAction}<ArrowUpRight aria-hidden="true"/></a>
         </article>
       </div>
+      {reviews.length > 0 && <p className="google-reviews-attribution">Reviews selected by Google, displayed by date. Read all reviews on Google Maps.</p>}
     </div>
   </section>;
 }

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { payHereAmount, payHereCheckoutHash, payHereNotificationSchema, verifyPayHereNotification, type PayHereNotification } from "@/features/payments/payhere";
+import { createPreorderPlan } from "@/features/orders/preorder";
 
 const m = vi.hoisted(() => ({
   config: vi.fn(), stock: vi.fn(), transaction: vi.fn(),
@@ -70,4 +71,26 @@ describe("verified payment persistence", () => {
     expect(m.tx.quotation.update).toHaveBeenCalledWith({ where: { id: "quote1" }, data: { feePaid: true } });
   });
   it("refuses a racing payment update before touching inventory", async () => { m.tx.payment.updateMany.mockResolvedValue({ count: 0 }); await expect(processPayHereNotification(notification())).rejects.toThrow("changed"); expect(m.stock).not.toHaveBeenCalled(); });
+  it("verifies only the 50% deposit without committing stock or marking the order fully paid", async () => {
+    const f = fixtures();
+    m.tx.paymentAttempt.findUnique.mockResolvedValue({ ...f.attempt, payment: { ...f.payment, amountMinor: 62525n }, requestMetadata: { ...f.attempt.requestMetadata, amountMinor: "62525", collectionStage: "DEPOSIT" } });
+    m.tx.order.findUnique.mockResolvedValue({ ...f.order, pricingSnapshot: { kind: "PREORDER_GOODS", stockConfirmed: false, depositRequestConfirmed: true, preorder: createPreorderPlan(125050n) } });
+    expect((await processPayHereNotification(notification({ payhere_amount: "625.25" }))).status).toBe(200);
+    expect(m.stock).not.toHaveBeenCalled(); expect(m.tx.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PROCESSING", pricingSnapshot: expect.objectContaining({ preorder: expect.objectContaining({ phase: "DEPOSIT_PAID" }) }) }) }));
+    expect(m.tx.order.updateMany.mock.calls[0]![0].data.inventoryCommittedAt).toBeUndefined();
+  });
+  it("acknowledges duplicate deposit callbacks without collecting or committing again", async () => {
+    const f = fixtures(), plan = { ...createPreorderPlan(125050n), phase: "DEPOSIT_PAID", depositPaidAt: "2026-11-27T00:00:00Z" };
+    m.tx.paymentAttempt.findUnique.mockResolvedValue({ ...f.attempt, status: "SUCCEEDED", payment: { ...f.payment, amountMinor: 62525n, status: "PAID", providerReference: "32000001" }, requestMetadata: { ...f.attempt.requestMetadata, amountMinor: "62525", collectionStage: "DEPOSIT" } });
+    m.tx.order.findUnique.mockResolvedValue({ ...f.order, status: "PROCESSING", pricingSnapshot: { kind: "PREORDER_GOODS", depositRequestConfirmed: true, stockConfirmed: false, preorder: plan } });
+    expect((await processPayHereNotification(notification({ payhere_amount: "625.25" }))).status).toBe(200); expect(m.stock).not.toHaveBeenCalled(); expect(m.tx.payment.updateMany).not.toHaveBeenCalled();
+  });
+  it("rejects a full-order charge for the balance and commits only an exact arrived-stock balance", async () => {
+    const f = fixtures(), plan = { ...createPreorderPlan(125050n), phase: "BALANCE_DUE", depositPaidAt: "2026-11-27T00:00:00Z", stockArrivedAt: "2026-12-02T00:00:00Z" };
+    m.tx.paymentAttempt.findUnique.mockResolvedValue({ ...f.attempt, payment: { ...f.payment, amountMinor: 62525n }, requestMetadata: { ...f.attempt.requestMetadata, amountMinor: "62525", collectionStage: "BALANCE" } });
+    m.tx.order.findUnique.mockResolvedValue({ ...f.order, pricingSnapshot: { kind: "PREORDER_GOODS", stockConfirmed: true, preorder: plan } });
+    expect((await processPayHereNotification(notification())).status).toBe(400); expect(m.stock).not.toHaveBeenCalled();
+    expect((await processPayHereNotification(notification({ payhere_amount: "625.25" }))).status).toBe(200); expect(m.stock).toHaveBeenCalledOnce();
+    expect(m.tx.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PAID", pricingSnapshot: expect.objectContaining({ preorder: expect.objectContaining({ phase: "PAID" }) }) }) }));
+  });
 });

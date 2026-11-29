@@ -12,6 +12,7 @@ import { createOrder, loadManagedOrder, moveOrderStock } from "./service";
 import { checkoutSchema, CommerceError, hostedPaymentUrl, isPaymentOpen, type CheckoutMethod } from "./rules";
 import { paymentSettingsSchema, enabledPaymentMethods, getPaymentSettings } from "@/features/payments/settings";
 import { assertOrderTransition } from "./state-machine";
+import { assertPaymentCollectible, currentCollection, readPreorderPlan, settlementOutcome } from "./preorder";
 
 export type OrderActionState = { error?: string; message?: string; orderId?: string };
 function errorState(error: unknown): OrderActionState { return { error: error instanceof CommerceError ? error.message : "Could not save. Check your access and connection, reload and try again." }; }
@@ -34,7 +35,7 @@ export async function checkoutAction(_state: OrderActionState, form: FormData): 
   } catch (error) { return errorState(error); }
 }
 
-const reviewSchema = z.object({ id: z.string().min(1), updatedAt: z.coerce.date(), operation: z.enum(["CONFIRM", "CANCEL", "VERIFY_PAYMENT", "REJECT_REPORT", "PROCESSING", "READY_FOR_PICKUP", "COMPLETED", "PAYMENT_LINK"]), note: z.string().trim().min(3).max(1000), reference: z.string().trim().max(160).default(""), receivedMinor: z.string().regex(/^\d+$/).optional(), paymentUrl: z.string().max(2000).optional(), expiresAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)).optional(), verified: z.string().optional() });
+const reviewSchema = z.object({ id: z.string().min(1), updatedAt: z.coerce.date(), operation: z.enum(["CONFIRM", "ARRIVED", "CANCEL", "VERIFY_PAYMENT", "REJECT_REPORT", "PROCESSING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED", "PAYMENT_LINK"]), note: z.string().trim().min(3).max(1000), reference: z.string().trim().max(160).default(""), receivedMinor: z.string().regex(/^\d+$/).optional(), paymentUrl: z.string().max(2000).optional(), expiresAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)).optional(), verified: z.string().optional() });
 
 export async function manageOrderAction(_state: OrderActionState, form: FormData): Promise<OrderActionState> {
   const parsed = reviewSchema.safeParse(Object.fromEntries([...form.entries()].filter(([, value]) => value !== "")));
@@ -47,24 +48,46 @@ export async function manageOrderAction(_state: OrderActionState, form: FormData
       const order = await loadManagedOrder(tx, input.id, input.updatedAt);
       const snapshot = order.pricingSnapshot as Record<string, unknown>;
       const feeOrder = snapshot.kind === "QUOTATION_FEE";
-      if (!["GOODS", "QUOTATION_FEE"].includes(String(snapshot.kind))) throw new CommerceError("This legacy order needs a manual accounting review.");
-      if (["VERIFY_PAYMENT", "PAYMENT_LINK", "REJECT_REPORT"].includes(input.operation) && snapshot.stockConfirmed !== true) throw new CommerceError("Shop stock confirmation is required before payment handling.");
+      const preorder = readPreorderPlan(snapshot, order.totalMinor);
+      if (!["GOODS", "QUOTATION_FEE", "PREORDER_GOODS"].includes(String(snapshot.kind))) throw new CommerceError("This legacy order needs a manual accounting review.");
+      if (["VERIFY_PAYMENT", "PAYMENT_LINK", "REJECT_REPORT"].includes(input.operation)) {
+        const payment = order.payments.find(entry => ["PENDING", "AWAITING_VERIFICATION"].includes(entry.status));
+        if (!payment) throw new CommerceError("No payment is currently due.");
+        assertPaymentCollectible(order, payment);
+      }
       let nextStatus = order.status;
+      let nextSnapshot = snapshot;
+      let committedStock = false;
       if (input.operation === "CONFIRM") {
         if (order.status !== "DRAFT") throw new CommerceError("Only an unconfirmed order can be confirmed.");
         const choice = snapshot.paymentChoice as CheckoutMethod;
         if (!enabledPaymentMethods(settings).includes(choice)) throw new CommerceError("The selected payment method was disabled. Contact the customer before continuing.");
-        await moveOrderStock(tx, order, "reserve", actor.id);
-        nextStatus = order.totalMinor === 0n ? "PAID" : "PENDING_PAYMENT";
-        await tx.payment.create({ data: { orderId: order.id, method: choice === "CASH" ? "CASH_ON_PICKUP" : choice === "BANK" ? "BANK_TRANSFER" : choice === "PHONE" ? "MANUAL_OTHER" : "ONLINE_PROVIDER", amountMinor: order.totalMinor, status: order.totalMinor === 0n ? "PAID" : "PENDING", verifiedAt: order.totalMinor === 0n ? new Date() : null } });
-        if (order.totalMinor === 0n) {
+        const due = currentCollection(order).amountMinor;
+        if (preorder && preorder.phase !== "AWAITING_DEPOSIT") throw new CommerceError("This pre-order deposit request is already confirmed.");
+        if (!preorder) await moveOrderStock(tx, order, "reserve", actor.id);
+        nextSnapshot = { ...snapshot, stockConfirmed: !preorder, depositRequestConfirmed: Boolean(preorder), paymentDetails: settings };
+        nextStatus = due === 0n ? "PAID" : "PENDING_PAYMENT";
+        await tx.payment.create({ data: { orderId: order.id, method: choice === "CASH" ? "CASH_ON_PICKUP" : choice === "BANK" ? "BANK_TRANSFER" : choice === "PHONE" ? "MANUAL_OTHER" : "ONLINE_PROVIDER", amountMinor: due, status: due === 0n ? "PAID" : "PENDING", verifiedAt: due === 0n ? new Date() : null } });
+        if (due === 0n) {
           await moveOrderStock(tx, order, "commit", actor.id);
+          committedStock = true;
           if (order.sourceQuotation) await tx.quotation.update({ where: { id: order.sourceQuotation.id }, data: { feePaid: true } });
         }
+      } else if (input.operation === "ARRIVED") {
+        if (!preorder || preorder.phase !== "DEPOSIT_PAID" || order.status !== "PROCESSING" || !order.payments.some(payment => payment.status === "PAID" && payment.amountMinor === BigInt(preorder.depositMinor))) throw new CommerceError("A verified 50% deposit is required before confirming pre-order arrival.");
+        const choice = snapshot.paymentChoice as CheckoutMethod;
+        if (!enabledPaymentMethods(settings).includes(choice)) throw new CommerceError("The balance payment method is disabled. Resolve it with the customer before continuing.");
+        await moveOrderStock(tx, order, "reserve", actor.id);
+        const balance = BigInt(preorder.balanceMinor), now = new Date();
+        nextSnapshot = { ...snapshot, stockConfirmed: true, preorder: { ...preorder, phase: balance === 0n ? "PAID" : "BALANCE_DUE", stockArrivedAt: now.toISOString() } };
+        nextStatus = balance === 0n ? "PAID" : "PENDING_PAYMENT";
+        await tx.payment.create({ data: { orderId: order.id, method: choice === "CASH" ? "CASH_ON_PICKUP" : choice === "BANK" ? "BANK_TRANSFER" : choice === "PHONE" ? "MANUAL_OTHER" : "ONLINE_PROVIDER", amountMinor: balance, status: balance === 0n ? "PAID" : "PENDING", verifiedAt: balance === 0n ? now : null } });
+        if (balance === 0n) { await moveOrderStock(tx, order, "commit", actor.id); committedStock = true; }
       } else if (input.operation === "CANCEL") {
         if (!["DRAFT", "PENDING_PAYMENT", "AWAITING_MANUAL_VERIFICATION"].includes(order.status)) throw new CommerceError("Paid orders require a reviewed refund; they cannot be cancelled here.");
         if (order.status === "AWAITING_MANUAL_VERIFICATION") throw new CommerceError("A payment was reported. Resolve it with the customer before cancellation.");
-        if (order.status === "PENDING_PAYMENT") await moveOrderStock(tx, order, "release", actor.id);
+        if (order.payments.some(payment => payment.status === "PAID" && payment.amountMinor > 0n)) throw new CommerceError("A pre-order deposit or payment was received. Use a reviewed refund; cancellation cannot discard it.");
+        if (order.status === "PENDING_PAYMENT" && snapshot.stockConfirmed === true) await moveOrderStock(tx, order, "release", actor.id);
         await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "CANCELLED" } });
         await tx.paymentAttempt.updateMany({ where: { payment: { orderId: order.id }, status: { in: ["CREATED", "PENDING"] } }, data: { status: "CANCELLED" } });
         if (order.sourceQuotation) {
@@ -83,17 +106,20 @@ export async function manageOrderAction(_state: OrderActionState, form: FormData
       } else if (input.operation === "VERIFY_PAYMENT") {
         if (!isPaymentOpen(order.status) || input.verified !== "on") throw new CommerceError("Confirm that actual funds were received before verifying payment.");
         const payment = order.payments.find((entry) => ["PENDING", "AWAITING_VERIFICATION"].includes(entry.status));
-        if (!payment || input.receivedMinor === undefined || BigInt(input.receivedMinor) !== order.totalMinor || payment.amountMinor !== order.totalMinor) throw new CommerceError("Received amount must match the confirmed order total exactly.");
+        if (!payment || input.receivedMinor === undefined || BigInt(input.receivedMinor) !== payment.amountMinor) throw new CommerceError("Received amount must match the installment currently due exactly.");
+        assertPaymentCollectible(order, payment);
         if (payment.method !== "CASH_ON_PICKUP" && input.reference.length < 3) throw new CommerceError("Enter the verified bank or provider transaction reference.");
         const provider = payment.method === "BANK_TRANSFER" ? "bank-manual" : payment.method === "MANUAL_OTHER" ? "phone-manual" : payment.method === "ONLINE_PROVIDER" ? "hosted-manual" : "cash";
-        await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", verifiedAt: new Date(), provider, providerReference: input.reference ? input.reference.toUpperCase().replace(/\s+/g, "") : `cash:${order.id}` } });
-        await moveOrderStock(tx, order, "commit", actor.id);
+        await tx.payment.update({ where: { id: payment.id }, data: { status: "PAID", verifiedAt: new Date(), provider, providerReference: input.reference ? input.reference.toUpperCase().replace(/\s+/g, "") : `cash:${order.id}:${payment.id}` } });
+        const outcome = settlementOutcome(order);
+        if (outcome.commitStock) { await moveOrderStock(tx, order, "commit", actor.id); committedStock = true; }
+        nextSnapshot = outcome.snapshot;
         if (payment.attempts[0]?.status === "PENDING") await tx.paymentAttempt.update({ where: { id: payment.attempts[0].id }, data: { status: "SUCCEEDED" } });
         if (order.sourceQuotation) {
           await tx.quotation.update({ where: { id: order.sourceQuotation.id }, data: { feePaid: true } });
           await tx.quotationHistory.create({ data: { quotationId: order.sourceQuotation.id, fromStatus: "ACCEPTED", toStatus: "ACCEPTED", actorId: actor.id, notes: "Quotation service fee receipt verified by the shop." } });
         }
-        nextStatus = "PAID";
+        nextStatus = outcome.status;
       } else if (input.operation === "PAYMENT_LINK") {
         if (!isPaymentOpen(order.status) || !settings.hostedEnabled) throw new CommerceError("Confirm stock and enable hosted payments before publishing a link.");
         const payment = order.payments.find((entry) => entry.method === "ONLINE_PROVIDER" && ["PENDING", "AWAITING_VERIFICATION"].includes(entry.status));
@@ -102,13 +128,14 @@ export async function manageOrderAction(_state: OrderActionState, form: FormData
         const url = hostedPaymentUrl(input.paymentUrl ?? "", confirmedSettings.hostedHost);
         if (!input.expiresAt || input.expiresAt <= new Date()) throw new CommerceError("Enter the provider link's future expiry time.");
         await tx.paymentAttempt.updateMany({ where: { paymentId: payment.id, status: { in: ["PENDING", "CREATED"] } }, data: { status: "CANCELLED" } });
-        await tx.paymentAttempt.create({ data: { paymentId: payment.id, idempotencyKey: crypto.randomUUID(), status: "PENDING", requestMetadata: { amountMinor: order.totalMinor.toString(), currency: order.currency, orderNumber: order.orderNumber }, responseMetadata: { url, expiresAt: input.expiresAt.toISOString(), provider: settings.hostedName } } });
+        await tx.paymentAttempt.create({ data: { paymentId: payment.id, idempotencyKey: crypto.randomUUID(), status: "PENDING", requestMetadata: { amountMinor: payment.amountMinor.toString(), currency: order.currency, orderNumber: order.orderNumber }, responseMetadata: { url, expiresAt: input.expiresAt.toISOString(), provider: settings.hostedName } } });
       } else {
+        if (preorder && preorder.phase !== "PAID") throw new CommerceError("Verify the deposit, confirm store arrival and collect the remaining balance before fulfillment.");
         if (feeOrder && input.operation !== "COMPLETED" && input.operation !== "PROCESSING") throw new CommerceError("A quotation fee does not have a pickup stage.");
         if (feeOrder && input.operation === "COMPLETED" && order.status === "PAID") nextStatus = "COMPLETED";
         else { assertOrderTransition(order.status, input.operation); nextStatus = input.operation; }
       }
-      const updated = await tx.order.updateMany({ where: { id: order.id, updatedAt: input.updatedAt }, data: { status: nextStatus, ...(input.operation === "CONFIRM" ? { pricingSnapshot: { ...snapshot, stockConfirmed: true, paymentDetails: settings } as Prisma.InputJsonObject } : {}), ...(nextStatus === "PAID" ? { inventoryCommittedAt: new Date() } : {}), ...(nextStatus === "CANCELLED" ? { cancelledAt: new Date() } : {}), ...(nextStatus === "COMPLETED" ? { completedAt: new Date() } : {}) } });
+      const updated = await tx.order.updateMany({ where: { id: order.id, updatedAt: input.updatedAt }, data: { status: nextStatus, ...(nextSnapshot !== snapshot ? { pricingSnapshot: nextSnapshot as Prisma.InputJsonObject } : {}), ...(committedStock ? { inventoryCommittedAt: new Date() } : {}), ...(nextStatus === "CANCELLED" ? { cancelledAt: new Date() } : {}), ...(nextStatus === "COMPLETED" ? { completedAt: new Date() } : {}) } });
       if (updated.count !== 1) throw new CommerceError("This order changed. Reload and review it again.");
       if (nextStatus !== order.status) await tx.orderStatusHistory.create({ data: { orderId: order.id, fromStatus: order.status, toStatus: nextStatus, actorId: actor.id, reason: input.note } });
       await tx.orderNote.create({ data: { orderId: order.id, authorId: actor.id, body: input.note, internal: false } });
@@ -128,9 +155,9 @@ export async function reportPaymentAction(_state: OrderActionState, form: FormDa
     await db.$transaction(async (tx) => {
       const order = await loadManagedOrder(tx, parsed.data.orderId, parsed.data.updatedAt);
       if (order.customerId !== customer.id) throw new CommerceError("Order not found.");
-      if ((order.pricingSnapshot as Record<string, unknown>).stockConfirmed !== true || !isPaymentOpen(order.status)) throw new CommerceError("Payment reporting is unavailable before shop confirmation or after payment.");
       const payment = order.payments.find((entry) => ["PENDING", "AWAITING_VERIFICATION"].includes(entry.status));
       if (!payment || payment.method === "CASH_ON_PICKUP") throw new CommerceError("Cash is confirmed by the shop when collected.");
+      assertPaymentCollectible(order, payment);
       await tx.payment.update({ where: { id: payment.id }, data: { status: "AWAITING_VERIFICATION" } });
       await tx.order.update({ where: { id: order.id }, data: { status: "AWAITING_MANUAL_VERIFICATION" } });
       await tx.orderNote.create({ data: { orderId: order.id, authorId: customer.userId, internal: false, body: `Customer-reported payment reference (not verified): ${parsed.data.reference}` } });

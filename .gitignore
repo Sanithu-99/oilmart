@@ -53,6 +53,7 @@ next-env.d.ts
 # test artifacts
 /playwright-report
 /test-results
+/tmp/
 
 # local 12UI audit kit (large and reproducible)
 /docs/design/12ui/improvement/

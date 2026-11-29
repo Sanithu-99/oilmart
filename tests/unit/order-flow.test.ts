@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommerceError, stockMovement, purchaseFingerprint } from "@/features/orders/rules";
+import { createPreorderPlan } from "@/features/orders/preorder";
 
 const m = vi.hoisted(() => {
   const tx = {
@@ -7,6 +8,7 @@ const m = vi.hoisted(() => {
     quotation: { findFirst: vi.fn(), update: vi.fn() }, quotationHistory: { create: vi.fn() }, productVariant: { findMany: vi.fn() }, promotion: { findMany: vi.fn() },
     order: { findUnique: vi.fn(), create: vi.fn(), updateMany: vi.fn(), update: vi.fn() }, orderStatusHistory: { create: vi.fn() }, orderNote: { create: vi.fn() },
     inventory: { findUnique: vi.fn(), updateMany: vi.fn() }, inventoryAdjustment: { create: vi.fn() }, payment: { create: vi.fn(), update: vi.fn(), updateMany: vi.fn() }, paymentAttempt: { create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    storeSetting: { findUnique: vi.fn() },
   };
   return { tx, transaction: vi.fn(), customer: vi.fn(), admin: vi.fn(), settings: vi.fn(), audit: vi.fn(), rate: vi.fn() };
 });
@@ -168,4 +170,69 @@ describe("measured stock arithmetic", () => {
     expect(stockMovement("2.5", "0.8", "0.3", "commit")).toEqual({ onHand: "2.2", reserved: "0.5" });
     expect(() => stockMovement("1", "0.1", "0.5", "release")).toThrow(CommerceError);
   });
+});
+
+describe("approved pre-order deposit lifecycle", () => {
+  function preorderRow(status: string, phase: "AWAITING_DEPOSIT" | "DEPOSIT_PAID" | "BALANCE_DUE" = "AWAITING_DEPOSIT", total = 90000n) {
+    const row = order(status); row.totalMinor = total;
+    const plan = { ...createPreorderPlan(total), phase, depositPaidAt: phase === "AWAITING_DEPOSIT" ? null : revision.toISOString(), stockArrivedAt: phase === "BALANCE_DUE" ? revision.toISOString() : null };
+    row.pricingSnapshot = { kind: "PREORDER_GOODS", paymentChoice: "BANK", depositRequestConfirmed: status !== "DRAFT", stockConfirmed: phase === "BALANCE_DUE", preorder: plan, paymentDetails: { bankEnabled: true, bankName: "Bank", accountName: "Shop", accountNumber: "123" } };
+    if (status !== "DRAFT") row.payments = [{ id: "deposit", method: "BANK_TRANSFER", status: phase === "AWAITING_DEPOSIT" ? "PENDING" : "PAID", amountMinor: BigInt(plan.depositMinor), attempts: [] }, ...(phase === "BALANCE_DUE" ? [{ id: "balance", method: "BANK_TRANSFER", status: "PENDING", amountMinor: BigInt(plan.balanceMinor), attempts: [] }] : [])] as unknown as ManagedOrder["payments"];
+    return row;
+  }
+  it("requires explicit deposit terms and snapshots a 50% plan for an approved request", async () => {
+    m.tx.preOrder.findFirst.mockResolvedValue({ id: "pre", status: "APPROVED", updatedAt: revision, variantId: "v1", quantity: { toString: () => "1" }, orderId: null });
+    const input = { source: "preorder" as const, sourceId: "pre", locale: "en" as const, method: "BANK" as const, expectedTotal: "90000", sourceVersion: revision.toISOString(), accepted: "on" as const };
+    await expect(createOrder("c1", "u1", input)).rejects.toThrow(/deposit/);
+    await createOrder("c1", "u1", { ...input, preorderTermsAccepted: "on" });
+    expect(m.tx.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ totalMinor: 90000n, pricingSnapshot: expect.objectContaining({ kind: "PREORDER_GOODS", preorder: expect.objectContaining({ depositMinor: "45000", balanceMinor: "45000", phase: "AWAITING_DEPOSIT" }) }) }) }));
+  });
+  it("requests only the deposit without reserving nonexistent stock", async () => {
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("DRAFT"));
+    expect((await manageOrderAction({}, form("CONFIRM"))).message).toBeTruthy();
+    expect(m.tx.payment.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountMinor: 45000n, status: "PENDING" }) })); expect(m.tx.inventory.updateMany).not.toHaveBeenCalled();
+  });
+  it("verifies a deposit without marking the full order paid or committing inventory", async () => {
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("PENDING_PAYMENT"));
+    expect((await manageOrderAction({}, form("VERIFY_PAYMENT", { receivedMinor: "45000", reference: "DEP1", verified: "on" }))).message).toBeTruthy();
+    expect(m.tx.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PROCESSING", pricingSnapshot: expect.objectContaining({ preorder: expect.objectContaining({ phase: "DEPOSIT_PAID", arrivalWorkingDays: 10 }) }) }) }));
+    expect(m.tx.inventory.updateMany).not.toHaveBeenCalled(); expect(m.tx.inventoryAdjustment.create).not.toHaveBeenCalled();
+    expect(m.tx.order.updateMany.mock.calls[0]![0].data.inventoryCommittedAt).toBeUndefined();
+  });
+  it("reserves actual arrived stock and requests only the remaining balance", async () => {
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("PROCESSING", "DEPOSIT_PAID"));
+    expect((await manageOrderAction({}, form("ARRIVED"))).message).toBeTruthy();
+    expect(m.tx.payment.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountMinor: 45000n, status: "PENDING" }) })); expect(m.tx.inventory.updateMany).toHaveBeenCalledOnce(); expect(m.tx.inventoryAdjustment.create).not.toHaveBeenCalled();
+  });
+  it("commits stock only after verifying the final balance", async () => {
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("PENDING_PAYMENT", "BALANCE_DUE"));
+    expect((await manageOrderAction({}, form("VERIFY_PAYMENT", { receivedMinor: "45000", reference: "BAL1", verified: "on" }))).message).toBeTruthy();
+    expect(m.tx.inventoryAdjustment.create).toHaveBeenCalledOnce(); expect(m.tx.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PAID", pricingSnapshot: expect.objectContaining({ preorder: expect.objectContaining({ phase: "PAID" }) }) }) }));
+  });
+  it("blocks fulfillment and cancellation after a deposit rather than releasing unreserved stock", async () => {
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("PROCESSING", "DEPOSIT_PAID"));
+    expect((await manageOrderAction({}, form("READY_FOR_PICKUP"))).error).toMatch(/remaining balance/); expect((await manageOrderAction({}, form("CANCEL"))).error).toBeTruthy(); expect(m.tx.inventory.updateMany).not.toHaveBeenCalled();
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("PENDING_PAYMENT", "BALANCE_DUE")); expect((await manageOrderAction({}, form("CANCEL"))).error).toMatch(/deposit/);
+  });
+  it("settles a zero remaining balance only after arrived stock is reserved", async () => {
+    m.tx.order.findUnique.mockResolvedValue(preorderRow("PROCESSING", "DEPOSIT_PAID", 1n));
+    expect((await manageOrderAction({}, form("ARRIVED"))).message).toBeTruthy(); expect(m.tx.payment.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ amountMinor: 0n, status: "PAID" }) }));
+    expect(m.tx.inventory.updateMany).toHaveBeenCalledTimes(2); expect(m.tx.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PAID" }) }));
+  });
+});
+
+describe("trusted delivery selection at checkout", () => {
+  const input = { source: "cart" as const, sourceId: "cart1", locale: "en" as const, method: "BANK" as const, expectedTotal: "90400", fingerprint: purchaseFingerprint([{ variantId: "v1", quantity: "1", unitPriceMinor: "90000" }]), accepted: "on" as const, fulfillment: "DELIVERY" as const, deliverySettingsVersion: revision.toISOString(), deliveryZoneId: "zone1", deliveryLine1: "123 Real Road", deliveryCity: "Colombo", deliveryPostalCode: "00100" };
+  function settings() { m.tx.storeSetting.findUnique.mockResolvedValue({ updatedAt: revision, value: { enabled: true, zones: [{ id: "zone1", name: "Owner approved area", feeMinor: "400", minOrderMinor: "100", maxOrderMinor: "100000", enabled: true }] } }); }
+  it("calculates the owner's flat fee and snapshots the actual delivery address", async () => {
+    settings(); await createOrder("c1", "u1", input);
+    expect(m.tx.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ fulfillmentMethod: "DELIVERY", totalMinor: 90400n, deliveryMinor: 400n, deliveryAddress: expect.objectContaining({ city: "Colombo", zoneId: "zone1" }) }) }));
+  });
+  it("rejects stale rates, forged totals, unknown zones and invalid addresses", async () => {
+    settings(); await expect(createOrder("c1", "u1", { ...input, deliverySettingsVersion: "old" })).rejects.toThrow(/changed/);
+    await expect(createOrder("c1", "u1", { ...input, expectedTotal: "90000" })).rejects.toThrow(/price changed/);
+    await expect(createOrder("c1", "u1", { ...input, deliveryZoneId: "cheap-forged-zone" })).rejects.toThrow(/zone/);
+    await expect(createOrder("c1", "u1", { ...input, deliveryPostalCode: "bad" })).rejects.toThrow(/address/);
+  });
+  it("does not invent cash on delivery", async () => { settings(); await expect(createOrder("c1", "u1", { ...input, method: "CASH" })).rejects.toThrow(/Cash on delivery/); });
 });
