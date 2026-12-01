@@ -9,6 +9,7 @@ import { db } from "@/lib/db/client";
 import { catalogueSections, offerTitle, productFamilyKey, publicProductName } from "@/lib/catalog/product-options";
 import { manufacturerContent, withoutCompatibilityCopy } from "@/lib/catalog/manufacturer-content";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
+import { publicBrandName } from "@/lib/catalog/brand-names";
 import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 import { officialProductImage } from "@/lib/catalog/official-images";
 import { normalizeGrade, normalizeGradeSpecifications } from "@/lib/catalog/grades";
@@ -148,7 +149,7 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: basePriceMinor, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
   const applicablePromotion = promotion && promotion.unitPriceMinor >= 0n && promotion.unitPriceMinor < basePriceMinor ? promotion : null;
   const priceMinor = applicablePromotion?.unitPriceMinor ?? basePriceMinor;
-  const manufacturer = manufacturerContent(product.brand?.name, product.name);
+  const manufacturer = manufacturerContent(product.brand ? publicBrandName(product.brand.name) : undefined, product.name);
   const verifiedImage = officialProductImage(product.sku) ?? manufacturerImage(product.brand?.name, product.name);
   const hasOwnerImage = product.images.some((image) => !image.url.startsWith("/images/products/inventory/"));
   const actualImages: ProductPhoto[] = verifiedImage && !hasOwnerImage ? [verifiedImage] : product.images.map(image => ({ url: image.url, alt: publicProductName(image.altText), width: image.width ?? 900, height: image.height ?? 900 }));
@@ -177,7 +178,7 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     unitOfSale: product.unitOfSale,
     featured: product.featured,
     createdAt: product.createdAt,
-    brand: product.brand ? { name: product.brand.name, slug: product.brand.slug } : null,
+    brand: product.brand ? { name: publicBrandName(product.brand.name), slug: product.brand.slug } : null,
     category: {
       name: categoryTranslation?.name ?? product.category.name,
       slug: product.category.slug,
@@ -240,7 +241,7 @@ export const getNavigationData = cache(async (locale: StoreLocale) => {
       name: category.translations.find((item) => item.locale === dbLocale)?.name ?? category.name,
       description: category.translations.find((item) => item.locale === dbLocale)?.description ?? category.description,
     })),
-    brands: brands.map(({ slug, name, logoUrl }) => ({ slug, name, logoUrl })),
+    brands: brands.map(({ slug, name, logoUrl }) => ({ slug, name: publicBrandName(name), logoUrl })),
   };
 });
 

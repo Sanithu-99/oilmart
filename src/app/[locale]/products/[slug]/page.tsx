@@ -16,6 +16,8 @@ import { productConfirmationWhatsAppUrl } from "@/lib/contact/whatsapp";
 import { requireLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatLkr } from "@/lib/pricing/money";
+import { resolveAppUrl } from "@/lib/config/app-url";
+import { productSchema } from "@/lib/seo/structured-data";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -52,7 +54,7 @@ export default async function ProductPage({ params }: Props) {
   const discounted = hasPrice && product.priceMinor < product.standardPriceMinor;
   const priceLabel = product.priceSource === "LOYALTY" ? d.common.memberPrice : product.priceSource === "PROMOTION" ? d.common.promotionPrice : null;
   const specs = publicSpecifications(product.technicalSpecs);
-  const jsonLd = { "@context": "https://schema.org", "@type": "Product", name: product.name, image: product.images.filter(item => !item.representative).map((item) => item.url), description: product.shortDescription, ...(hasPrice ? { offers: { "@type": "Offer", priceCurrency: product.currency, price: Number(product.priceMinor) / 100, availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } } : {}) };
+  const jsonLd = productSchema(product, locale, resolveAppUrl());
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <div className="site-container py-8"><Link href={`/${locale}/products`} className="text-link"><ArrowLeft size={16}/>{d.nav.shop}</Link></div>

@@ -4,7 +4,7 @@ export const storeConfig = {
   whatsapp: "94715716717",
   mapsUrl: "https://maps.app.goo.gl/PyuDCjm2KZ4Vunf2A",
   address: {
-    line1: "70/5B. Dhammalankara Mawatha",
+    line1: "70/5B, Dhammalankara Mawatha",
     line2: "Hill St",
     city: "Dehiwala-Mount Lavinia",
     postalCode: "10350",

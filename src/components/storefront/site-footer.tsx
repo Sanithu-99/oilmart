@@ -5,14 +5,17 @@ import { storeConfig } from "@/lib/config/store";
 import type { StoreLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { ParticleWordmark } from "./particle-wordmark";
+import { getStoreOpeningHours } from "@/features/store/queries";
+import { openingHoursText } from "@/lib/seo/structured-data";
 
-export function SiteFooter({ locale, dictionary }: { locale: StoreLocale; dictionary: Dictionary }) {
+export async function SiteFooter({ locale, dictionary }: { locale: StoreLocale; dictionary: Dictionary }) {
+  const hours = openingHoursText(await getStoreOpeningHours(), locale);
   const legalLabels = { en: ["Terms & Conditions", "Privacy Policy"], si: ["නියමයන් හා කොන්දේසි", "පෞද්ගලිකත්ව ප්‍රතිපත්තිය"], ta: ["விதிமுறைகள்", "தனியுரிமைக் கொள்கை"] }[locale];
   return <footer className="storefront-footer" id="contact">
     <div className="site-container footer-service-grid">
       <section className="footer-service-card">
         <span className="footer-service-number">01</span>
-        <div><h2>{dictionary.footer.store}</h2><address>{storeConfig.address.line1}, {storeConfig.address.line2}<br/>{storeConfig.address.city} {storeConfig.address.postalCode}</address><a className="footer-service-link" href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}>{storeConfig.phone}</a></div>
+        <div><h2>{dictionary.footer.store}</h2>{"\n"}<address>{storeConfig.address.line1}, {storeConfig.address.line2}{"\n"}<br/>{storeConfig.address.city} {storeConfig.address.postalCode}</address>{"\n"}<a className="footer-service-link" href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}>{storeConfig.phone}</a>{hours.length > 0 && <p>{hours.map(line => <span className="block" key={line}>{line}{"\n"}</span>)}</p>}</div>
       </section>
       <section className="footer-service-card">
         <span className="footer-service-number">02</span>
@@ -23,7 +26,7 @@ export function SiteFooter({ locale, dictionary }: { locale: StoreLocale; dictio
         <div><h2>{dictionary.footer.delivery}</h2><p>{dictionary.footer.deliveryBody}</p></div>
       </section>
     </div>
-    <div className="site-container footer-meta"><Link href={`/${locale}`} className="footer-small-wordmark"><span className="footer-small-wordmark-copy"><strong>Saranankara</strong><span>Oil Mart</span></span></Link><p>© {new Date().getFullYear()} {storeConfig.name}. {dictionary.footer.rights}</p></div>
+    <div className="site-container footer-meta"><Link href={`/${locale}`} className="footer-small-wordmark"><span className="footer-small-wordmark-copy"><strong>Saranankara</strong>{" "}<span>Oil Mart</span></span></Link><p>© {new Date().getFullYear()} {storeConfig.name}. {dictionary.footer.rights}</p></div>
     <nav className="site-container footer-legal-links" aria-label="Store policies"><Link href={`/${locale}/terms`}>{legalLabels[0]}</Link><Link href={`/${locale}/privacy`}>{legalLabels[1]}</Link><Link href={`/${locale}/photo-credits`}>{photoCopy(locale).credits}</Link></nav>
     <section className="footer-oil-signoff" aria-label="Interactive Saranankara Oil Mart particle wordmark">
       <span className="footer-oil-content">

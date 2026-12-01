@@ -43,7 +43,7 @@ export function StoreProof({ locale }: { locale: StoreLocale }) {
     <div className="site-container store-proof-shell">
       <div className="store-proof-heading"><p>{text.eyebrow}</p><h2 id="store-proof-title">{text.title}</h2><span>{text.body}</span></div>
       <div className="store-proof-grid">
-        <div className="store-proof-map"><iframe src={mapEmbedUrl} title={`Google map for ${storeConfig.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer"><MapPin size={17}/><span><strong>{storeConfig.name}</strong><small>{address}</small></span><ExternalLink size={15}/></a></div>
+        <div className="store-proof-map"><iframe src={mapEmbedUrl} title={`Google map for ${storeConfig.name}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/><a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer"><MapPin size={17}/><span><strong>{storeConfig.name}</strong>{" "}<small>{address}</small></span><ExternalLink size={15}/></a></div>
         <div className="store-proof-content"><div className="store-proof-live"><span/><strong>{text.listing}</strong></div><article><ShieldCheck/><div><h3>{text.photoTitle}</h3><p>{text.photoBody}</p><a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer">{text.photos}<ExternalLink size={14}/></a></div></article></div>
       </div>
     </div>

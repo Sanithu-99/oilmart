@@ -11,5 +11,5 @@ const images = [
 const exactKey=(value:string)=>value.toLowerCase().replace(/\s+/g," ").trim();
 export function manufacturerImage(brand:string|undefined,name:string){
   const image=images.find(item=>exactKey(item.brand)===exactKey(brand??"")&&exactKey(item.name)===exactKey(name));
-  return image?{url:image.url,alt:`${image.brand} ${image.name} — manufacturer pack photograph; packaging may vary`,width:image.width,height:image.height}:null;
+  return image?{url:image.url,alt:`${image.brand} ${image.name}`,width:image.width,height:image.height}:null;
 }

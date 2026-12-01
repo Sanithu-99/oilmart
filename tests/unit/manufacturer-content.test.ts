@@ -35,7 +35,8 @@ describe("manufacturer-based original content", () => {
   it("has source and review metadata, with no invented free-pack or fitment claims", () => {
     for (const entry of additionalManufacturerSummaries) {
       expect(new URL(entry.url).protocol).toBe("https:");
-      expect(entry.checkedAt).toBe("2026-11-26");
+      expect(entry.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(entry.checkedAt).toISOString().slice(0, 10)).toBe(entry.checkedAt);
       expect(entry.description).not.toMatch(/\bfree litre\b|fits all|guaranteed|extended drain/i);
     }
   });

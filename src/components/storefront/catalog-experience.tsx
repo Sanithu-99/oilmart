@@ -475,7 +475,7 @@ function CategorySpotlight({ products, activeIndex, copy, onChange, onChoose }: 
             >
               <span className="category-spotlight-art"><Image src={item.image} alt="" fill sizes="(max-width: 639px) 80vw, 430px"/></span>
               <span className="category-spotlight-shade"/>
-              <span className="category-spotlight-copy"><small>{item.eyebrow}</small><strong>{item.title}</strong><em>{item.description}</em><span>{count} products <ArrowRight size={14}/></span></span>
+              <span className="category-spotlight-copy"><small>{item.eyebrow}</small>{" "}<strong>{item.title}</strong>{" "}<em>{item.description}</em>{" "}<span>{count} products <ArrowRight size={14}/></span></span>
             </button>;
           })}
         </div>
