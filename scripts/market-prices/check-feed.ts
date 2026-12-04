@@ -9,7 +9,8 @@ async function main() {
   if (!endpoint || new URL(endpoint).protocol !== "https:") throw new Error("Configure MARKET_PRICE_FEED_URL with the HTTPS /exec URL.");
   const started = Date.now();
   const response = await fetch(endpoint, { signal: AbortSignal.timeout(20000) });
-  if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error(`Feed returned HTTP ${response.status} without valid JSON content type.`);
+  // GitHub's public raw-file CDN serves valid JSON as text/plain. Validate the body itself.
+  if (!response.ok) throw new Error(`Feed returned HTTP ${response.status}.`);
   const rows: unknown = await response.json();
   if (!Array.isArray(rows)) throw new Error("Feed must return a JSON array.");
   const prices = parseMarketPrices(rows);
