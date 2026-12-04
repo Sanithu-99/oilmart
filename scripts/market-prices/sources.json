@@ -1,0 +1,230 @@
+[
+  {
+    "sku": "INV-B4856AD3C4",
+    "catalogueName": "GTX 20W50 SLCF (4 L)",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/160",
+    "sourceUrl": "https://lubricant.lk/product/castrol-gtx-20w-50/?attribute_pa_liter=4l",
+    "id": 160,
+    "parent": 158,
+    "expectedName": "Castrol GTX 20w-50",
+    "expectedVariation": "Liter: 4L"
+  },
+  {
+    "sku": "INV-B4856AD3C4",
+    "catalogueName": "GTX 20W50 SLCF (4 L)",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1204-castrol-gtx-20w50-4l",
+    "expectedName": "Castrol GTX 20W50 4L"
+  },
+  {
+    "sku": "INV-B4856AD3C4",
+    "catalogueName": "GTX 20W50 SLCF (4 L)",
+    "adapter": "shopify",
+    "url": "https://cartek.lk/products/castrol-20w50slcf-4lsp4",
+    "id": 47315917406482,
+    "expectedName": "CASTROL 20W-50 SLCF SP4 4L ENGINE OIL"
+  },
+  {
+    "sku": "INV-E87720CB4B",
+    "catalogueName": "Toyota 10W30 SP 1 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/193",
+    "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=1l",
+    "id": 193,
+    "parent": 192,
+    "expectedName": "TOYOTA API-SP 10W-30 MOTOR OIL",
+    "expectedVariation": "Liter: 1L"
+  },
+  {
+    "sku": "INV-EF4C6E0515",
+    "catalogueName": "Toyota 10W30 SP 3 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/198",
+    "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=3l",
+    "id": 198,
+    "parent": 192,
+    "expectedName": "TOYOTA API-SP 10W-30 MOTOR OIL",
+    "expectedVariation": "Liter: 3L"
+  },
+  {
+    "sku": "INV-0B2DE5CEE8",
+    "catalogueName": "Toyota 10W30 SP 4 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/195",
+    "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=4l",
+    "id": 195,
+    "parent": 192,
+    "expectedName": "TOYOTA API-SP 10W-30 MOTOR OIL",
+    "expectedVariation": "Liter: 4L"
+  },
+  {
+    "sku": "INV-6D62D364D2",
+    "catalogueName": "Mobil Super 10W30 1 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/155",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=1l",
+    "id": 155,
+    "parent": 154,
+    "expectedName": "Mobil super friction fighter 10w-30",
+    "expectedVariation": "Liter: 1L"
+  },
+  {
+    "sku": "INV-58113F0048",
+    "catalogueName": "Mobil Super 10W30 4 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/156",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=4l",
+    "id": 156,
+    "parent": 154,
+    "expectedName": "Mobil super friction fighter 10w-30",
+    "expectedVariation": "Liter: 4L"
+  },
+  {
+    "sku": "INV-518788F630",
+    "catalogueName": "Mobil Super 10W40 1 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/287",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=1l",
+    "id": 287,
+    "parent": 286,
+    "expectedName": "Mobil super friction fighter 10w-40",
+    "expectedVariation": "Liter: 1L"
+  },
+  {
+    "sku": "INV-6D4FAAF535",
+    "catalogueName": "Mobil Super 10W40 4 L",
+    "adapter": "woocommerce",
+    "url": "https://lubricant.lk/wp-json/wc/store/v1/products/288",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=4l",
+    "id": 288,
+    "parent": 286,
+    "expectedName": "Mobil super friction fighter 10w-40",
+    "expectedVariation": "Liter: 4L"
+  },
+  {
+    "sku": "INV-C17DA6216F",
+    "catalogueName": "Caltex Havoline XLI Green Mixed (1 L)",
+    "adapter": "woocommerce",
+    "url": "https://greasemonkey.lk/wp-json/wc/store/v1/products/36831",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=1l-can",
+    "id": 36831,
+    "parent": 36829,
+    "expectedName": "Caltex CX Havoline XLI Pre-mixed &#8211; Green",
+    "expectedVariation": "Packaging: 1L Can"
+  },
+  {
+    "sku": "INV-89CC61A464",
+    "catalogueName": "Caltex Havoline XLI Green Mixed (4 L)",
+    "adapter": "woocommerce",
+    "url": "https://greasemonkey.lk/wp-json/wc/store/v1/products/36832",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=4l-can",
+    "id": 36832,
+    "parent": 36829,
+    "expectedName": "Caltex CX Havoline XLI Pre-mixed &#8211; Green",
+    "expectedVariation": "Packaging: 4L Can"
+  },
+  {
+    "sku": "INV-A5522C0380",
+    "catalogueName": "Caltex Havoline XLI Red Premixed (1 L)",
+    "adapter": "woocommerce",
+    "url": "https://greasemonkey.lk/wp-json/wc/store/v1/products/36835",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=1l-can",
+    "id": 36835,
+    "parent": 36834,
+    "expectedName": "Caltex CX Havoline XLI Red -Premixed",
+    "expectedVariation": "Packaging: 1L Can"
+  },
+  {
+    "sku": "INV-F6C80226D4",
+    "catalogueName": "Caltex Havoline XLI Red Premixed (4 L)",
+    "adapter": "woocommerce",
+    "url": "https://greasemonkey.lk/wp-json/wc/store/v1/products/36836",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=4l-can",
+    "id": 36836,
+    "parent": 36834,
+    "expectedName": "Caltex CX Havoline XLI Red -Premixed",
+    "expectedVariation": "Packaging: 4L Can"
+  },
+  {
+    "sku": "INV-57B261648F",
+    "catalogueName": "Caltex Delo Gold Ultra 15W40 (1 L)",
+    "adapter": "woocommerce",
+    "url": "https://greasemonkey.lk/wp-json/wc/store/v1/products/36359",
+    "sourceUrl": "https://greasemonkey.lk/product/caltex-delo-gold-ultra-15w-40-copy/?attribute_pa_packaging=1l-can",
+    "id": 36359,
+    "parent": 36354,
+    "expectedName": "CALTEX Delo Gold Ultra 15W-40",
+    "expectedVariation": "Packaging: 1L Can"
+  },
+  {
+    "sku": "INV-E87720CB4B",
+    "catalogueName": "Toyota 10W30 SP 1 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1645-toyota-10w30-sp-1l",
+    "expectedName": "Toyota 10W30 SP 1L"
+  },
+  {
+    "sku": "INV-EF4C6E0515",
+    "catalogueName": "Toyota 10W30 SP 3 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1666-toyota-10w30-sp-3l",
+    "expectedName": "Toyota 10W30 SP 3L"
+  },
+  {
+    "sku": "INV-0B2DE5CEE8",
+    "catalogueName": "Toyota 10W30 SP 4 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1641-toyota-10w30-sp-4l",
+    "expectedName": "Toyota 10W30 SP 4L"
+  },
+  {
+    "sku": "INV-58113F0048",
+    "catalogueName": "Mobil Super 10W30 4 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1425-mobil-super-10w30-sp-4l",
+    "expectedName": "Mobil Super 10W30 SP 4L"
+  },
+  {
+    "sku": "INV-518788F630",
+    "catalogueName": "Mobil Super 10W40 1 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1414-mobil-super-2000-10w40-1l",
+    "expectedName": "Mobil Super 2000 10W40 1L"
+  },
+  {
+    "sku": "INV-6D4FAAF535",
+    "catalogueName": "Mobil Super 10W40 4 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1427-mobil-super-2000-10w40-4l",
+    "expectedName": "Mobil Super 2000 10W40 4L"
+  },
+  {
+    "sku": "INV-C17DA6216F",
+    "catalogueName": "Caltex Havoline XLI Green Mixed (1 L)",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1184-caltex-coolant-xli-1l-green",
+    "expectedName": "Caltex Coolant XLI 1L Green"
+  },
+  {
+    "sku": "INV-A5522C0380",
+    "catalogueName": "Caltex Havoline XLI Red Premixed (1 L)",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1188-caltex-coolant-xli-red-1l",
+    "expectedName": "Caltex Coolant XLI Red 1L"
+  },
+  {
+    "sku": "INV-0AAB793FC6",
+    "catalogueName": "Valvoline Maxlife ATF 1 L",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1684-valvoline-max-life-atf-1l",
+    "expectedName": "Valvoline Max Life ATF 1L"
+  },
+  {
+    "sku": "INV-6030E91686",
+    "catalogueName": "Caltex Havoline Super 4T 10W30 (1 L)",
+    "adapter": "jsonld",
+    "url": "https://oilmart.lk/shop/1124-caltex-havoline-super-4t-10w30-1l",
+    "expectedName": "Caltex Havoline Super 4T 10W30 1L"
+  }
+]

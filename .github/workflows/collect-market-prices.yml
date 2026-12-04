@@ -1,0 +1,46 @@
+name: Collect Sri Lankan market prices
+
+on:
+  schedule:
+    # Three checks a day; enough margin for the 24-hour observation expiry.
+    - cron: '23 0,8,16 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oilmart-market-price-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Check collector safeguards
+        run: node --test tests/market-prices/collector.test.mjs
+      - name: Read previous public observations
+        run: |
+          mkdir -p tmp
+          curl --fail --silent --show-error --max-time 20 https://raw.githubusercontent.com/Sanithu-99/oilmart/market-price-data/baselines.json -o tmp/market-previous.json || rm -f tmp/market-previous.json
+      - name: Collect fresh prices from exact retailer listings
+        run: node scripts/market-prices/collector.mjs
+      - name: Publish central price database
+        run: node scripts/market-prices/publish.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Write collection summary
+        if: always()
+        run: |
+          if [ -f tmp/market-collected/status.json ]; then
+            echo '### Market price collection' >> "$GITHUB_STEP_SUMMARY"
+            cat tmp/market-collected/status.json >> "$GITHUB_STEP_SUMMARY"
+          fi
