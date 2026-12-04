@@ -32,6 +32,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { AddToCart } from "./add-to-cart";
 import { ViewportVideo } from "./viewport-video";
 import { RetailPriceNote } from "./retail-price-note";
+import { MarketPriceComparison } from "./market-price-comparison";
 
 type InitialFilters = {
   q?: string;
@@ -336,6 +337,7 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
       <a className="catalog-whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{copy.whatsapp}</a>
       <button className={`catalog-quote-button ${selected ? "is-selected" : ""}`} type="button" onClick={onToggle} aria-pressed={selected}><span>{selected ? <Check size={16}/> : <ClipboardList size={16}/>}</span>{selected ? copy.quoted : copy.quote}</button>
     </div>
+    <MarketPriceComparison priceMinor={product.priceMinor} currency={product.currency} market={product.marketPrice} locale={locale}/>
   </article>;
 }
 

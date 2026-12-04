@@ -1,4 +1,6 @@
 import "server-only";
+import { getMarketPrices } from "./market-prices";
+import type { MarketPrice, MarketPrices } from "@/lib/catalog/market-prices";
 
 import { cache } from "react";
 
@@ -47,6 +49,7 @@ export type ClientCatalogProduct = {
   standardPriceMinor: string;
   priceSource: "STANDARD" | "LOYALTY" | "PROMOTION";
   retailPriceDate?: string;
+  marketPrice?: MarketPrice | null;
   currency: string;
   brand: { name: string; slug: string } | null;
   category: { name: string; slug: string };
@@ -119,6 +122,7 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
     standardPriceMinor: product.standardPriceMinor.toString(),
     priceSource: product.priceSource,
     retailPriceDate: product.retailPriceReference?.sourceDate,
+    marketPrice: product.marketPrice,
     currency: product.currency,
     brand: product.brand,
     category: product.category,
@@ -134,7 +138,7 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
   };
 }
 
-export function presentProduct(product: ProductRecord, locale: StoreLocale, pricing: { loyaltyEligible: boolean; promotions: readonly ApplicablePromotion[] } = { loyaltyEligible: false, promotions: [] }) {
+export function presentProduct(product: ProductRecord, locale: StoreLocale, pricing: { loyaltyEligible: boolean; promotions: readonly ApplicablePromotion[]; marketPrices?: MarketPrices } = { loyaltyEligible: false, promotions: [] }) {
   const dbLocale = localeToDb[locale];
   const translation = product.translations.find((item) => item.locale === dbLocale);
   const categoryTranslation = product.category.translations.find((item) => item.locale === dbLocale);
@@ -170,6 +174,7 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     priceMinor,
     standardPriceMinor,
     retailPriceReference: sourceRetail.reference,
+    marketPrice: pricing.marketPrices?.get(variant?.sku ?? "") ?? (product.variants.length === 1 ? pricing.marketPrices?.get(product.sku) : null) ?? null,
     loyaltyPriceMinor,
     priceSource: applicablePromotion ? "PROMOTION" as const : pricing.loyaltyEligible && loyaltyPriceMinor != null ? "LOYALTY" as const : "STANDARD" as const,
     currency: product.currency,
@@ -189,7 +194,8 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
       const loyalty = item.loyaltyPriceMinor ?? product.loyaltyPriceMinor;
       const base = pricing.loyaltyEligible && loyalty != null ? loyalty : standard;
       const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: base, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
-      return { id: item.id, name: item.name, priceMinor: (promotion?.unitPriceMinor ?? base).toString(), standardPriceMinor: standard.toString(), available: Math.max(0, decimalNumber(item.inventory?.quantityOnHand) - decimalNumber(item.inventory?.quantityReserved)), minQuantity: item.minQuantity.toString(), quantityStep: item.quantityStep.toString() };
+      const marketPrice = pricing.marketPrices?.get(item.sku) ?? (product.variants.length === 1 ? pricing.marketPrices?.get(product.sku) : undefined);
+      return { id: item.id, name: item.name, ...(marketPrice ? { marketPrice } : {}), priceMinor: (promotion?.unitPriceMinor ?? base).toString(), standardPriceMinor: standard.toString(), available: Math.max(0, decimalNumber(item.inventory?.quantityOnHand) - decimalNumber(item.inventory?.quantityReserved)), minQuantity: item.minQuantity.toString(), quantityStep: item.quantityStep.toString() };
     }),
     images: displayImages,
     variant: variant
@@ -209,14 +215,16 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
 
 async function getStorefrontPricing() {
   const now = new Date();
-  const [context, promotions] = await Promise.all([
+  const [context, promotions, marketPrices] = await Promise.all([
     getCustomerPricingContext(),
     db.promotion.findMany({
       where: { active: true, AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gte: now } }] }] },
       include: { products: true, categories: true },
     }),
+    getMarketPrices(),
   ]);
   return {
+    marketPrices,
     loyaltyEligible: context.loyaltyEligible,
     promotions: promotions.map((promotion) => ({ ...promotion, productIds: promotion.products.map((item) => item.productId), categoryIds: promotion.categories.map((item) => item.categoryId) })),
   };

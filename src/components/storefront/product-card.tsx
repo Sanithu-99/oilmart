@@ -6,6 +6,7 @@ import { MessageCircle } from "lucide-react";
 import type { StoreProduct } from "@/features/catalog/queries";
 import { getBrandLogoPath } from "@/lib/catalog/brand-logos";
 import { commerceCopy } from "@/lib/i18n/commerce";
+import { MarketPriceComparison } from "./market-price-comparison";
 import { formatLkr } from "@/lib/pricing/money";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { StoreLocale } from "@/lib/i18n/config";
@@ -30,5 +31,6 @@ export function ProductCard({ product, locale, dictionary }: { product: StorePro
       <div className="pt-4"><p className="text-xs font-semibold uppercase tracking-[.13em] text-[var(--store-accent)]">{product.brand?.name ?? product.category.name}</p><h3 className="mt-1.5 font-display text-xl leading-tight text-slate-950 group-hover:text-[var(--store-accent)]">{product.name}</h3><p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{product.shortDescription}</p><div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">{hasPrice ? <p className="font-semibold text-[var(--store-accent)]">{dictionary.common.from} {formatLkr(product.priceMinor, priceLocale)}</p> : <p className="font-semibold text-[var(--store-accent)]">Price on Request · {product.inStock ? "Live Stock Available" : "Confirm Stock"}</p>}{discounted && <p className="text-xs text-slate-500 line-through">{formatLkr(product.standardPriceMinor, priceLocale)}</p>}{priceLabel && <span className="w-full text-[10px] font-bold uppercase tracking-[.12em] text-[var(--store-accent)]">{priceLabel}</span>}</div><p className="price-change-notice">{commerceCopy(locale).priceNotice}</p><p className={`mt-1.5 text-xs font-medium ${product.inStock ? "text-emerald-700" : "text-red-700"}`}><span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-current"/>{product.inStock ? dictionary.common.stock : dictionary.common.unavailable}</p></div>
     </Link>
     {hasPrice && product.variants.length > 1 ? <Link className="button-primary mt-4" href={`/${locale}/products/${product.slug}`}>{commerceCopy(locale).sizes}</Link> : hasPrice && <AddToCart className="mt-4" variantId={product.variant?.id} disabled={!product.inStock} label={dictionary.common.add}/>}<a className="product-confirm-button product-confirm-whatsapp mt-2 w-full" href={whatsappHref} target="_blank" rel="noreferrer" aria-label={`Inquire via WhatsApp: ${product.name}`}><MessageCircle size={16}/><span>Inquire via WhatsApp</span></a>
+    <MarketPriceComparison priceMinor={product.priceMinor} currency={product.currency} market={product.marketPrice} locale={locale}/>
   </article>;
 }
