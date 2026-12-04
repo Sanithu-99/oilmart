@@ -1,0 +1,23 @@
+[
+  {
+    "sku": "INV-B4856AD3C4",
+    "currency": "LKR",
+    "observations": [
+      {
+        "priceLkr": "15300.00",
+        "checkedAt": "2026-12-04T21:25:34.872Z",
+        "sourceUrl": "https://lubricant.lk/product/castrol-gtx-20w-50/?attribute_pa_liter=4l"
+      },
+      {
+        "priceLkr": "15350.00",
+        "checkedAt": "2026-12-04T21:25:35.933Z",
+        "sourceUrl": "https://oilmart.lk/shop/1204-castrol-gtx-20w50-4l"
+      },
+      {
+        "priceLkr": "15699.00",
+        "checkedAt": "2026-12-04T21:25:38.700Z",
+        "sourceUrl": "https://cartek.lk/products/castrol-20w50slcf-4lsp4"
+      }
+    ]
+  }
+]
