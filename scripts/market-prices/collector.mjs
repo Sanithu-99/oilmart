@@ -146,7 +146,9 @@ export async function collect({ mappings, previous = [], request = requester(), 
 async function main() {
   const mappings = JSON.parse(await readFile('scripts/market-prices/sources.json', 'utf8'));
   let previous = [];
-  try { previous = JSON.parse(await readFile('tmp/market-previous.json', 'utf8')); } catch { /* First run has no previous sample. */ }
+  try { previous = JSON.parse(await readFile('tmp/market-previous.json', 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; /* Standalone first run has no baseline. */ }
+  if (!Array.isArray(previous)) throw new Error('Invalid previous price baselines');
   const result = await collect({ mappings, previous });
   await mkdir('tmp/market-collected', { recursive: true });
   for (const [file, value] of [['prices.json', result.feed], ['observations.json', result.observations], ['baselines.json', result.baselines], ['status.json', result.status]]) await writeFile('tmp/market-collected/' + file, JSON.stringify(value, null, 2) + '\n');
