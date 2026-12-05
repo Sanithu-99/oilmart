@@ -42,3 +42,13 @@ Commands:
 Local outputs are under ignored tmp/market-collected/. Production is https://vercel.com/sanithu-hulathduwages-projects/oilmart serving https://www.saranankaraoilmart.com . Release independently of unrelated inventory and business-workflow changes.
 
 References: [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [Vercel branch controls](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled).
+
+## Featured homepage comparison
+
+The homepage now has an always-visible price-comparison feature immediately below the hero, with fixed LKR catalogue prices and individual named competitor prices. The homepage does not require three sources or claim that Oilmart is cheaper; the original product-card average still keeps those safeguards.
+
+The owner selected same-city competitors only: Dehiwala-Mount Lavinia. Retailer addresses are independently recorded in src/lib/catalog/market-retailers.json. Unknown locations and shops outside that city are excluded. Current mapped shops are outside the city or unverified, so the homepage explicitly shows that no verified local competitor prices are available yet, alongside actual catalogue prices. Never assign an online national retailer to the city merely because it delivers there. Local shop names, locations and exact product listings must be verified before adding an adapter.
+
+The collector also publishes comparisons.json containing accepted individual observations, including products with fewer than three sources. It excludes quarantined and unusually divergent samples. This is the feed for named homepage comparisons; prices.json remains the three-retailer average feed for product badges. The homepage validates each observation's age, currency and verified city before display. Missing sources never hide the entire homepage feature.
+
+The Google Sheet remains the earlier manual-review workbook. The automatic database does not write to it. Inspect the live database's observations.json, comparisons.json and status.json instead; no daily spreadsheet entry is needed. No workbook cells or authorization scopes were changed for this homepage release.

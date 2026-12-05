@@ -4,6 +4,7 @@ import { photoCopy } from "@/lib/i18n/product-photos";
 import Image from "next/image";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -50,6 +51,7 @@ type CatalogExperienceProps = {
   dictionary: Dictionary;
   initialFilters?: InitialFilters;
   showHero?: boolean;
+  featuredComparison?: ReactNode;
   syncUrl?: boolean;
 };
 
@@ -517,7 +519,7 @@ function BrandFilterGrid({ brands, activeBrand, onSelect }: {
   </div>;
 }
 
-export function CatalogExperience({ products, brands, locale, dictionary, initialFilters = {}, showHero = false, syncUrl = false }: CatalogExperienceProps) {
+export function CatalogExperience({ products, brands, locale, dictionary, initialFilters = {}, showHero = false, syncUrl = false, featuredComparison }: CatalogExperienceProps) {
   const copy: DiscoveryCopy = labels[locale];
   const [query, setQuery] = useState(initialFilters.q ?? "");
   const deferredQuery = useDeferredValue(query);
@@ -659,6 +661,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
       </div>
     </section>}
 
+    {showHero && featuredComparison}
     {showHero
       ? <CategorySpotlight products={products} activeIndex={spotlightIndex} copy={copy} onChange={setSpotlightIndex} onChoose={chooseGroup}/>
       : <nav className="category-pill-rail" aria-label="Product categories"><div className="site-container"><div className="category-pill-scroll">{groups.map((item) => <button key={item.id} type="button" className={group === item.id ? "active" : ""} onClick={() => chooseGroup(item.id)}>{item.label}</button>)}</div></div></nav>}

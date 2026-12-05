@@ -85,7 +85,7 @@ export function extractObservation(mapping, body, checkedAt) {
 }
 
 export function assembleFeed(observations, previous = []) {
-  const feed = []; const issues = []; const grouped = new Map();
+  const feed = []; const comparisons = []; const issues = []; const grouped = new Map();
   const prior = new Map(previous.map(row => [row.sku + '|' + new URL(row.sourceUrl).hostname, row]));
   const baselines = new Map(prior);
   for (const row of observations) {
@@ -97,12 +97,13 @@ export function assembleFeed(observations, previous = []) {
   }
   for (const [sku, retailers] of grouped) {
     const rows = [...retailers.values()];
-    if (rows.length < 3) continue;
     const values = rows.map(r => Number(r.priceLkr));
     if (Math.max(...values) / Math.min(...values) > 2) { issues.push({ sku, error: 'Retailer prices differ more than 2x; mapping needs review' }); continue; }
-    feed.push({ sku, currency: 'LKR', observations: rows.map(({ priceLkr, checkedAt, sourceUrl }) => ({ priceLkr, checkedAt, sourceUrl })) });
+    const row = { sku, currency: 'LKR', observations: rows.map(({ priceLkr, checkedAt, sourceUrl }) => ({ priceLkr, checkedAt, sourceUrl })) };
+    comparisons.push(row);
+    if (rows.length >= 3) feed.push(row);
   }
-  return { feed, issues, baselines: [...baselines.values()] };
+  return { feed, comparisons, issues, baselines: [...baselines.values()] };
 }
 
 function requester() {
@@ -140,7 +141,7 @@ export async function collect({ mappings, previous = [], request = requester(), 
     } catch (error) { errors.push({ sku: mapping.sku, sourceUrl: mapping.sourceUrl ?? mapping.url, error: error.message }); }
   }
   const result = assembleFeed(observations, previous);
-  return { observations, baselines: result.baselines, feed: result.feed, status: { checkedAt: now(), mappedSources: mappings.length, monitoredProducts: new Set(mappings.map(m => m.sku)).size, observedSources: observations.length, publishedProducts: result.feed.length, state: observations.length ? (errors.length || result.issues.length ? 'PARTIAL' : 'HEALTHY') : 'UNAVAILABLE', errors: [...errors, ...result.issues] } };
+  return { observations, baselines: result.baselines, comparisons: result.comparisons, feed: result.feed, status: { checkedAt: now(), mappedSources: mappings.length, monitoredProducts: new Set(mappings.map(m => m.sku)).size, observedSources: observations.length, publishedProducts: result.feed.length, comparisonProducts: result.comparisons.length, state: observations.length ? (errors.length || result.issues.length ? 'PARTIAL' : 'HEALTHY') : 'UNAVAILABLE', errors: [...errors, ...result.issues] } };
 }
 
 async function main() {
@@ -151,7 +152,7 @@ async function main() {
   if (!Array.isArray(previous)) throw new Error('Invalid previous price baselines');
   const result = await collect({ mappings, previous });
   await mkdir('tmp/market-collected', { recursive: true });
-  for (const [file, value] of [['prices.json', result.feed], ['observations.json', result.observations], ['baselines.json', result.baselines], ['status.json', result.status]]) await writeFile('tmp/market-collected/' + file, JSON.stringify(value, null, 2) + '\n');
+  for (const [file, value] of [['prices.json', result.feed], ['comparisons.json', result.comparisons], ['observations.json', result.observations], ['baselines.json', result.baselines], ['status.json', result.status]]) await writeFile('tmp/market-collected/' + file, JSON.stringify(value, null, 2) + '\n');
   console.log(JSON.stringify(result.status, null, 2));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(error => { console.error(error.message); process.exitCode = 1; });

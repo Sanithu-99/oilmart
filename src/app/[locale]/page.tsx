@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { CatalogExperience } from "@/components/storefront/catalog-experience";
+import { HomepagePriceComparison } from "@/components/storefront/homepage-price-comparison";
+import { getLocalCompetitorPrices } from "@/features/catalog/local-price-comparisons";
 import { CustomerReviews } from "@/components/storefront/customer-reviews";
 import { StoreProof } from "@/components/storefront/store-proof";
 import { getCatalogExperienceData, getHomepagePromotion } from "@/features/catalog/queries";
@@ -16,12 +18,12 @@ export const metadata: Metadata = { title: "Premium automotive lubricants in Sri
 export default async function LocaleHome({ params }: { params: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params).locale);
   const dictionary = getDictionary(locale);
-  const [catalog, promotion, openingHours] = await Promise.all([getCatalogExperienceData(locale), getHomepagePromotion(), getStoreOpeningHours()]);
+  const [catalog, promotion, openingHours, localPrices] = await Promise.all([getCatalogExperienceData(locale), getHomepagePromotion(), getStoreOpeningHours(), getLocalCompetitorPrices()]);
   const jsonLd = localBusinessSchema(resolveAppUrl(), openingHours);
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
-    <CatalogExperience products={catalog.products} brands={catalog.brands} locale={locale} dictionary={dictionary} showHero/>
+    <CatalogExperience products={catalog.products} brands={catalog.brands} locale={locale} dictionary={dictionary} showHero featuredComparison={<HomepagePriceComparison products={catalog.products} competitors={localPrices} locale={locale}/>}/>
     <Suspense fallback={null}><CustomerReviews locale={locale}/></Suspense>
     <StoreProof locale={locale}/>
     {promotion && <section className="automotive-offer" id="offers"><div className="site-container"><p>{dictionary.nav.offers}</p><h2>{promotion.name}</h2>{promotion.description && <span>{promotion.description}</span>}</div></section>}

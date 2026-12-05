@@ -14,7 +14,7 @@ async function api(path, method = 'GET', body) {
   return response.json();
 }
 const tree = [];
-for (const path of ['prices.json', 'observations.json', 'baselines.json', 'status.json']) {
+for (const path of ['prices.json', 'comparisons.json', 'observations.json', 'baselines.json', 'status.json']) {
   const content = await readFile(`tmp/market-collected/${path}`, 'utf8');
   JSON.parse(content);
   tree.push({ path, mode: '100644', type: 'blob', content });

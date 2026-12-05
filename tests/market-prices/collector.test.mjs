@@ -40,6 +40,8 @@ test('Shopify requires explicit LKR currency and the mapped available variant', 
 test('requires three independent retailers and quarantines suspicious price changes', () => {
   const rows = ['oilmart.lk', 'lubricant.lk', 'cartek.lk'].map(host => ({ sku: 'EXACT-4L', priceLkr: '15000.00', checkedAt: now, sourceUrl: `https://${host}/product` }));
   assert.equal(assembleFeed(rows).feed.length, 1);
+  assert.equal(assembleFeed(rows.slice(0, 1)).comparisons.length, 1);
+  assert.equal(assembleFeed(rows.slice(0, 1)).feed.length, 0);
   assert.equal(assembleFeed([rows[0], rows[0], rows[1]]).feed.length, 0);
   assert.equal(assembleFeed(rows.map((r, i) => i === 2 ? { ...r, priceLkr: '40000' } : r)).feed.length, 0);
   const old = [{ ...rows[0], priceLkr: '1000' }];
