@@ -34,7 +34,7 @@ export function HomepagePriceComparison({ products, competitors, locale }: { pro
             <tbody>{rows.map(row => <tr key={row.sku}>
               <th scope="row"><Link href={`/${locale}/products/${row.slug}`}>{row.name}</Link>{row.packSize && <small>{row.packSize}</small>}</th>
               <td className={styles.ourPrice}>{formatLkr(BigInt(row.priceMinor), locale)}</td>
-              <td>{row.competitors.length ? <ul className={styles.retailers}>{row.competitors.map(retailer => <li key={retailer.sourceUrl}>
+              <td data-label={text.competitors}>{row.competitors.length ? <ul className={styles.retailers}>{row.competitors.map(retailer => <li key={retailer.sourceUrl}>
                 <div><a href={retailer.sourceUrl} target="_blank" rel="noreferrer">{retailer.name} ↗</a><strong>{formatLkr(BigInt(retailer.priceMinor), locale)}</strong></div>
                 <a className={styles.address} href={retailer.locationSource} target="_blank" rel="noreferrer">{retailer.address} ↗</a>
                 <small>{text.checked} <time dateTime={retailer.checkedAt}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" }).format(new Date(retailer.checkedAt))}</time></small>

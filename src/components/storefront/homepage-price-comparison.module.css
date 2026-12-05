@@ -33,4 +33,14 @@
 .footnote strong { color: var(--store-deep); font-weight: 650; }
 .noProducts { padding: 25px; color: #53635d; font-size: 13px; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 24px; } .intro h2 { max-width: 20em; } .body { max-width: 50em; } }
-@media (max-width: 540px) { .table th, .table td { padding: 14px 13px; } .notice { padding: 16px; } .table { min-width: 475px; } .footnote { padding: 14px 16px; } }
+@media (max-width: 540px) {
+  .notice { padding: 16px; }
+  .table, .table tbody { display: block; width: 100%; min-width: 0; }
+  .table thead { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid #edf0ec; }
+  .table th, .table td { padding: 14px 16px; border: 0; }
+  .table tbody th { width: auto; }
+  .table td:last-child { grid-column: 1 / -1; padding-top: 0; }
+  .table td:last-child::before { content: attr(data-label); display: block; font-size: 9px; font-weight: 750; color: #53625d; text-transform: uppercase; margin-block: 3px 4px; }
+  .footnote { padding: 14px 16px; }
+}
