@@ -4,7 +4,7 @@ import { homepageComparisonRows, type ComparisonProduct, type LocalCompetitorPri
 import { formatLkr } from "@/lib/pricing/money";
 import type { StoreLocale } from "@/lib/i18n/config";
 import { storeConfig } from "@/lib/config/store";
-import styles from "./homepage-price-comparison.module.css";
+import "./homepage-price-comparison.css";
 
 const copy = {
   en: { eyebrow: "THE LOCAL PRICE CHECK", title: "Know the price. Compare locally.", body: "Our listed prices, alongside verified competitor prices from Dehiwala–Mount Lavinia. The same product. The same pack.", city: "Dehiwala–Mount Lavinia only", browse: "Browse our prices", product: "Product / pack", ours: "Our price", competitors: "Same-city competitors", emptyTitle: "Local competitor prices are not available yet", emptyBody: "Our listed prices are shown below. Matching competitor prices will appear after their product and same-city location are verified.", unavailable: "No verified local price", checked: "Checked", note: "Individual listed item prices. Delivery and payment fees excluded. Competitor checks expire after 24 hours.", fair: "Named sources. Real check times. No assumed savings.", noProducts: "Fixed-price products are not available right now." },
@@ -16,33 +16,33 @@ export function HomepagePriceComparison({ products, competitors, locale }: { pro
   const text = copy[locale];
   const rows = homepageComparisonRows(products, competitors);
   const hasLocalPrices = rows.some(row => row.competitors.length);
-  return <section id="price-comparison" className={styles.section} aria-labelledby="homepage-price-comparison-title">
-    <div className={`site-container ${styles.layout}`}>
-      <div className={styles.intro}>
-        <p className={styles.eyebrow}>{text.eyebrow}</p>
+  return <section id="price-comparison" className="local-comparison-section" aria-labelledby="homepage-price-comparison-title">
+    <div className="site-container local-comparison-layout">
+      <div className="local-comparison-intro">
+        <p className="local-comparison-eyebrow">{text.eyebrow}</p>
         <h2 id="homepage-price-comparison-title">{text.title}</h2>
-        <p className={styles.body}>{text.body}</p>
-        <a href={storeConfig.mapsUrl} className={styles.location} target="_blank" rel="noreferrer"><MapPin size={15} aria-hidden="true"/>{text.city}</a>
-        <a className={styles.browse} href="#catalog-grid">{text.browse}<ArrowRight size={17} aria-hidden="true"/></a>
+        <p className="local-comparison-body">{text.body}</p>
+        <a href={storeConfig.mapsUrl} className="local-comparison-location" target="_blank" rel="noreferrer"><MapPin size={15} aria-hidden="true"/>{text.city}</a>
+        <a className="local-comparison-browse" href="#catalog-grid">{text.browse}<ArrowRight size={17} aria-hidden="true"/></a>
       </div>
-      <div className={styles.panel}>
-        {!hasLocalPrices && <div className={styles.notice}><ShieldCheck size={21} aria-hidden="true"/><div><strong>{text.emptyTitle}</strong><p>{text.emptyBody}</p></div></div>}
-        {rows.length ? <div className={styles.scroll} role="region" aria-label={text.title} tabIndex={0}>
-          <table className={styles.table}>
+      <div className="local-comparison-panel">
+        {!hasLocalPrices && <div className="local-comparison-notice"><ShieldCheck size={21} aria-hidden="true"/><div><strong>{text.emptyTitle}</strong><p>{text.emptyBody}</p></div></div>}
+        {rows.length ? <div className="local-comparison-scroll" role="region" aria-label={text.title} tabIndex={0}>
+          <table className="local-comparison-table">
             <caption className="sr-only">{text.body}</caption>
             <thead><tr><th scope="col">{text.product}</th><th scope="col">{text.ours}</th><th scope="col">{text.competitors}</th></tr></thead>
             <tbody>{rows.map(row => <tr key={row.sku}>
               <th scope="row"><Link href={`/${locale}/products/${row.slug}`}>{row.name}</Link>{row.packSize && <small>{row.packSize}</small>}</th>
-              <td className={styles.ourPrice}>{formatLkr(BigInt(row.priceMinor), locale)}</td>
-              <td data-label={text.competitors}>{row.competitors.length ? <ul className={styles.retailers}>{row.competitors.map(retailer => <li key={retailer.sourceUrl}>
+              <td className="local-comparison-ourPrice">{formatLkr(BigInt(row.priceMinor), locale)}</td>
+              <td data-label={text.competitors}>{row.competitors.length ? <ul className="local-comparison-retailers">{row.competitors.map(retailer => <li key={retailer.sourceUrl}>
                 <div><a href={retailer.sourceUrl} target="_blank" rel="noreferrer">{retailer.name} ↗</a><strong>{formatLkr(BigInt(retailer.priceMinor), locale)}</strong></div>
-                <a className={styles.address} href={retailer.locationSource} target="_blank" rel="noreferrer">{retailer.address} ↗</a>
+                <a className="local-comparison-address" href={retailer.locationSource} target="_blank" rel="noreferrer">{retailer.address} ↗</a>
                 <small>{text.checked} <time dateTime={retailer.checkedAt}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" }).format(new Date(retailer.checkedAt))}</time></small>
-              </li>)}</ul> : <span className={styles.unavailable}>{text.unavailable}</span>}</td>
+              </li>)}</ul> : <span className="local-comparison-unavailable">{text.unavailable}</span>}</td>
             </tr>)}</tbody>
           </table>
-        </div> : <p className={styles.noProducts}>{text.noProducts}</p>}
-        <div className={styles.footnote}><ShieldCheck size={15} aria-hidden="true"/><p><strong>{text.fair}</strong><span>{text.note}</span></p></div>
+        </div> : <p className="local-comparison-noProducts">{text.noProducts}</p>}
+        <div className="local-comparison-footnote"><ShieldCheck size={15} aria-hidden="true"/><p><strong>{text.fair}</strong><span>{text.note}</span></p></div>
       </div>
     </div>
   </section>;
