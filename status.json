@@ -1,9 +1,15 @@
 {
-  "checkedAt": "2026-12-04T21:29:52.139Z",
+  "checkedAt": "2026-12-05T07:42:01.248Z",
   "mappedSources": 25,
   "monitoredProducts": 15,
   "observedSources": 25,
   "publishedProducts": 1,
-  "state": "HEALTHY",
-  "errors": []
+  "comparisonProducts": 14,
+  "state": "PARTIAL",
+  "errors": [
+    {
+      "sku": "INV-A5522C0380",
+      "error": "Retailer prices differ more than 2x; mapping needs review"
+    }
+  ]
 }
