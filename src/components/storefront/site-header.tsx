@@ -33,7 +33,7 @@ export function SiteHeader({ locale, dictionary }: { locale: StoreLocale; dictio
       </form>
 
       <div className="header-actions">
-        <Link className="om-header-shop" href={`/${locale}/products`}>{dictionary.nav.shop}<span aria-hidden="true">?</span></Link>
+        <Link className="om-header-shop" href={`/${locale}/products`}>{dictionary.nav.shop}<span aria-hidden="true">&#8599;</span></Link>
         <a className="header-quick-link" href={`tel:${storeConfig.phone.replace(/\s/g, "")}`} aria-label={`Call ${storeConfig.phone}`} title={storeConfig.phone}><Phone size={18}/></a>
         <a className="header-quick-link" href={storeConfig.mapsUrl} target="_blank" rel="noreferrer" aria-label={`Open ${fullStoreAddress} in Google Maps`} title={fullStoreAddress}><MapPin size={18}/></a>
         <nav className="header-language-links" aria-label="Language selector"><LanguageSwitcher locale={locale}/></nav>
