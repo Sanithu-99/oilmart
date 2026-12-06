@@ -1,6 +1,6 @@
 .oilmart-refresh { --om-ink: #0a1c29; --om-muted: #60717b; --om-gold: #bd924c; --om-line: #e4e9e9; background: #fff; }
 .oilmart-refresh .site-header { background: #fffffff2; border-bottom: 1px solid #e4e9e970; backdrop-filter: blur(18px); color: var(--om-ink); }
-.oilmart-refresh .header-main-row { min-height: 96px; }
+.oilmart-refresh .header-main-row { min-height: 96px; background: transparent; }
 .oilmart-refresh .brand-lockup, .oilmart-refresh .nav-link, .oilmart-refresh .header-quick-link, .oilmart-refresh .header-language-links { color: var(--om-ink); }
 .oilmart-refresh .brand-lockup strong { font-family: var(--font-om-sans), var(--font-noto-sans), sans-serif; font-size: 21px; letter-spacing: -.8px; }
 .oilmart-refresh .brand-lockup small { color: #9b773a; letter-spacing: .3em; }
