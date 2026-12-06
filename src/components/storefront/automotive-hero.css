@@ -1,0 +1,55 @@
+.om-night-hero { --depth-x: 0; --depth-y: 0; position: relative; isolation: isolate; overflow: hidden; min-height: 680px; height: min(850px, calc(100svh - 96px)); background: #111819; color: #fff; perspective: 1300px; }
+.om-night-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at -8% 0%, #e5a43160 0, #e5a4310a 34%, transparent 50%), radial-gradient(ellipse at 20% 70%, #b1802526, transparent 43%), linear-gradient(100deg, #12181900 30%, #111819 68%); pointer-events: none; z-index: -1; }
+.om-night-stage { position: absolute; inset: 0 auto 0 0; width: 64%; perspective: 1000px; transform-style: preserve-3d; pointer-events: none; }
+.om-night-road { position: absolute; left: -35%; bottom: -20%; width: 160%; height: 50%; background: repeating-linear-gradient(-5deg, transparent 0 47px, #c2ba9c20 49px, transparent 51px 94px), linear-gradient(180deg, #141b1b, #46484185); transform: rotateX(61deg) rotateZ(-10deg) translateZ(-90px); transform-origin: center; opacity: .7; }
+.om-night-gears { position: absolute; width: 66%; height: 48%; top: 12%; left: 8%; transform: translate3d(calc(var(--depth-x) * 14px), calc(var(--depth-y) * 10px), -35px) rotateX(12deg) rotateY(-17deg); transform-style: preserve-3d; transition: transform .25s ease-out; filter: drop-shadow(12px 20px 15px #0008); }
+.om-night-gears > div { position: absolute; }
+.om-gear-one { left: 5%; top: 15%; width: 39%; }
+.om-gear-two { left: 38%; top: 0; width: 43%; }
+.om-gear-three { left: 62%; top: 36%; width: 39%; }
+.om-gear-four { left: 22%; top: 51%; width: 42%; }
+.om-metal-gear { display: block; width: 100%; height: auto; transform-origin: 47.06% 47.06%; animation: om-gear-turn 46s linear infinite; }
+.om-metal-gear.is-reverse { animation-direction: reverse; animation-duration: 54s; }
+.om-night-art { position: absolute; left: 0; bottom: 2%; width: 100%; height: 64%; transform: translate3d(calc(var(--depth-x) * -13px), calc(var(--depth-y) * -8px), 30px) rotateY(calc(var(--depth-x) * -2.2deg)); transform-style: preserve-3d; transition: transform .25s ease-out; filter: drop-shadow(10px 26px 18px #0007); mask-image: linear-gradient(90deg, #000 0 94%, transparent 100%); }
+.om-night-art img { object-fit: contain; object-position: center bottom; }
+.om-night-copy { position: absolute; right: 5%; top: 8%; width: 47%; z-index: 4; }
+.om-night-brand { font-family: var(--font-om-sans), sans-serif; font-size: clamp(17px, 2vw, 28px); font-weight: 750; letter-spacing: -.045em; }
+.om-night-brand span { color: #e6b65f; }
+.om-night-copy h1 { display: block; font-family: var(--font-om-sans), var(--font-noto-sans), sans-serif; font-size: clamp(38px, 4.55vw, 72px); line-height: 1.08; font-weight: 750; letter-spacing: -.055em; margin-top: 30px; }
+.om-night-copy h1 > span { display: block; }
+.om-night-badges { display: grid; grid-template-columns: .85fr 1.2fr 1fr; gap: 15px; border: 1px solid #d5d0bf99; border-radius: 12px; padding: 14px 16px; margin-top: 28px; background: #101718a8; backdrop-filter: blur(10px); }
+.om-night-badges > div { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.om-night-badges svg { color: #e4b56c; width: 28px; height: 28px; flex-shrink: 0; stroke-width: 1.5; }
+.om-night-badges p { font-size: 10px; line-height: 1.4; }
+.om-night-badges strong, .om-night-badges span { display: block; }
+.om-night-badges strong { color: #fff; font-weight: 650; }
+.om-night-badges span { color: #cbd0cb; }
+.om-night-actions { margin-top: 38px; display: flex; align-items: center; gap: 23px; }
+.om-night-cta { display: inline-flex; align-items: center; justify-content: center; gap: 20px; padding: 19px 30px; border-radius: 40px; color: #181b18; background: linear-gradient(115deg, #edc477, #dfaa51); box-shadow: 0 9px 28px #bc842020, inset 0 1px 0 #ffdfaa; font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; transition: transform .2s, box-shadow .2s; }
+.om-night-cta:hover { transform: translateY(-3px); box-shadow: 0 13px 30px #d49c3a35; }
+.om-night-actions > a:not(.om-night-cta) { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; color: #d1d6cf; border-bottom: 1px solid #8b8d7c; padding-bottom: 5px; }
+.om-night-bottom { position: absolute; left: 4%; right: 5%; bottom: 25px; display: flex; align-items: center; justify-content: space-between; font-size: 9px; color: #b6bba9; letter-spacing: .04em; z-index: 5; }
+.om-night-bottom a { display: inline-flex; align-items: center; gap: 8px; }
+.om-night-foreground { position: absolute; width: 400px; height: 240px; right: -250px; bottom: -190px; border: 28px solid #e3b44b; border-left-color: #947022; border-bottom-color: #70551f; border-radius: 50%; transform: rotate(-35deg) translate3d(calc(var(--depth-x) * -22px), calc(var(--depth-y) * -16px), 130px); filter: blur(3px); opacity: .8; pointer-events: none; }
+.om-night-particles { position: absolute; inset: 0; transform: translate3d(calc(var(--depth-x) * -22px), calc(var(--depth-y) * -15px), 90px); }
+.om-night-particles i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fff1bc, #b47b17 65%, #64440c); box-shadow: 0 0 9px #f7bd3940; animation: om-gold-drift 8s ease-in-out infinite alternate; }
+.om-night-particles i:nth-child(1) { left: 8%; top: 19%; }
+.om-night-particles i:nth-child(2) { left: 55%; top: 7%; width: 8px; height: 8px; animation-delay: -2s; }
+.om-night-particles i:nth-child(3) { left: 33%; top: 63%; animation-delay: -5s; }
+.om-night-particles i:nth-child(4) { left: 74%; top: 30%; width: 7px; height: 7px; }
+.om-night-particles i:nth-child(5) { left: 15%; top: 47%; width: 3px; height: 3px; animation-delay: -4s; }
+.om-night-particles i:nth-child(6) { left: 86%; top: 55%; animation-delay: -3s; }
+.om-night-particles i:nth-child(7) { left: 40%; top: 25%; width: 3px; height: 3px; }
+.om-night-particles i:nth-child(8) { left: 62%; top: 72%; animation-delay: -7s; }
+.oilmart-refresh:has(.om-night-hero) .site-header { background: #111819f5; border-color: #ffffff12; box-shadow: none; }
+.oilmart-refresh:has(.om-night-hero) .brand-lockup, .oilmart-refresh:has(.om-night-hero) .nav-link, .oilmart-refresh:has(.om-night-hero) .header-quick-link, .oilmart-refresh:has(.om-night-hero) .header-actions .icon-button, .oilmart-refresh:has(.om-night-hero) .header-language-links .language-link { color: #f0f1e9; }
+.oilmart-refresh:has(.om-night-hero) .header-search-field { background: #ffffff09; border-color: #ffffff1c; color: #d0d3cb; }
+.oilmart-refresh:has(.om-night-hero) .om-header-shop { color: #151b19; background: #e5b660; }
+.oilmart-refresh:has(.om-night-hero) .header-actions .icon-button { border-color: #ffffff20; }
+.oilmart-refresh:has(.om-night-hero) .mobile-menu-panel .language-link { color: #263c36; }
+@keyframes om-gear-turn { to { transform: rotate(360deg); } }
+@keyframes om-gold-drift { to { transform: translate3d(5px, -15px, 0); } }
+@media (prefers-reduced-motion: reduce) { .om-metal-gear, .om-night-particles i { animation: none; } .om-night-hero *, .om-night-hero *::after { transition: none; } }
+@media (max-width: 1100px) and (min-width: 801px) { .om-night-copy { width: 49%; right: 4%; top: 15%; } .om-night-copy h1 { font-size: 4.6vw; } .om-night-badges { padding: 12px; gap: 10px; } .om-night-badges svg { width: 22px; height: 22px; } .om-night-badges p { font-size: 9px; } .om-night-actions { gap: 16px; } .om-night-cta { font-size: 14px; padding: 18px 24px; } }
+@media (max-width: 800px) { .om-night-hero { min-height: calc(100svh - 77px); height: auto; max-height: none; display: flex; flex-direction: column; } .om-night-copy { order: 0; position: relative; top: auto; right: auto; width: auto; margin: 0 25px; padding-top: 36px; text-align: center; } .om-night-brand { font-size: 19px; } .om-night-copy h1 { font-size: clamp(33px, 6vw, 48px); margin-top: 18px; line-height: 1.1; } .om-night-badges { max-width: 530px; margin: 24px auto 0; text-align: left; padding: 13px; gap: 12px; } .om-night-badges svg { width: 25px; height: 25px; } .om-night-badges p { font-size: 9px; } .om-night-actions { justify-content: center; margin-top: 22px; } .om-night-cta { padding: 16px 25px; font-size: 14px; } .om-night-stage { position: relative; order: 1; top: auto; bottom: auto; width: 100%; height: 440px; flex: none; } .om-night-art { left: 0; bottom: 35px; width: 100%; height: 90%; } .om-night-gears { top: 0; left: 10%; height: 60%; width: 66%; } .om-night-road { height: 40%; } .om-night-bottom { bottom: 16px; justify-content: center; } .om-night-bottom > span { display: none; } }
+@media (max-width: 480px) { .om-night-hero { min-height: calc(100svh - 77px); } .om-night-copy { margin-inline: 18px; padding-top: 31px; } .om-night-brand { font-size: 17px; } .om-night-copy h1 { font-size: 33px; } .om-night-badges { margin-top: 22px; padding: 11px 10px; gap: 9px; } .om-night-badges > div { gap: 6px; } .om-night-badges svg { width: 22px; height: 22px; } .om-night-badges p { font-size: 8px; } .om-night-actions { gap: 14px; } .om-night-actions > a:not(.om-night-cta) { font-size: 9px; } .om-night-stage { top: auto; bottom: auto; height: 410px; } .om-night-foreground { bottom: -210px; } }

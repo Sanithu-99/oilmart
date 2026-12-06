@@ -1,15 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, Droplet, MapPin, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Droplet, MapPin, MessageCircle } from "lucide-react";
 import type { ClientCatalogBrand, ClientCatalogProduct } from "@/features/catalog/queries";
 import type { StoreLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { getBrandLogoPath } from "@/lib/catalog/brand-logos";
-import { storeConfig } from "@/lib/config/store";
 import { oilMatchWhatsAppUrl, productConfirmationWhatsAppUrl } from "@/lib/contact/whatsapp";
 import { formatLkr } from "@/lib/pricing/money";
-import { ViewportVideo } from "./viewport-video";
+import { AutomotiveHero } from "./automotive-hero";
 import { AddToCart } from "./add-to-cart";
 
 const words = {
@@ -35,15 +34,7 @@ export function EditorialLanding({ products, brands, locale, dictionary, compari
   const selected = [...products].filter(p => p.images[0] && /oil|fluid/i.test(p.category.slug)).sort((a, b) => Number(preferred.some(sku => b.sku.startsWith(sku))) - Number(preferred.some(sku => a.sku.startsWith(sku)))).slice(0, 4);
   const logoBrands = brands.filter(brand => getBrandLogoPath(brand.slug)).slice(0, 7);
   return <div className="om-landing" lang={locale}>
-    <section className="om-hero" aria-labelledby="om-hero-title">
-      <div className="om-hero-fluid" aria-hidden="true"><ViewportVideo src="/videos/footer-oil-flow.mp4" poster="/images/storefront/footer-oil-flow-poster.webp"/></div>
-      <div className="om-hero-halo" aria-hidden="true"/>
-      <div className="om-hero-top"><span>{copy.label}</span><a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer"><MapPin size={13}/>{copy.local}</a></div>
-      <h1 id="om-hero-title" className="om-hero-title"><span>{copy.left.map(line => <span key={line}>{line}</span>)}</span><span>{copy.right.map(line => <span key={line}>{line}</span>)}</span></h1>
-      <Link className="om-hero-product" href={`${shop}?brand=valvoline`} aria-label="Explore Valvoline lubricants"><Image src="/images/products/inventory/valvoline-synpower-0w20.webp" alt="Valvoline SynPower 0W-20 lubricant range" fill priority sizes="(max-width: 700px) 75vw, 460px" unoptimized/></Link>
-      <div className="om-hero-caption"><span>VALVOLINE</span><p>SynPower · 0W-20</p></div>
-      <div className="om-hero-bottom"><a href="#product-range" className="om-scroll"><ArrowDown size={17}/>{copy.scroll}</a><div><Link href={shop} className="om-button om-button-dark">{copy.shop}<ArrowUpRight size={17}/></Link><a className="om-text-link" href={oilMatchWhatsAppUrl()} target="_blank" rel="noreferrer">{copy.ask}<ArrowUpRight size={15}/></a></div><span className="om-hero-number">01 — 05</span></div>
-    </section>
+    <AutomotiveHero locale={locale} brandCount={brands.length}/>
     <section className="om-brand-strip" id="brands" aria-label={copy.brands}>{logoBrands.map(brand => <Link key={brand.slug} href={`${shop}?brand=${brand.slug}`} aria-label={`${dictionary.nav.shop} ${brand.name}`}><Image src={getBrandLogoPath(brand.slug)!} alt={brand.name} width={110} height={42} unoptimized/></Link>)}</section>
     <section className="om-story om-container" id="about"><div><p className="om-eyebrow">{copy.intro}</p><h2>{copy.title}</h2></div><div><p className="om-lead">{copy.body}</p><div className="om-live-stats"><div><strong>{products.length}</strong><span>{copy.catalog}</span></div><div><strong>{brands.length}</strong><span>{copy.brands}</span></div><div><strong>03</strong><span>{copy.languages}</span></div></div></div></section>
     <section className="om-spotlight"><div className="om-container om-spotlight-grid"><div><p className="om-eyebrow">{copy.why}</p><h2>{copy.whyTitle}</h2><p className="om-lead">{copy.whyBody}</p><Link className="om-button om-button-dark" href={shop}>{copy.shop}<ArrowUpRight size={17}/></Link></div><div className="om-product-orbit"><div className="om-orbit-ring"/><Image src="/images/storefront/categories/havoline-prods-eco.jpg" alt="Caltex Havoline ProDS Eco lubricant range" fill sizes="(max-width: 700px) 85vw, 550px" unoptimized/><span className="om-orbit-note om-orbit-note-one"><Droplet size={18}/>{copy.clear}</span><span className="om-orbit-note om-orbit-note-two"><MapPin size={18}/>{copy.pickup}</span></div></div></section>
