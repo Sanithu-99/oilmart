@@ -1,6 +1,8 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+
+import { buildAdminInvitationEmail } from "@/features/admin/auth/invitation-email";
 import { z } from "zod";
 
 import { NotificationChannel } from "@/generated/prisma/client";
@@ -53,11 +55,14 @@ export async function dispatchCustomerEmail(input: {
       idempotencyKey,
     },
   });
+  const message = input.templateKey === "admin-invitation"
+    ? buildAdminInvitationEmail(input.actionUrl)
+    : { text: `${input.subject}\n\nOpen this one-time link:\n${input.actionUrl}\n\nIf you did not request this, ignore this email. Do not share the link.` };
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "idempotency-key": idempotencyKey },
-      body: JSON.stringify({ from: sender, to: [recipient.data], subject: input.subject, text: `${input.subject}\n\nOpen this one-time link:\n${input.actionUrl}\n\nIf you did not request this, ignore this email. Do not share the link.` }),
+      body: JSON.stringify({ from: sender, to: [recipient.data], subject: input.subject, ...message }),
     });
     if (!response.ok) throw new Error("Delivery provider did not accept the email");
     const result: unknown = await response.json();

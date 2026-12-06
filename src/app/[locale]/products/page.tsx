@@ -24,6 +24,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pr
   const catalog = await getCatalogExperienceData(locale);
 
   return <CatalogExperience
+    key={JSON.stringify([locale, query])}
     products={catalog.products}
     brands={catalog.brands}
     locale={locale}
