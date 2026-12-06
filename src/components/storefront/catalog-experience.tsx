@@ -559,7 +559,9 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) window.history.replaceState(null, "", nextUrl);
   }, [section, brand, grade, group, query, stock, syncUrl]);
 
   const gradeOptions = useMemo(() => {

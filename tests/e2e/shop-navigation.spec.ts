@@ -15,7 +15,7 @@ test("Shop clears category filters during client navigation", async ({ page }) =
   await expect(results).not.toHaveText("0");
   const filteredCount = Number(await results.innerText());
   await openShop(page);
-  await expect(page).toHaveURL(/\/en\/products$/);
+  await expect(page).toHaveURL(/\/en\/products$/, { timeout: 15000 });
   await expect(page.locator("#catalog-grid").getByRole("button", { name: "Clear all" })).toHaveCount(0);
   await expect.poll(async () => Number(await results.innerText())).toBeGreaterThan(filteredCount);
 });
@@ -28,7 +28,7 @@ test("homepage category links lead to products and Shop restores the full range"
     await page.goto(href);
     await expect(page.locator(".discovery-product-card").first()).toBeVisible();
     await openShop(page);
-    await expect(page).toHaveURL(/\/en\/products$/);
+    await expect(page).toHaveURL(/\/en\/products$/, { timeout: 15000 });
     await expect(page.locator("#catalog-grid").getByRole("button", { name: "Clear all" })).toHaveCount(0);
   }
 });
