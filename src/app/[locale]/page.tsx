@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { CatalogExperience } from "@/components/storefront/catalog-experience";
+import { EditorialLanding } from "@/components/storefront/editorial-landing";
 import { HomepagePriceComparison } from "@/components/storefront/homepage-price-comparison";
 import { getLocalCompetitorPrices } from "@/features/catalog/local-price-comparisons";
 import { CustomerReviews } from "@/components/storefront/customer-reviews";
@@ -23,7 +23,7 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
-    <CatalogExperience products={catalog.products} brands={catalog.brands} locale={locale} dictionary={dictionary} showHero featuredComparison={<HomepagePriceComparison products={catalog.products} competitors={localPrices} locale={locale}/>}/>
+    <EditorialLanding products={catalog.products} brands={catalog.brands} locale={locale} dictionary={dictionary} comparison={<HomepagePriceComparison products={catalog.products} competitors={localPrices} locale={locale}/>}/>
     <Suspense fallback={null}><CustomerReviews locale={locale}/></Suspense>
     <StoreProof locale={locale}/>
     {promotion && <section className="automotive-offer" id="offers"><div className="site-container"><p>{dictionary.nav.offers}</p><h2>{promotion.name}</h2>{promotion.description && <span>{promotion.description}</span>}</div></section>}

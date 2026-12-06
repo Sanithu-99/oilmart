@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Noto_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
+import { Geist_Mono, Noto_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil, Space_Grotesk, Syncopate } from "next/font/google";
 import { headers } from "next/headers";
 
 import { resolveAppUrl } from "@/lib/config/app-url";
 import { storeConfig } from "@/lib/config/store";
 
 import "./globals.css";
+
+const storefrontSans = Space_Grotesk({ variable: "--font-om-sans", subsets: ["latin"], display: "swap" });
+const storefrontDisplay = Syncopate({ variable: "--font-om-display", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 
 const notoSans = Noto_Sans({
   variable: "--font-noto-sans",
@@ -51,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       lang={locale}
-      className={`${notoSans.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${notoSans.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable} ${geistMono.variable} ${storefrontSans.variable} ${storefrontDisplay.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/components/storefront/editorial-storefront.css";
 
 import { CartProvider } from "@/components/storefront/cart-provider";
 import { SiteFooter } from "@/components/storefront/site-footer";
@@ -22,5 +23,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function StorefrontLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params).locale);
   const dictionary = getDictionary(locale);
-  return <CartProvider><div className="storefront-shell"><SiteHeader locale={locale} dictionary={dictionary}/><main>{children}</main><SiteFooter locale={locale} dictionary={dictionary}/><WhatsAppAssistant dictionary={dictionary}/></div></CartProvider>;
+  return <CartProvider><div className="storefront-shell oilmart-refresh"><SiteHeader locale={locale} dictionary={dictionary}/><main>{children}</main><SiteFooter locale={locale} dictionary={dictionary}/><WhatsAppAssistant dictionary={dictionary}/></div></CartProvider>;
 }

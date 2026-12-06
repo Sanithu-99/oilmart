@@ -658,10 +658,9 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
             <button type="button" onClick={applySelector}><span>{copy.selectorAction.replace("{count}", String(products.length))}</span><ArrowRight size={17}/></button>
           </div>
         </div>
+        {featuredComparison}
       </div>
     </section>}
-
-    {showHero && featuredComparison}
     {showHero
       ? <CategorySpotlight products={products} activeIndex={spotlightIndex} copy={copy} onChange={setSpotlightIndex} onChoose={chooseGroup}/>
       : <nav className="category-pill-rail" aria-label="Product categories"><div className="site-container"><div className="category-pill-scroll">{groups.map((item) => <button key={item.id} type="button" className={group === item.id ? "active" : ""} onClick={() => chooseGroup(item.id)}>{item.label}</button>)}</div></div></nav>}

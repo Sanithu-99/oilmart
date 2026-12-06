@@ -24,17 +24,17 @@ describe("homepage same-city comparison", () => {
     const prices = localCompetitorPrices(input(), "Dehiwala-Mount Lavinia", now, registry);
     render(<HomepagePriceComparison products={[{ ...product, priceMinor: "1800000" }]} competitors={prices} locale="en"/>);
     expect(screen.getByRole("link", { name: /Test Local Shop/ })).toHaveAttribute("href", "https://local.example/exact-4l");
-    expect(screen.getByText(/Test street, Dehiwala/)).toBeInTheDocument();
+    expect(screen.getByText("Dehiwala-Mount Lavinia")).toBeInTheDocument();
     expect(screen.getByText(/18,000/)).toBeInTheDocument();
-    expect(screen.getByText(/17,200/)).toBeInTheDocument();
+    expect(screen.getAllByText(/17,200/)).toHaveLength(2);
     expect(screen.queryByText(/you save|lower than|market average/i)).not.toBeInTheDocument();
   });
   it("keeps the featured section and our prices visible when local data is missing", () => {
     render(<HomepagePriceComparison products={[product]} competitors={new Map()} locale="en"/>);
-    expect(screen.getByRole("heading", { name: "Know the price. Compare locally." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Compare before you buy." })).toBeInTheDocument();
     expect(screen.getByText(/15,500/)).toBeInTheDocument();
-    expect(screen.getByText("No verified local price")).toBeInTheDocument();
-    expect(screen.getByText("Local competitor prices are not available yet")).toBeInTheDocument();
+    expect(screen.getByText("No verified same-city listing yet.")).toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAttribute("aria-label", expect.stringContaining("No verified same-city listing yet."));
   });
   it("omits price-on-request, non-LKR, multiple-pack and unavailable products", () => {
     const products = [product, { ...product, sku: "POR", priceMinor: "0" }, { ...product, sku: "USD", currency: "USD" }, { ...product, sku: "PACKS", variantCount: 2 }, { ...product, sku: "OOS", inStock: false }];
