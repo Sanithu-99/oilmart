@@ -1,0 +1,54 @@
+/* Shared oil-shop palette: white canvas, carbon black and ochre gold. */
+:root {
+  --theme-surface: #fff;
+  --theme-surface-muted: #f6f4ee;
+  --theme-surface-raised: #f0ede5;
+  --theme-text: #181818;
+  --theme-muted: #636363;
+  --theme-accent: #956b08;
+  --theme-line: #e1ddd3;
+  --theme-success: #7d5b08;
+  --theme-success-bg: #fbf2d8;
+  --theme-soft-accent: #fbf1d5;
+}
+.storefront-shell.oilmart-refresh {
+  --om-ink: #181818;
+  --om-muted: #636363;
+  --om-gold: #d7a82d;
+  --om-line: #e1ddd3;
+  --store-deep: #181818;
+  --store-deep-rgb: 24 24 24;
+  --store-ink: #181818;
+  --store-warm-ivory: #faf8f2;
+  --store-surface-muted: #f2eee4;
+  --store-accent: #956b08;
+  --store-accent-strong: #795607;
+  --store-soft-accent: #fbf1d5;
+  --store-soft-border: #e1d5b6;
+}
+:root.dark {
+  --theme-surface: #181818;
+  --theme-surface-muted: #222;
+  --theme-surface-raised: #303030;
+  --theme-text: #f5f3ed;
+  --theme-muted: #bdbbb5;
+  --theme-accent: #e9b935;
+  --theme-line: #48443a;
+  --theme-success: #e9c15c;
+  --theme-success-bg: #332b17;
+  --theme-soft-accent: #332b17;
+}
+:root.dark .storefront-shell.oilmart-refresh { --om-ink: #f5f3ed; --om-muted: #bdbbb5; --om-line: #48443a; --store-ink: #f5f3ed; }
+.storefront-shell .whatsapp-assistant > summary { background: #e2b02f; color: #181818; }
+.storefront-shell .whatsapp-assistant > summary:hover { background: #f0c349; }
+.oilmart-refresh .om-support, .oilmart-refresh .footer-oil-signoff { background: #111; }
+.oilmart-refresh .desktop-primary-nav { gap: clamp(10px, 1.3vw, 18px); margin-left: 16px; }
+.oilmart-refresh .nav-link { white-space: nowrap; }
+@media (max-width: 1350px) {
+  .oilmart-refresh .desktop-primary-nav { display: none; }
+  .storefront-shell.oilmart-refresh .mobile-menu { display: block; }
+}
+@media (max-width: 1550px) {
+  .oilmart-refresh:lang(ta) .desktop-primary-nav { display: none; }
+  .storefront-shell.oilmart-refresh:lang(ta) .mobile-menu { display: block; }
+}

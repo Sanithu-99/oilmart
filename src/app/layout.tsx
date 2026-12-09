@@ -6,6 +6,7 @@ import { resolveAppUrl } from "@/lib/config/app-url";
 import { storeConfig } from "@/lib/config/store";
 
 import "./globals.css";
+import "./oil-shop-palette.css";
 
 const storefrontSans = Space_Grotesk({ variable: "--font-om-sans", subsets: ["latin"], display: "swap" });
 const storefrontDisplay = Syncopate({ variable: "--font-om-display", subsets: ["latin"], weight: ["400", "700"], display: "swap" });

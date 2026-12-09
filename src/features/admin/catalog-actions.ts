@@ -58,6 +58,7 @@ function revalidateCommerce(slug?: string) {
   for (const locale of ["en", "si", "ta"]) {
     revalidatePath(`/${locale}`);
     revalidatePath(`/${locale}/products`);
+    revalidatePath(`/${locale}/stock-list`);
     revalidatePath(`/${locale}/cart`);
     if (slug) revalidatePath(`/${locale}/products/${slug}`);
   }

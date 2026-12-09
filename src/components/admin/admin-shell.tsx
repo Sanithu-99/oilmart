@@ -10,6 +10,7 @@ const navigation = [
   ["Payment settings", "/admin/payments", Tags, "settings.manage"],
   ["Commerce setup", "/admin/launch", ClipboardList, "catalog.read"],
   ["Bulk prices", "/admin/products/prices", Tags, "catalog.write"],
+  ["Stock review", "/admin/stock-review", Boxes, "catalog.write"],
   ["Image audit", "/admin/products/images", ImageIcon, "catalog.read"],
   ["Source data", "/admin/source-data", FileSearch, "catalog.read"],
   ["Brands", "/admin/brands", Tags, "catalog.write"], ["Inventory", "/admin/inventory", Boxes, "inventory.read"], ["Promotions", "/admin/promotions", BadgePercent, "promotions.manage"],

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { stockListCopy } from "@/lib/i18n/stock-list";
 import { Droplet, MapPin, Menu, Phone, Search, UserRound } from "lucide-react";
 
 import { storeConfig } from "@/lib/config/store";
@@ -11,6 +12,7 @@ export function SiteHeader({ locale, dictionary }: { locale: StoreLocale; dictio
   const fullStoreAddress = `${storeConfig.address.line1}, ${storeConfig.address.line2}, ${storeConfig.address.city} ${storeConfig.address.postalCode}, ${storeConfig.address.country}`;
   const nav = [
     [dictionary.nav.shop, `/${locale}/products`],
+    [stockListCopy(locale).nav, `/${locale}/stock-list`],
     [dictionary.nav.categories, `/${locale}/products#catalog-filters`],
     [dictionary.nav.brands, `/${locale}#brands`],
     [dictionary.nav.offers, `/${locale}#offers`],
