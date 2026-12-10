@@ -1,15 +1,131 @@
 {
-  "checkedAt": "2026-12-09T11:38:07.240Z",
+  "checkedAt": "2026-12-10T06:18:03.215Z",
   "mappedSources": 25,
   "monitoredProducts": 15,
-  "observedSources": 25,
-  "publishedProducts": 1,
-  "comparisonProducts": 14,
+  "observedSources": 1,
+  "publishedProducts": 0,
+  "comparisonProducts": 1,
   "state": "PARTIAL",
   "errors": [
     {
+      "sku": "INV-B4856AD3C4",
+      "sourceUrl": "https://lubricant.lk/product/castrol-gtx-20w-50/?attribute_pa_liter=4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-B4856AD3C4",
+      "sourceUrl": "https://oilmart.lk/shop/1204-castrol-gtx-20w50-4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-E87720CB4B",
+      "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-EF4C6E0515",
+      "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=3l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-0B2DE5CEE8",
+      "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-6D62D364D2",
+      "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-58113F0048",
+      "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-518788F630",
+      "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-6D4FAAF535",
+      "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-C17DA6216F",
+      "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=1l-can",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-89CC61A464",
+      "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=4l-can",
+      "error": "fetch failed"
+    },
+    {
       "sku": "INV-A5522C0380",
-      "error": "Retailer prices differ more than 2x; mapping needs review"
+      "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=1l-can",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-F6C80226D4",
+      "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=4l-can",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-57B261648F",
+      "sourceUrl": "https://greasemonkey.lk/product/caltex-delo-gold-ultra-15w-40-copy/?attribute_pa_packaging=1l-can",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-E87720CB4B",
+      "sourceUrl": "https://oilmart.lk/shop/1645-toyota-10w30-sp-1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-EF4C6E0515",
+      "sourceUrl": "https://oilmart.lk/shop/1666-toyota-10w30-sp-3l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-0B2DE5CEE8",
+      "sourceUrl": "https://oilmart.lk/shop/1641-toyota-10w30-sp-4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-58113F0048",
+      "sourceUrl": "https://oilmart.lk/shop/1425-mobil-super-10w30-sp-4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-518788F630",
+      "sourceUrl": "https://oilmart.lk/shop/1414-mobil-super-2000-10w40-1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-6D4FAAF535",
+      "sourceUrl": "https://oilmart.lk/shop/1427-mobil-super-2000-10w40-4l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-C17DA6216F",
+      "sourceUrl": "https://oilmart.lk/shop/1184-caltex-coolant-xli-1l-green",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-A5522C0380",
+      "sourceUrl": "https://oilmart.lk/shop/1188-caltex-coolant-xli-red-1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-0AAB793FC6",
+      "sourceUrl": "https://oilmart.lk/shop/1684-valvoline-max-life-atf-1l",
+      "error": "fetch failed"
+    },
+    {
+      "sku": "INV-6030E91686",
+      "sourceUrl": "https://oilmart.lk/shop/1124-caltex-havoline-super-4t-10w30-1l",
+      "error": "fetch failed"
     }
   ]
 }
