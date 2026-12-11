@@ -1,8 +1,152 @@
 [
   {
     "sku": "INV-B4856AD3C4",
+    "priceLkr": "15300.00",
+    "checkedAt": "2026-12-11T01:38:48.499Z",
+    "sourceUrl": "https://lubricant.lk/product/castrol-gtx-20w-50/?attribute_pa_liter=4l"
+  },
+  {
+    "sku": "INV-B4856AD3C4",
+    "priceLkr": "15350.00",
+    "checkedAt": "2026-12-11T01:38:49.841Z",
+    "sourceUrl": "https://oilmart.lk/shop/1204-castrol-gtx-20w50-4l"
+  },
+  {
+    "sku": "INV-B4856AD3C4",
     "priceLkr": "15699.00",
-    "checkedAt": "2026-12-10T06:17:54.375Z",
+    "checkedAt": "2026-12-11T01:38:52.605Z",
     "sourceUrl": "https://cartek.lk/products/castrol-20w50slcf-4lsp4"
+  },
+  {
+    "sku": "INV-E87720CB4B",
+    "priceLkr": "3570.00",
+    "checkedAt": "2026-12-11T01:38:53.299Z",
+    "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=1l"
+  },
+  {
+    "sku": "INV-EF4C6E0515",
+    "priceLkr": "10200.00",
+    "checkedAt": "2026-12-11T01:38:55.304Z",
+    "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=3l"
+  },
+  {
+    "sku": "INV-0B2DE5CEE8",
+    "priceLkr": "13000.00",
+    "checkedAt": "2026-12-11T01:38:57.276Z",
+    "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=4l"
+  },
+  {
+    "sku": "INV-6D62D364D2",
+    "priceLkr": "3500.00",
+    "checkedAt": "2026-12-11T01:38:59.226Z",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=1l"
+  },
+  {
+    "sku": "INV-58113F0048",
+    "priceLkr": "14000.00",
+    "checkedAt": "2026-12-11T01:39:01.224Z",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=4l"
+  },
+  {
+    "sku": "INV-518788F630",
+    "priceLkr": "4600.00",
+    "checkedAt": "2026-12-11T01:39:03.912Z",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=1l"
+  },
+  {
+    "sku": "INV-6D4FAAF535",
+    "priceLkr": "15650.00",
+    "checkedAt": "2026-12-11T01:39:05.289Z",
+    "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=4l"
+  },
+  {
+    "sku": "INV-C17DA6216F",
+    "priceLkr": "725.00",
+    "checkedAt": "2026-12-11T01:39:06.885Z",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=1l-can"
+  },
+  {
+    "sku": "INV-89CC61A464",
+    "priceLkr": "2315.00",
+    "checkedAt": "2026-12-11T01:39:08.522Z",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=4l-can"
+  },
+  {
+    "sku": "INV-A5522C0380",
+    "priceLkr": "725.00",
+    "checkedAt": "2026-12-11T01:39:10.255Z",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=1l-can"
+  },
+  {
+    "sku": "INV-F6C80226D4",
+    "priceLkr": "2315.00",
+    "checkedAt": "2026-12-11T01:39:12.205Z",
+    "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=4l-can"
+  },
+  {
+    "sku": "INV-57B261648F",
+    "priceLkr": "4245.00",
+    "checkedAt": "2026-12-11T01:39:14.331Z",
+    "sourceUrl": "https://greasemonkey.lk/product/caltex-delo-gold-ultra-15w-40-copy/?attribute_pa_packaging=1l-can"
+  },
+  {
+    "sku": "INV-E87720CB4B",
+    "priceLkr": "3600.00",
+    "checkedAt": "2026-12-11T01:39:15.324Z",
+    "sourceUrl": "https://oilmart.lk/shop/1645-toyota-10w30-sp-1l"
+  },
+  {
+    "sku": "INV-EF4C6E0515",
+    "priceLkr": "9990.00",
+    "checkedAt": "2026-12-11T01:39:16.852Z",
+    "sourceUrl": "https://oilmart.lk/shop/1666-toyota-10w30-sp-3l"
+  },
+  {
+    "sku": "INV-0B2DE5CEE8",
+    "priceLkr": "13250.00",
+    "checkedAt": "2026-12-11T01:39:18.846Z",
+    "sourceUrl": "https://oilmart.lk/shop/1641-toyota-10w30-sp-4l"
+  },
+  {
+    "sku": "INV-58113F0048",
+    "priceLkr": "13250.00",
+    "checkedAt": "2026-12-11T01:39:20.849Z",
+    "sourceUrl": "https://oilmart.lk/shop/1425-mobil-super-10w30-sp-4l"
+  },
+  {
+    "sku": "INV-518788F630",
+    "priceLkr": "3850.00",
+    "checkedAt": "2026-12-11T01:39:22.872Z",
+    "sourceUrl": "https://oilmart.lk/shop/1414-mobil-super-2000-10w40-1l"
+  },
+  {
+    "sku": "INV-6D4FAAF535",
+    "priceLkr": "14000.00",
+    "checkedAt": "2026-12-11T01:39:24.843Z",
+    "sourceUrl": "https://oilmart.lk/shop/1427-mobil-super-2000-10w40-4l"
+  },
+  {
+    "sku": "INV-C17DA6216F",
+    "priceLkr": "1350.00",
+    "checkedAt": "2026-12-11T01:39:26.856Z",
+    "sourceUrl": "https://oilmart.lk/shop/1184-caltex-coolant-xli-1l-green"
+  },
+  {
+    "sku": "INV-A5522C0380",
+    "priceLkr": "1470.00",
+    "checkedAt": "2026-12-11T01:39:28.851Z",
+    "sourceUrl": "https://oilmart.lk/shop/1188-caltex-coolant-xli-red-1l"
+  },
+  {
+    "sku": "INV-0AAB793FC6",
+    "priceLkr": "4080.00",
+    "checkedAt": "2026-12-11T01:39:30.861Z",
+    "sourceUrl": "https://oilmart.lk/shop/1684-valvoline-max-life-atf-1l"
+  },
+  {
+    "sku": "INV-6030E91686",
+    "priceLkr": "2150.00",
+    "checkedAt": "2026-12-11T01:39:32.844Z",
+    "sourceUrl": "https://oilmart.lk/shop/1124-caltex-havoline-super-4t-10w30-1l"
   }
 ]
