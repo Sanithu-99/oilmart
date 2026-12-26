@@ -16,6 +16,7 @@ vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Erro
 vi.mock("@/features/admin/auth/authorization", () => ({ requireAdmin: mocks.admin }));
 vi.mock("@/features/admin/audit", () => ({ writeAudit: mocks.audit }));
 vi.mock("@/lib/db/client", () => ({ db: { $transaction: mocks.transaction } }));
+vi.mock("@/features/admin/product-photos", () => ({ addProductPhoto: vi.fn() }));
 import { saveCategoryAction, saveProductAction, saveProductFormAction } from "@/features/admin/catalog-actions";
 
 const form = (values: Record<string, string>) => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronRight, PackageSearch, Plus, Search } from "lucide-react";
 
 import { setProductStatusAction, updateProductPriceAction } from "@/features/admin/catalog-actions";
+import { QuickPhotoUpload } from "@/components/admin/product-photo-upload";
 import { requireAdminPage } from "@/features/admin/auth/authorization";
 import { PublicationStatus, type Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
@@ -77,7 +78,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   return <>
     <div className="admin-breadcrumb"><Link href="/admin">Overview</Link><ChevronRight size={12}/><span>Products</span></div>
     <div className="admin-page-heading">
-      <div><h1>Products</h1><p>{total} records match the current view. Change a product, price or photo here.</p></div>
+      <div><h1>Products</h1><p>{total} records match the current view. Tap a picture to add or change its photo.</p></div>
       {canWrite && <div className="flex gap-3"><Link className="admin-secondary-button" href="/admin/products/import">Bulk import products</Link><Link className="admin-primary-button" href="/admin/products/new"><Plus size={16}/> Add product</Link></div>}
     </div>
     <form noValidate className="admin-filterbar">
@@ -100,7 +101,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           const available = Number(inventory?.quantityOnHand ?? 0) - Number(inventory?.quantityReserved ?? 0);
           const effectiveStandard = variant?.priceOverrideMinor ?? product.standardPriceMinor;
           return <tr key={product.id}>
-            <td data-label="Product"><div className="admin-product-cell">{image ? <Image src={image.url} alt="" width={48} height={48} unoptimized/> : <span><PackageSearch size={18}/></span>}<div><Link href={`/admin/products/${product.id}`}>{product.name}</Link><small>{product.sku} · {product.brand?.name ?? "Unbranded"}</small></div></div></td>
+            <td data-label="Product"><div className="admin-product-cell">{canWrite ? <QuickPhotoUpload productId={product.id} name={product.name} hasPhoto={Boolean(image)}>{image && <Image src={image.url} alt="" width={56} height={56} unoptimized/>}</QuickPhotoUpload> : image ? <Image src={image.url} alt="" width={48} height={48} unoptimized/> : <span><PackageSearch size={18}/></span>}<div><Link href={`/admin/products/${product.id}`}>{product.name}</Link><small>{product.sku} · {product.brand?.name ?? "Unbranded"}</small></div></div></td>
             <td data-label="Category"><strong>{product.category.name}</strong><CatalogueSummary details={catalogueDetails(product.technicalSpecs as Record<string, unknown> | null, product.sourceCatalogueItems[0])}/></td>
             <td data-label="Price">{canWrite ? <details className={`admin-price-editor ${effectiveStandard === 0n ? "is-missing" : ""}`}>
               <summary><strong>{effectiveStandard > 0n ? formatLkr(effectiveStandard) : "Needs price"}</strong>{variant?.priceOverrideMinor != null && <small>Default variant retail override</small>}</summary>

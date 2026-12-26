@@ -3,12 +3,13 @@ import { ChevronRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ProductEditor } from "@/components/admin/product-editor";
+import { publicationLabel } from "@/lib/admin/labels";
 import { requireAdminPage } from "@/features/admin/auth/authorization";
 import { db } from "@/lib/db/client";
 
-export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; photo?: string }> }) {
   await requireAdminPage("catalog.write");
-  const { id } = await params;
+  const { id } = await params, notice = await searchParams;
   const [product, categories, brands, products] = await Promise.all([
     db.product.findUnique({
       where: { id },
@@ -29,7 +30,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!product) notFound();
   return <>
     <div className="admin-breadcrumb"><Link href="/admin/products">Products</Link><ChevronRight size={12}/><span>{product.name}</span></div>
-    <div className="admin-page-heading"><div><p className="admin-eyebrow">Catalogue editor</p><h1>{product.name}</h1><p>Last updated {product.updatedAt.toLocaleString("en-LK")} · {product.status.toLowerCase()}</p></div><Link className="admin-secondary-button" href={`/en/products/${product.slug}`}>View storefront</Link></div>
+    <div className="admin-page-heading"><div><p className="admin-eyebrow">Catalogue editor</p><h1>{product.name}</h1><p>Last updated {product.updatedAt.toLocaleString("en-LK")} · {publicationLabel(product.status)}</p></div><Link className="admin-secondary-button" href={`/en/products/${product.slug}`}>View storefront</Link></div>
+    {notice.photo === "failed" ? <p className="admin-price-warning mb-4" role="alert">The product was saved, but its photo was not. Add the photo again below.</p> : notice.saved === "1" && <p className="admin-stock-saved" role="status">Product saved.</p>}
     <ProductEditor product={product} categories={categories} brands={brands} products={products}/>
   </>;
 }

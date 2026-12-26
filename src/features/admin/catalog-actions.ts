@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/features/admin/auth/authorization";
 import { writeAudit } from "@/features/admin/audit";
+import { addProductPhoto } from "@/features/admin/product-photos";
 import {
   DiscountScope,
   InventoryAdjustmentType,
@@ -233,8 +234,12 @@ export async function saveProductAction(form: FormData) {
     await writeAudit(tx, actor, { action: before ? "PRODUCT_UPDATED" : "PRODUCT_CREATED", entityType: "Product", entityId: product.id, before, after: product });
     return { id: product.id, slug: product.slug };
   });
+  // The product is already saved, so a photo problem is reported on the next page instead of losing the form.
+  let photoFailed = false;
+  const photo = form.get("photo");
+  if (photo instanceof File && photo.size) await addProductPhoto(actor, savedProduct.id, photo).catch(() => { photoFailed = true; });
   revalidateCommerce(savedProduct.slug);
-  redirect(`/admin/products/${savedProduct.id}?saved=1`);
+  redirect(`/admin/products/${savedProduct.id}?saved=1${photoFailed ? "&photo=failed" : ""}`);
 }
 
 export async function updateProductPriceAction(form: FormData) {

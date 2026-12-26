@@ -93,8 +93,7 @@ test("admin authentication and product-to-storefront workflow", async ({ page })
   await test.step("Upload exact product photos and save product content", async () => {
     const image = await sharp({ create: { width: 480, height: 480, channels: 3, background: "#ae3430" } }).png().toBuffer();
     await page.getByLabel("Choose photos").setInputFiles([{ name: "front.png", mimeType: "image/png", buffer: image }, { name: "back.png", mimeType: "image/png", buffer: image }]);
-    await page.getByRole("button", { name: "Upload and optimize photos" }).click();
-    await expect(page).toHaveURL(/images=uploaded&count=2/);
+    await expect(page.getByText("2 photos saved.")).toBeVisible();
     const stored = await db.product.findUniqueOrThrow({ where: { slug }, include: { images: { orderBy: { sortOrder: "asc" } } } });
     expect(stored.images).toHaveLength(2);
     expect(stored.images[0].primary).toBe(true);

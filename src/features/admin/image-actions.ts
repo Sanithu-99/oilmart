@@ -6,45 +6,25 @@ import { z } from "zod";
 
 import { writeAudit } from "@/features/admin/audit";
 import { requireAdmin } from "@/features/admin/auth/authorization";
+import { addProductPhoto, photoErrorMessage } from "@/features/admin/product-photos";
 import { db } from "@/lib/db/client";
-import { removeProductImage, storeProductImage } from "@/lib/storage/product-images";
+import { removeProductImage } from "@/lib/storage/product-images";
 
-const MAX_BATCH_FILES = 8;
+export type PhotoUploadResult = { ok?: boolean; error?: string };
 
-export async function uploadProductImageAction(form: FormData) {
-  const actor = await requireAdmin("catalog.write");
-  const productId = z.string().min(1).parse(form.get("productId"));
-  const customAltText = z.string().trim().max(160).parse(String(form.get("altText") ?? ""));
-  const files = form.getAll("images").filter((entry): entry is File => entry instanceof File && entry.size > 0);
-  if (!files.length) throw new Error("Choose at least one product photo");
-  if (files.length > MAX_BATCH_FILES) throw new Error(`Upload no more than ${MAX_BATCH_FILES} photos at a time`);
-  const product = await db.product.findUniqueOrThrow({ where: { id: productId }, select: { id: true, name: true } });
-  const storedFiles: Awaited<ReturnType<typeof storeProductImage>>[] = [];
+/** Receives one browser-resized photo at a time, so a batch never exceeds the request limit. */
+export async function addProductPhotoAction(form: FormData): Promise<PhotoUploadResult> {
   try {
-    for (const file of files) storedFiles.push(await storeProductImage(productId, file));
-    await db.$transaction(async (tx) => {
-      const existing = await tx.productImage.findMany({ where: { productId }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
-      const nextSortOrder = (existing.at(-1)?.sortOrder ?? -1) + 1;
-      const hasPrimary = existing.some((image) => image.primary);
-      for (const [index, stored] of storedFiles.entries()) {
-        const image = await tx.productImage.create({
-          data: {
-            productId,
-            altText: customAltText ? `${customAltText}${files.length > 1 ? ` — view ${index + 1}` : ""}` : `${product.name} — product view ${nextSortOrder + index + 1}`,
-            ...stored,
-            sortOrder: nextSortOrder + index,
-            primary: !hasPrimary && index === 0,
-          },
-        });
-        await writeAudit(tx, actor, { action: "PRODUCT_IMAGE_UPLOADED", entityType: "ProductImage", entityId: image.id, after: image });
-      }
-    }, { isolationLevel: "Serializable" });
+    const actor = await requireAdmin("catalog.write");
+    const productId = z.string().min(1).parse(form.get("productId"));
+    const file = form.get("photo");
+    if (!(file instanceof File) || !file.size) return { error: "Choose a photo first." };
+    await addProductPhoto(actor, productId, file, form.get("makeMain") === "true");
   } catch (error) {
-    await Promise.allSettled(storedFiles.map((stored) => removeProductImage(stored.storageKey)));
-    throw error;
+    return { error: photoErrorMessage(error) };
   }
-  revalidatePath("/admin/products", "layout");
-  redirect(`/admin/products/${productId}?images=uploaded&count=${storedFiles.length}`);
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 export async function deleteProductImageAction(form: FormData) {
@@ -62,7 +42,7 @@ export async function deleteProductImageAction(form: FormData) {
     await writeAudit(tx, actor, { action: "PRODUCT_IMAGE_DELETED", entityType: "ProductImage", entityId: image.id, before: image });
   });
   await removeProductImage(image.storageKey);
-  revalidatePath("/admin/products", "layout");
+  revalidatePath("/", "layout");
   redirect(`/admin/products/${image.productId}?image=deleted`);
 }
 
@@ -75,7 +55,7 @@ export async function setPrimaryProductImageAction(form: FormData) {
     await tx.productImage.update({ where: { id: image.id }, data: { primary: true } });
     await writeAudit(tx, actor, { action: "PRODUCT_IMAGE_PRIMARY_CHANGED", entityType: "ProductImage", entityId: image.id });
   });
-  revalidatePath("/admin/products", "layout");
+  revalidatePath("/", "layout");
   redirect(`/admin/products/${image.productId}?image=primary`);
 }
 
@@ -99,6 +79,6 @@ export async function moveProductImageAction(form: FormData) {
     await writeAudit(tx, actor, { action: "PRODUCT_IMAGE_REORDERED", entityType: "ProductImage", entityId: image.id, metadata: { direction } });
   }, { isolationLevel: "Serializable" });
 
-  revalidatePath("/admin/products", "layout");
+  revalidatePath("/", "layout");
   redirect(`/admin/products/${image.productId}?image=reordered`);
 }

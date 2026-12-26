@@ -35,14 +35,14 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
     if (!request || !request.product || !request.variantId || request.expiresAt && request.expiresAt < new Date()) notFound();
     const data = await getProductBySlug(request.product.slug, locale);
     const variant = data?.product.variants.find((item) => item.id === request.variantId);
-    if (!variant || !request.approvedUnitPriceMinor || !request.supplierConfirmedAt) return <section className="site-container py-16"><h1>{copy.preorderTitle}</h1><p>Contact the shop to confirm supplier availability and the approved product price before continuing.</p></section>;
+    if (!variant || !request.approvedUnitPriceMinor || !request.supplierConfirmedAt) return <section className="site-container py-16"><h1 className="mb-6 font-display text-4xl">{copy.preorderTitle}</h1><p>Contact the shop to confirm supplier availability and the approved product price before continuing.</p></section>;
     source = "preorder"; sourceId = request.id; total = multiplyMinorUnits(request.approvedUnitPriceMinor, request.quantity.toString());
     sourceVersion = request.updatedAt.toISOString();
     requestTerms = request.decisionNotes ?? "";
     lines = [{ name: data!.product.name, quantity: request.quantity.toString(), total }];
   } else {
     const cart = await getCart({ customerId: customer.id });
-    if (!cart.id || !cart.items.length || cart.hasUnavailablePrices) return <section className="site-container py-16"><h1>{copy.title}</h1><Link className="button-primary mt-4" href={`/${locale}/cart`}>{copy.products}</Link></section>;
+    if (!cart.id || !cart.items.length || cart.hasUnavailablePrices) return <section className="site-container py-16"><h1 className="mb-6 font-display text-4xl">{copy.title}</h1><Link className="button-primary mt-4" href={`/${locale}/cart`}>{copy.products}</Link></section>;
     sourceId = cart.id; total = BigInt(cart.totalMinor);
     fingerprint = purchaseFingerprint(cart.items);
     lines = cart.items.map((item) => ({ name: item.name, quantity: item.quantity, total: BigInt(item.lineTotalMinor) }));

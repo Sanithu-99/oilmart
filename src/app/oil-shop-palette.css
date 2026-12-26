@@ -5,7 +5,7 @@
   --theme-surface-raised: #f0ede5;
   --theme-text: #181818;
   --theme-muted: #636363;
-  --theme-accent: #956b08;
+  --theme-accent: #835c05;
   --theme-line: #e1ddd3;
   --theme-success: #7d5b08;
   --theme-success-bg: #fbf2d8;
@@ -21,8 +21,8 @@
   --store-ink: #181818;
   --store-warm-ivory: #faf8f2;
   --store-surface-muted: #f2eee4;
-  --store-accent: #956b08;
-  --store-accent-strong: #795607;
+  --store-accent: #835c05;
+  --store-accent-strong: #6b4b04;
   --store-soft-accent: #fbf1d5;
   --store-soft-border: #e1d5b6;
 }
