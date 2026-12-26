@@ -47,6 +47,6 @@ describe("checkout input", () => {
   });
   it("rejects invalid measured quantities", () => {
     expect(() => assertQuantity("1.5", "0.5", "0.5")).not.toThrow();
-    for (const [quantity, minimum, step] of [["-1", "1", "1"], ["0.7", "0.5", "0.5"], ["1", "1", "0"], ["0.0001", "0.0001", "0.0001"]]) expect(() => assertQuantity(quantity!, minimum!, step!)).toThrow();
+    for (const [quantity, minimum, step] of [["-1", "1", "1"], ["0.7", "0.5", "0.5"], ["1", "1", "0"], ["0.0000001", "0.0000001", "0.0000001"]]) expect(() => assertQuantity(quantity!, minimum!, step!)).toThrow();
   });
 });

@@ -62,10 +62,7 @@ export function calculatePrice(lines: readonly PricingLine[], context: PricingCo
   const subtotalMinor = pricedLines.reduce((total, line) => total + line.lineSubtotalMinor, 0n);
   const discountMinor = pricedLines.reduce((total, line) => total + line.lineDiscountMinor, 0n);
   const deliveryMinor = context.deliveryMinor ?? 0n;
-  const loyaltyTotal = pricedLines.filter((line) => line.loyaltyPriced).reduce((total, line) => total + line.lineTotalMinor, 0n);
-  // Round once to the nearest cent on the loyalty-priced subtotal.
-  const cardAdjustment = context.paymentMethod === "CARD" ? (loyaltyTotal * 4n + 50n) / 100n : 0n;
-  const surchargeMinor = (context.surchargeMinor ?? 0n) + cardAdjustment;
+  const surchargeMinor = context.surchargeMinor ?? 0n;
 
   if (deliveryMinor < 0n || surchargeMinor < 0n) {
     throw new RangeError("Charges cannot be negative");

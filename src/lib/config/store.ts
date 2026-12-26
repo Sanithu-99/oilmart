@@ -1,11 +1,15 @@
 export const storeConfig = {
   name: "Saranankara Oil Mart",
+  website: "https://saranankaraoilmart.com",
+  email: "info@saranankaraoilmart.com",
+  sender: "orders@saranankaraoilmart.com",
+  placeId: "ChIJhQQyO7Fb4joR7aBSkOjG7d0",
   phone: "+94 71 571 6717",
   whatsapp: "94715716717",
   mapsUrl: "https://maps.app.goo.gl/PyuDCjm2KZ4Vunf2A",
   address: {
     line1: "70/5B, Dhammalankara Mawatha",
-    line2: "Hill St",
+    line2: "Hill Street",
     city: "Dehiwala-Mount Lavinia",
     postalCode: "10350",
     country: "Sri Lanka",

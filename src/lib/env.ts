@@ -33,6 +33,7 @@ const envSchema = z.object({
   EMAIL_PROVIDER: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(16).optional()),
   EMAIL_FROM: z.preprocess(emptyToUndefined, z.string().trim().min(3).max(254).optional()),
+  EMAIL_REPLY_TO: z.preprocess(emptyToUndefined, z.email().optional()),
   PAYHERE_MERCHANT_ID: z.preprocess(emptyToUndefined, z.string().regex(/^\d+$/).optional()),
   PAYHERE_MERCHANT_SECRET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   PAYHERE_MODE: z.preprocess(emptyToUndefined, z.enum(["sandbox", "live"]).optional()),

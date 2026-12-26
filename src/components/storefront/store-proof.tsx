@@ -1,6 +1,6 @@
 import { ExternalLink, MapPin, ShieldCheck } from "lucide-react";
 
-import { storeConfig } from "@/lib/config/store";
+import { getBusinessSettings } from "@/features/business/settings";
 import type { StoreLocale } from "@/lib/i18n/config";
 
 const copy = {
@@ -35,9 +35,11 @@ const copy = {
 
 const mapEmbedUrl = "https://www.google.com/maps?q=70%2F5B%20Dhammalankara%20Mawatha%2C%20Hill%20St%2C%20Dehiwala-Mount%20Lavinia%2010350%2C%20Sri%20Lanka&output=embed";
 
-export function StoreProof({ locale }: { locale: StoreLocale }) {
+export async function StoreProof({ locale }: { locale: StoreLocale }) {
   const text = copy[locale];
-  const address = `${storeConfig.address.line1}, ${storeConfig.address.line2}, ${storeConfig.address.city} ${storeConfig.address.postalCode}`;
+  const settings = await getBusinessSettings();
+  const address = settings.address;
+  const storeConfig = { name: settings.name, mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.name)}&query_place_id=${settings.placeId}` };
 
   return <section className="store-proof" aria-labelledby="store-proof-title">
     <div className="site-container store-proof-shell">

@@ -9,6 +9,21 @@ import { ProductOptions } from "@/components/storefront/product-options";
 
 afterEach(cleanup);
 describe("pack selection", () => {
+  it("compares the selected pack only and hides comparisons for unpriced packs", () => {
+    const market = { averageMinor: "1720000", checkedAt: new Date().toISOString(), sourceCount: 3 };
+    render(<ProductOptions variants={[
+      { id: "four", name: "4 L", priceMinor: "1550000", standardPriceMinor: "1550000", available: 4, minQuantity: "1", quantityStep: "1", marketPrice: market },
+      { id: "one", name: "1 L", priceMinor: "400000", standardPriceMinor: "400000", available: 4, minQuantity: "1", quantityStep: "1" },
+      { id: "request", name: "20 L", priceMinor: "0", standardPriceMinor: "0", available: 4, minQuantity: "1", quantityStep: "1", marketPrice: market },
+    ]} sizes={[]} slug="oil" locale="en" addLabel="Add to cart" loose={false}/>);
+    expect(screen.getByRole("complementary")).toHaveTextContent("SL Market Avg");
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "one" } });
+    expect(screen.queryByRole("complementary")).toBeNull();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "four" } });
+    expect(screen.getByRole("complementary")).toHaveTextContent("Our Price");
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "request" } });
+    expect(screen.queryByRole("complementary")).toBeNull();
+  });
   it("changes the cart variant, quantity rule, price and stock together", () => {
     render(<ProductOptions variants={[
       { id: "one", name: "1 L", priceMinor: "10000", standardPriceMinor: "10000", available: 4, minQuantity: "1", quantityStep: "1" },

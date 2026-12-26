@@ -8,6 +8,8 @@ const m = vi.hoisted(() => ({
   tx: { paymentAttempt: { findUnique: vi.fn(), update: vi.fn() }, order: { findUnique: vi.fn(), updateMany: vi.fn() }, payment: { updateMany: vi.fn() }, quotation: { update: vi.fn() }, quotationHistory: { create: vi.fn() }, orderStatusHistory: { create: vi.fn() }, auditLog: { create: vi.fn() } },
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/features/business/settings", () => ({ getBusinessSettings: async () => (await import("@/features/business/rules")).businessSettingsSchema.parse({}) }));
+vi.mock("@/features/business/notifications", () => ({ enqueueNotification: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ db: { $transaction: m.transaction } }));
 vi.mock("@/features/payments/payhere-config", () => ({ getPayHereConfig: m.config }));
 vi.mock("@/features/orders/service", () => ({ orderInclude: {}, moveOrderStock: m.stock }));
@@ -24,7 +26,7 @@ function notification(extra: Partial<PayHereNotification> = {}): PayHereNotifica
 function fixtures() {
   const payment = { id: "pay1", orderId: "o1", method: "ONLINE_PROVIDER", status: "PENDING", provider: "payhere", amountMinor: 125050n, currency: "LKR", providerReference: null as string | null };
   const attempt = { id: attemptId, status: "PENDING", payment, requestMetadata: { provider: "payhere", merchantId: config.merchantId, mode: "sandbox", amountMinor: "125050", currency: "LKR" } };
-  const order = { id: "o1", status: "PENDING_PAYMENT", updatedAt: new Date(), totalMinor: 125050n, pricingSnapshot: { stockConfirmed: true }, items: [], sourceQuotation: null };
+  const order = { id: "o1", locale: "EN", status: "PENDING_PAYMENT", updatedAt: new Date(), totalMinor: 125050n, pricingSnapshot: { stockConfirmed: true }, items: [], sourceQuotation: null };
   return { payment, attempt, order };
 }
 beforeEach(() => {

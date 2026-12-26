@@ -1,5 +1,7 @@
 # Production readiness
 
+> Current business update: [December 1 implementation and readiness](update-2026-12-01/README.md). Its rules and verified readiness supersede conflicting historical delivery, loyalty and setup notes below.
+
 ## Not launch-ready
 
 The 26 November continuation adds automatic PayHere checkout and signed server notifications, phone verification gates for loyalty, real Resend transactional email, reviewed batch catalogue setup, original manufacturer summaries for 88 imported products and ten exact manufacturer photographs. The manual order/payment lifecycle, preorder approval, quotation-service invoices and payment-link QR remain supported. See `docs/requirements-2026-11-26.md` for current completion and `docs/payment-gateway-integration.md` for activation. Production activation still requires verified receiving accounts, merchant onboarding, device/sender configuration and isolated database integration testing.

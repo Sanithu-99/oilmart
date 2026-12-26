@@ -4,7 +4,7 @@ import { z } from "zod";
 const httpsUrl = z.url().refine((url) => url.startsWith("https://"));
 const reviewSchema = z.object({
   name: z.string().min(1),
-  authorAttribution: z.object({ displayName: z.string().min(1), uri: httpsUrl, photoUri: httpsUrl.optional() }),
+  authorAttribution: z.object({ displayName: z.string().min(1), uri: httpsUrl.optional(), photoUri: httpsUrl.optional() }),
   rating: z.number().min(1).max(5),
   publishTime: z.iso.datetime(),
   originalText: z.object({ text: z.string().min(1), languageCode: z.string().optional() }).optional(),

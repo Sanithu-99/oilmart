@@ -21,7 +21,7 @@ function money(value:string,line:number) {
 }
 
 /** RFC4180-style quoted fields, including escaped quotes and embedded newlines. */
-export function parseRetailCsv(input:string):RetailCsvRow[] {
+export function parseCsvTable(input:string):string[][] {
   if(input.length>250000)throw new PriceImportError("CSV must be at most 250,000 characters.");
   const csv=input.replace(/^\uFEFF/,"");
   const table:string[][]=[];let row:string[]=[],value="",quoted=false,closed=false;
@@ -33,6 +33,11 @@ export function parseRetailCsv(input:string):RetailCsvRow[] {
     if(closed&&!/\s/.test(char))throw new PriceImportError("CSV has text after a closing quote.");
     value+=char;
   }
+  return table;
+}
+
+export function parseRetailCsv(input:string):RetailCsvRow[] {
+  const table=parseCsvTable(input);
   const header=table.shift()?.map(cell=>cell.toLowerCase().replace(/\s+/g,"_"));
   const allowed=retailCsvHeader.split(",");
   if(!header||!header.includes("sku")||!header.includes("retail_price_lkr")||new Set(header).size!==header.length||header.some(key=>!allowed.includes(key)))throw new PriceImportError(`Use only these columns: ${retailCsvHeader}. SKU and retail_price_lkr are required; costs and wholesale columns are not accepted.`);

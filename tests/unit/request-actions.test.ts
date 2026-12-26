@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
   return { tx, transaction: vi.fn(), customer: vi.fn(), admin: vi.fn(), audit: vi.fn(), rate: vi.fn() };
 });
 vi.mock("server-only", () => ({}));
+vi.mock("@/features/business/notifications",()=>({enqueueNotification:vi.fn()}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ db: { $transaction: mocks.transaction } }));
 vi.mock("@/features/customer/auth/authorization", () => ({ requireCustomer: mocks.customer }));

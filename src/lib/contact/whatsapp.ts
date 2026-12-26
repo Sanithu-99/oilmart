@@ -1,4 +1,3 @@
-import { storeConfig } from "@/lib/config/store";
 
 type ProductConfirmation = {
   name: string;
@@ -27,7 +26,7 @@ function lkr(minor: string) {
 }
 
 export function whatsappUrl(message: string) {
-  return `https://wa.me/${storeConfig.whatsapp}?text=${encodeURIComponent(message)}`;
+  return `/api/contact/whatsapp?text=${encodeURIComponent(message)}`;
 }
 
 function nameWithPack(product: InquiryProduct) {
@@ -49,7 +48,7 @@ export function inquiryListWhatsAppUrl(products: InquiryProduct[]) {
     "Please send me today's price and stock availability for this inquiry list:",
     ...lines,
     "",
-    "I would like to collect from the Dehiwala shop or arrange delivery. Please send a combined quote. Thank you.",
+    "I would like to collect from the Dehiwala shop or book my own Uber/PickMe courier after verified full payment. Please send a combined quote. Thank you.",
   ].join("\n"));
 }
 
@@ -57,11 +56,11 @@ export function deliveryQuoteWhatsAppUrl() {
   return whatsappUrl([
     "Hello Saranankara Oil Mart,",
     "",
-    "I would like a delivery quote for an order.",
-    "My delivery area is: ",
+    "I would like to arrange my own courier for collection.",
+    "My expected collection time is: ",
     "The products I need are: ",
     "",
-    "Please confirm delivery availability and the estimated charge. Thank you.",
+    "Please confirm readiness and verified full payment before I book and pay my courier. Thank you.",
   ].join("\n"));
 }
 
@@ -104,6 +103,6 @@ export function cartOrderWhatsAppUrl(cart: {
     "Prices are subject to change. Payment only after stock and final total are confirmed.",
     cart.hasUnavailablePrices ? "Some items require price confirmation." : null,
     "",
-    "Please confirm availability, the final total, and delivery or store pickup. Thank you.",
+    "Please confirm availability and the final total for store pickup. I may arrange my own courier after full payment verification. Thank you.",
   ].filter((line): line is string => line !== null).join("\n"));
 }

@@ -1,9 +1,11 @@
 "use client";
+import { availabilityLabels } from "@/features/catalog/availability";
 
 import { photoCopy } from "@/lib/i18n/product-photos";
 import Image from "next/image";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 
 import type { ClientCatalogBrand, ClientCatalogProduct } from "@/features/catalog/queries";
+import { CatalogueSummary } from "./catalogue-summary";
 import { commerceCopy } from "@/lib/i18n/commerce";
 import { catalogueSearchScore } from "@/lib/catalog/part-number-search";
 import { normalizeGrade } from "@/lib/catalog/grades";
@@ -32,6 +35,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { AddToCart } from "./add-to-cart";
 import { ViewportVideo } from "./viewport-video";
 import { RetailPriceNote } from "./retail-price-note";
+import { MarketPriceComparison } from "./market-price-comparison";
 
 type InitialFilters = {
   q?: string;
@@ -49,6 +53,7 @@ type CatalogExperienceProps = {
   dictionary: Dictionary;
   initialFilters?: InitialFilters;
   showHero?: boolean;
+  featuredComparison?: ReactNode;
   syncUrl?: boolean;
 };
 
@@ -323,12 +328,13 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
         <p className="discovery-product-brand">{product.brand?.name ?? product.category.name}</p>
         <h3>{product.name}</h3>
         <p className="discovery-product-description">{product.shortDescription}</p>
+        <CatalogueSummary details={product.catalogue}/>
         <div className="discovery-price-row">
           {hasPrice ? <><strong><span>{copy.from}</span> {formatLkr(product.priceMinor, locale)}</strong>{discounted && <s>{formatLkr(product.standardPriceMinor, locale)}</s>}</> : <strong>{product.inStock ? copy.request : copy.requestUnavailable}</strong>}
         </div>
         <p className="price-change-notice">{commerceCopy(locale).priceNotice}</p>
         <RetailPriceNote date={product.retailPriceDate}/>
-        <p className={`discovery-stock ${product.inStock ? "is-in" : "is-out"}`}><span/>{product.inStock ? "Live stock available" : "Confirm current stock"}</p>
+        <p className={`discovery-stock ${product.inStock ? "is-in" : "is-out"}`}><span/>{product.availability ? availabilityLabels[product.availability] : product.inStock ? "In Stock" : "Availability Confirmation Required"}</p>
       </div>
     </Link>
     <div className="discovery-product-actions">
@@ -336,6 +342,7 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
       <a className="catalog-whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{copy.whatsapp}</a>
       <button className={`catalog-quote-button ${selected ? "is-selected" : ""}`} type="button" onClick={onToggle} aria-pressed={selected}><span>{selected ? <Check size={16}/> : <ClipboardList size={16}/>}</span>{selected ? copy.quoted : copy.quote}</button>
     </div>
+    <MarketPriceComparison priceMinor={product.priceMinor} currency={product.currency} market={product.marketPrice} locale={locale}/>
   </article>;
 }
 
@@ -515,8 +522,8 @@ function BrandFilterGrid({ brands, activeBrand, onSelect }: {
   </div>;
 }
 
-export function CatalogExperience({ products, brands, locale, dictionary, initialFilters = {}, showHero = false, syncUrl = false }: CatalogExperienceProps) {
-  const copy: DiscoveryCopy = labels[locale];
+export function CatalogExperience({ products, brands, locale, dictionary, initialFilters = {}, showHero = false, syncUrl = false, featuredComparison }: CatalogExperienceProps) {
+  const copy: DiscoveryCopy = { ...labels[locale], trustDelivery: "Customer-arranged courier", trustDeliveryBody: "Uber/PickMe, 10 AM to 5 PM after verified payment" };
   const [query, setQuery] = useState(initialFilters.q ?? "");
   const deferredQuery = useDeferredValue(query);
   const [group, setGroup] = useState(categoryGroup(initialFilters.category));
@@ -528,7 +535,12 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
   const commerce = commerceCopy(locale);
   const sectionOptions = [...new Map(products.map((product) => [product.category.slug, product.category])).values()].sort((a, b) => a.name.localeCompare(b.name));
   const [grade, setGrade] = useState(normalizeGrade(initialFilters.grade) ?? "");
-  const [stock, setStock] = useState(initialFilters.availability === "in" ? "in" : "");
+  const [stock, setStock] = useState(["in","out","low","preorder","confirm"].includes(initialFilters.availability ?? "") ? initialFilters.availability! : "");
+  const [pack, setPack] = useState("");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [vehicle, setVehicle] = useState("");
+  const [specification, setSpecification] = useState("");
   const [visible, setVisible] = useState(showHero ? 12 : 24);
   const [inquiryIds, setInquiryIds] = useState<string[]>([]);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
@@ -573,12 +585,21 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
       if (section && product.category.slug !== section) return false;
       if (grade && normalizeGrade(product.grade) !== grade) return false;
       if (stock === "in" && !product.inStock) return false;
+      if (stock === "out" && product.inStock) return false;
+      if (stock === "low" && product.availability !== "LOW_STOCK") return false;
+      if (stock === "preorder" && product.availability !== "PREORDER_AVAILABLE") return false;
+      if (stock === "confirm" && product.availability !== "CONFIRMATION_REQUIRED") return false;
+      if (pack && product.packSize !== pack) return false;
+      if (minimumPrice && Number(product.priceMinor) < Number(minimumPrice)*100) return false;
+      if (maximumPrice && Number(product.priceMinor) > Number(maximumPrice)*100) return false;
+      if (vehicle && !product.searchText.toLowerCase().includes(vehicle.toLowerCase())) return false;
+      if (specification && !product.searchText.toLowerCase().replace(/[^a-z0-9]/g, "").includes(specification.toLowerCase().replace(/[^a-z0-9]/g, ""))) return false;
       return true;
     });
     return result.sort((a, b) => {
       return (scores.get(a.id) ?? 3) - (scores.get(b.id) ?? 3) || Number(b.inStock) - Number(a.inStock);
     });
-  }, [section, brand, deferredQuery, grade, group, products, stock]);
+  }, [section, brand, deferredQuery, grade, group, products, stock, pack, minimumPrice, maximumPrice, vehicle, specification]);
 
   const inquiryProducts = inquiryIds.map((id) => products.find((product) => product.id === id)).filter((product): product is ClientCatalogProduct => Boolean(product));
   const minimumRemaining = Math.max(0, 3 - inquiryProducts.length);
@@ -611,6 +632,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
   }
 
   function clearFilters() {
+    setPack(""); setMinimumPrice(""); setMaximumPrice(""); setVehicle(""); setSpecification("");
     setQuery("");
     setGroup("all");
     setBrand("");
@@ -654,9 +676,9 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
             <button type="button" onClick={applySelector}><span>{copy.selectorAction.replace("{count}", String(products.length))}</span><ArrowRight size={17}/></button>
           </div>
         </div>
+        {featuredComparison}
       </div>
     </section>}
-
     {showHero
       ? <CategorySpotlight products={products} activeIndex={spotlightIndex} copy={copy} onChange={setSpotlightIndex} onChoose={chooseGroup}/>
       : <nav className="category-pill-rail" aria-label="Product categories"><div className="site-container"><div className="category-pill-scroll">{groups.map((item) => <button key={item.id} type="button" className={group === item.id ? "active" : ""} onClick={() => chooseGroup(item.id)}>{item.label}</button>)}</div></div></nav>}
@@ -679,10 +701,11 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
         <div className="instant-filter-bar">
           <label className="instant-search"><Search size={19}/><input ref={searchInput} name="q" value={query} onChange={(event) => { setQuery(event.target.value); resetVisible(); }} placeholder={dictionary.catalog.search} aria-label={dictionary.catalog.search} autoComplete="off"/>{query && <button type="button" aria-label={dictionary.catalog.clear} onClick={() => { setQuery(""); resetVisible(); searchInput.current?.focus(); }}><X size={16}/></button>}<kbd>⌘ K</kbd></label>
           <label className="instant-select"><span className="sr-only">Brand</span><select name="brand" value={brand} onChange={(event) => { setBrand(event.target.value); resetVisible(); }}><option value="">{copy.allBrands}</option>{brands.map((item) => <option value={item.slug} key={item.slug}>{item.name} ({item.count})</option>)}</select><ChevronDown size={15}/></label>
-          <label className="instant-select"><span className="sr-only">Availability</span><select name="availability" value={stock} onChange={(event) => { setStock(event.target.value); resetVisible(); }}><option value="">{copy.anyStock}</option><option value="in">{copy.inStock}</option></select><ChevronDown size={15}/></label>
+          <label className="instant-select"><span className="sr-only">Availability</span><select name="availability" value={stock} onChange={(event) => { setStock(event.target.value); resetVisible(); }}><option value="">{copy.anyStock}</option><option value="in">{copy.inStock}</option><option value="out">Out of stock</option><option value="low">Low stock</option><option value="preorder">Pre-order available</option><option value="confirm">Confirmation required</option></select><ChevronDown size={15}/></label>
           <label className="instant-select"><span className="sr-only">{commerce.category}</span><select value={section} onChange={(event) => { setSection(event.target.value); setGroup("all"); resetVisible(); }}><option value="">{commerce.allCategories}</option>{sectionOptions.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select><ChevronDown size={15}/></label>
         </div>
 
+        <details className="detail-panel my-4"><summary>More filters: pack size, price, vehicle & specification</summary><div className="grid gap-4 py-4 sm:grid-cols-2 lg:grid-cols-3"><label>Pack size<select value={pack} onChange={e=>{setPack(e.target.value);resetVisible();}}><option value="">All pack sizes</option>{[...new Set(products.map(p=>p.packSize).filter((v):v is string=>!!v))].sort().map(v=><option key={v}>{v}</option>)}</select></label><label>Minimum price (LKR)<input type="number" min="0" step="0.01" value={minimumPrice} onChange={e=>{setMinimumPrice(e.target.value);resetVisible();}}/></label><label>Maximum price (LKR)<input type="number" min="0" step="0.01" value={maximumPrice} onChange={e=>{setMaximumPrice(e.target.value);resetVisible();}}/></label><label>Vehicle make / model<input value={vehicle} onChange={e=>{setVehicle(e.target.value);resetVisible();}} placeholder="Search confirmed catalogue notes"/></label><label>Product specification<input value={specification} onChange={e=>{setSpecification(e.target.value);resetVisible();}} placeholder="e.g. GL-4 or DOT 3"/></label><label>Availability<select value={stock} onChange={e=>{setStock(e.target.value);resetVisible();}}><option value="">All availability</option><option value="in">In stock</option><option value="out">Out of stock / request availability</option><option value="low">Low stock</option><option value="preorder">Pre-order available</option><option value="confirm">Confirmation required</option></select></label><button className="text-link" type="button" onClick={clearFilters}>Clear all filters</button></div></details>
         <div className="catalog-result-heading" id="catalog-grid"><div><strong>{filtered.length}</strong><span>{copy.results}</span></div>{(query || group !== "all" || brand || section || grade || stock) && <button type="button" onClick={clearFilters}><X size={15}/>{copy.reset}</button>}</div>
 
         {filtered.length ? <><div className="discovery-product-grid">{filtered.slice(0, Math.min(8, visible)).map((product) => <ProductTile key={product.id} product={product} locale={locale} copy={copy} selected={inquiryIds.includes(product.id)} onToggle={() => toggleInquiry(product.id)}/>)}{showHero && filtered.length >= 8 && <PerformanceFilm copy={copy}/>} {filtered.slice(8, visible).map((product) => <ProductTile key={product.id} product={product} locale={locale} copy={copy} selected={inquiryIds.includes(product.id)} onToggle={() => toggleInquiry(product.id)}/>)}</div>{visible < filtered.length && <button className="catalog-load-more" type="button" onClick={() => setVisible((current) => current + 24)}>{copy.more}<span>{Math.min(24, filtered.length - visible)}</span></button>}</> : <div className="catalog-empty"><Search size={30}/><p>{copy.empty}</p><button type="button" onClick={clearFilters}>{copy.reset}</button></div>}

@@ -1,3 +1,4 @@
+import { loyaltyPricingEnabled } from "@/lib/config/features";
 import { BadgeCheck, Clock3, Gift, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { LoyaltyApplicationForm } from "@/components/customer/loyalty-application-form";
@@ -9,6 +10,7 @@ import { requireLocale } from "@/lib/i18n/config";
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const locale = requireLocale((await params).locale);
   const customer = await requireCustomerPage(locale);
+  if (!loyaltyPricingEnabled) return <section className="account-panel"><h2>Loyalty pricing</h2><p>Management will announce the final rules. Loyalty discounts and card adjustments are currently disabled. Existing membership records are retained.</p><Link className="text-link" href={`/${locale}/products`}>Browse products at current retail prices</Link></section>;
   const verified = loyaltyContactsVerified(customer.user);
   const membership = customer.loyaltyMembership ? await db.loyaltyMembership.findUnique({ where: { id: customer.loyaltyMembership.id }, include: { decisions: { orderBy: { createdAt: "desc" }, take: 8 } } }) : null;
   return <section className="account-panel loyalty-panel">

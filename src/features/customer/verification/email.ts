@@ -6,6 +6,7 @@ import { z } from "zod";
 import { NotificationChannel } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
 import { getEnv } from "@/lib/env";
+import { emailHtml } from "@/features/business/notifications";
 
 export type EmailDispatchResult =
   | { status: "development"; previewUrl: string }
@@ -57,7 +58,7 @@ export async function dispatchCustomerEmail(input: {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json", "idempotency-key": idempotencyKey },
-      body: JSON.stringify({ from: sender, to: [recipient.data], subject: input.subject, text: `${input.subject}\n\nOpen this one-time link:\n${input.actionUrl}\n\nIf you did not request this, ignore this email. Do not share the link.` }),
+      body: JSON.stringify({ from: sender, reply_to: env.EMAIL_REPLY_TO || "info@saranankaraoilmart.com", to: [recipient.data], subject: input.subject, text: `${input.subject}\n\nOpen this one-time link:\n${input.actionUrl}\n\nIf you did not request this, ignore this email. Do not share the link.`, html: emailHtml("Saranankara Oil Mart", input.subject, "Use this one-time link to continue. If you did not request it, ignore this email. Do not share the link.", input.actionUrl, "70/5B, Dhammalankara Mawatha, Hill Street, Dehiwala-Mount Lavinia 10350, Sri Lanka") }),
     });
     if (!response.ok) throw new Error("Delivery provider did not accept the email");
     const result: unknown = await response.json();

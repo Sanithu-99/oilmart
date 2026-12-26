@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { db } from "@/lib/db/client";
-import { parseOpeningHours } from "@/lib/seo/structured-data";
+import { getBusinessSettings } from "@/features/business/settings";
 
 export const getStoreOpeningHours = cache(async () => {
-  const settings = await db.deliverySettings.findUnique({ where: { id: "default" }, select: { openingHours: true } });
-  return parseOpeningHours(settings?.openingHours);
+  const settings = await getBusinessSettings();
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  return settings.hours.flatMap((hours, index) => hours ? [{ dayOfWeek: [days[index]!], ...hours }] : []);
 });

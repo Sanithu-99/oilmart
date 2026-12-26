@@ -1,5 +1,7 @@
 # Implementation progress
 
+> Current business update: [December 1 implementation and readiness](update-2026-12-01/README.md). Its rules and verified readiness supersede conflicting historical delivery, loyalty and setup notes below.
+
 ## Phase 1 — Architecture and foundation: complete
 
 - Next.js 16.4 / React 19.3 / TypeScript strict / Tailwind 4.3 scaffold.

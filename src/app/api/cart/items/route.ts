@@ -6,7 +6,7 @@ import { resolveCartIdentity } from "@/features/cart/identity";
 import { CART_COOKIE, cartCookieOptions } from "@/features/cart/token";
 import { assertCartMutationRate } from "@/lib/security/rate-limit";
 
-const schema = z.object({ variantId: z.string().min(1), quantity: z.string().regex(/^\d+(\.\d{1,3})?$/) });
+const schema = z.object({ variantId: z.string().min(1), quantity: z.string().regex(/^\d+(\.\d{1,6})?$/) });
 
 export async function POST(request: Request) {
   try {

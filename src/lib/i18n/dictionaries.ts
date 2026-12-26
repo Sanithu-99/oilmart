@@ -35,4 +35,7 @@ const ta: typeof en = {
 
 const dictionaries = { en, si, ta } as const;
 export type Dictionary = typeof en;
-export function getDictionary(locale: StoreLocale): Dictionary { return dictionaries[locale]; }
+export function getDictionary(locale: StoreLocale): Dictionary {
+  const value = dictionaries[locale];
+  return { ...value, cart: { ...value.cart, checkout: "Review current stock and prices. Store pickup only; arrange your own courier after verified full payment and shop readiness confirmation." }, home: { ...value.home, deliveryKicker: "Store pickup only", deliveryBody: "Arrange your own Uber/PickMe after payment confirmation" }, footer: { ...value.footer, delivery: "Customer-arranged collection", deliveryBody: "Uber/PickMe: 10 AM to 5 PM, after verified full payment and readiness confirmation." } };
+}

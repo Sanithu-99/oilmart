@@ -8,6 +8,7 @@ export const checkoutSchema = z.object({
   expectedTotal: z.string().regex(/^\d+$/), accepted: z.literal("on"),
   sourceVersion: z.string().optional(), fingerprint: z.string().max(30000).optional(),
   preorderTermsAccepted: z.string().optional(),
+  policyVersion: z.string().optional(),
   fulfillment: z.enum(["PICKUP", "DELIVERY"]).optional(), deliveryZoneId: z.string().max(60).optional(), deliverySettingsVersion: z.string().optional(),
   deliveryLine1: z.string().max(200).optional(), deliveryLine2: z.string().max(200).optional(), deliveryCity: z.string().max(100).optional(), deliveryPostalCode: z.string().max(10).optional(), deliveryInstructions: z.string().max(300).optional(),
 });
@@ -15,7 +16,7 @@ export type CheckoutMethod = z.infer<typeof checkoutSchema>["method"];
 
 export function assertQuantity(quantity: string, minimum: string, step: string) {
   const q = new Decimal(quantity), min = new Decimal(minimum), increment = new Decimal(step);
-  if (!q.isFinite() || q.lte(0) || q.decimalPlaces() > 3 || min.lte(0) || increment.lte(0) || q.lt(min) || !q.minus(min).mod(increment).isZero()) throw new CommerceError("Quantity rules changed. Review the selected size and quantity.");
+  if (!q.isFinite() || q.lte(0) || q.decimalPlaces() > 6 || min.lte(0) || increment.lte(0) || q.lt(min) || !q.minus(min).mod(increment).isZero()) throw new CommerceError("Quantity rules changed. Review the selected size and quantity.");
 }
 
 export function stockMovement(onHand: string, reserved: string, quantity: string, operation: "reserve" | "release" | "commit") {

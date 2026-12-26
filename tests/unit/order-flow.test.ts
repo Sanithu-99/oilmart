@@ -8,11 +8,14 @@ const m = vi.hoisted(() => {
     quotation: { findFirst: vi.fn(), update: vi.fn() }, quotationHistory: { create: vi.fn() }, productVariant: { findMany: vi.fn() }, promotion: { findMany: vi.fn() },
     order: { findUnique: vi.fn(), create: vi.fn(), updateMany: vi.fn(), update: vi.fn() }, orderStatusHistory: { create: vi.fn() }, orderNote: { create: vi.fn() },
     inventory: { findUnique: vi.fn(), updateMany: vi.fn() }, inventoryAdjustment: { create: vi.fn() }, payment: { create: vi.fn(), update: vi.fn(), updateMany: vi.fn() }, paymentAttempt: { create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
-    storeSetting: { findUnique: vi.fn() },
+    storeSetting: { findUnique: vi.fn(), create: vi.fn() }, contentEntry: {findUnique:vi.fn()},
   };
   return { tx, transaction: vi.fn(), customer: vi.fn(), admin: vi.fn(), settings: vi.fn(), audit: vi.fn(), rate: vi.fn() };
 });
 vi.mock("server-only", () => ({}));
+vi.mock("@/features/business/settings", () => ({ getBusinessSettings: async () => (await import("@/features/business/rules")).businessSettingsSchema.parse({}) }));
+vi.mock("@/features/business/notifications", () => ({ enqueueNotification: vi.fn() }));
+vi.mock("@/features/payments/receipts", () => ({ prepareReceipt: async () => ({ id: "receipt-test", base64: "test", contentType: "application/pdf", extension: "pdf", size: 4 }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ db: { $transaction: m.transaction } }));
 vi.mock("@/features/customer/auth/authorization", () => ({ requireCustomer: m.customer }));
@@ -26,7 +29,7 @@ import { paymentSettingsSchema } from "@/features/payments/settings";
 
 const revision = new Date("2026-11-25T12:00:00Z");
 function order(status = "DRAFT"): ManagedOrder {
-  return { id: "o1", orderNumber: "SOM-o1", customerId: "c1", status, updatedAt: revision, totalMinor: 90000n, currency: "LKR", sourceQuotation: null, pricingSnapshot: { kind: "GOODS", paymentChoice: "BANK", stockConfirmed: status !== "DRAFT", paymentDetails: { bankEnabled: true, bankName: "Bank", accountName: "Shop", accountNumber: "123" } }, items: [{ id: "line", variantId: "v1", quantity: { toString: () => "1" } }], payments: status === "DRAFT" ? [] : [{ id: "pay1", method: "BANK_TRANSFER", amountMinor: 90000n, status: "PENDING", attempts: [] }] } as unknown as ManagedOrder;
+  return { id: "o1", orderNumber: "SOM-o1", customerId: "c1", locale: "EN", status, updatedAt: revision, totalMinor: 90000n, currency: "LKR", sourceQuotation: null, pricingSnapshot: { kind: "GOODS", paymentChoice: "BANK", stockConfirmed: status !== "DRAFT", paymentDetails: { bankEnabled: true, bankName: "Bank", accountName: "Shop", accountNumber: "123" } }, items: [{ id: "line", variantId: "v1", quantity: { toString: () => "1" } }], payments: status === "DRAFT" ? [] : [{ id: "pay1", method: "BANK_TRANSFER", amountMinor: 90000n, status: "PENDING", attempts: [] }] } as unknown as ManagedOrder;
 }
 function form(operation: string, extra: Record<string, string> = {}) {
   const f = new FormData();
@@ -40,7 +43,7 @@ beforeEach(() => {
   m.transaction.mockImplementation((work) => work(m.tx));
   m.tx.customerProfile.findUniqueOrThrow.mockResolvedValue({ id: "c1", user: { name: "Customer", phone: "+94771234567", phoneVerifiedAt: new Date(), emailVerified: new Date() }, loyaltyMembership: { status: "ACTIVE", expiresAt: null } });
   m.tx.cart.findFirst.mockResolvedValue({ id: "cart1", status: "ACTIVE", expiresAt: null, items: [{ variantId: "v1", quantity: { toString: () => "1" } }] });
-  m.tx.productVariant.findMany.mockResolvedValue([{ id: "v1", productId: "p1", sku: "SKU", name: "1 L", minQuantity: { toString: () => "1" }, quantityStep: { toString: () => "1" }, priceOverrideMinor: null, loyaltyPriceMinor: null, product: { name: "Oil", standardPriceMinor: 100000n, loyaltyPriceMinor: 90000n, categoryId: "cat" } }]);
+  m.tx.productVariant.findMany.mockResolvedValue([{ id: "v1", productId: "p1", sku: "SKU", name: "1 L", minQuantity: { toString: () => "1" }, quantityStep: { toString: () => "1" }, priceOverrideMinor: null, loyaltyPriceMinor: null, inventory: {quantityOnHand: {toString:()=>"3"},quantityReserved:{toString:()=>"0"}}, product: { name: "Oil", standardPriceMinor: 100000n, loyaltyPriceMinor: 90000n, categoryId: "cat" } }]);
   m.tx.promotion.findMany.mockResolvedValue([]);
   m.tx.order.create.mockResolvedValue({ id: "o1", orderNumber: "SOM-o1", customerId: "c1" });
   m.tx.order.updateMany.mockResolvedValue({ count: 1 });
@@ -49,10 +52,10 @@ beforeEach(() => {
 });
 
 describe("checkout request creation", () => {
-  const input = { source: "cart" as const, sourceId: "cart1", locale: "en" as const, method: "BANK" as const, expectedTotal: "90000", fingerprint: purchaseFingerprint([{ variantId: "v1", quantity: "1", unitPriceMinor: "90000" }]), sourceVersion: revision.toISOString(), accepted: "on" as const };
+  const input = { source: "cart" as const, sourceId: "cart1", locale: "en" as const, method: "BANK" as const, expectedTotal: "100000", fingerprint: purchaseFingerprint([{ variantId: "v1", quantity: "1", unitPriceMinor: "100000" }]), sourceVersion: revision.toISOString(), accepted: "on" as const };
   it("reprices trusted variants and creates an unpaid draft without reserving stock", async () => {
     await createOrder("c1", "u1", input);
-    expect(m.tx.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "DRAFT", totalMinor: 90000n }) }));
+    expect(m.tx.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "DRAFT", totalMinor: 100000n }) }));
     expect(m.tx.inventory.updateMany).not.toHaveBeenCalled(); expect(m.tx.payment.create).not.toHaveBeenCalled();
     expect(m.tx.cart.update).toHaveBeenCalledWith(expect.objectContaining({ data: { status: "CONVERTED" } }));
   });
@@ -73,7 +76,7 @@ describe("checkout request creation", () => {
   it("requires pre-order approval and respects expiry", async () => {
     m.tx.preOrder.findFirst.mockResolvedValue({ id: "pre", status: "PENDING_APPROVAL", updatedAt: revision });
     await expect(createOrder("c1", "u1", { ...input, source: "preorder" })).rejects.toThrow("approval");
-    m.tx.preOrder.findFirst.mockResolvedValue({ id: "pre", status: "APPROVED", updatedAt: revision, expiresAt: new Date(0) });
+    m.tx.preOrder.findFirst.mockResolvedValue({ id: "pre", status: "APPROVED", approvedUnitPriceMinor: 90000n, supplierConfirmedAt: revision, updatedAt: revision, expiresAt: new Date(0) });
     await expect(createOrder("c1", "u1", { ...input, source: "preorder" })).rejects.toThrow("expired");
   });
   it("requires renewed consent when cart items or quotation terms changed", async () => {
@@ -181,7 +184,7 @@ describe("approved pre-order deposit lifecycle", () => {
     return row;
   }
   it("requires explicit deposit terms and snapshots a 50% plan for an approved request", async () => {
-    m.tx.preOrder.findFirst.mockResolvedValue({ id: "pre", status: "APPROVED", updatedAt: revision, variantId: "v1", quantity: { toString: () => "1" }, orderId: null });
+    m.tx.preOrder.findFirst.mockResolvedValue({ id: "pre", status: "APPROVED", approvedUnitPriceMinor: 90000n, supplierConfirmedAt: revision, updatedAt: revision, variantId: "v1", quantity: { toString: () => "1" }, orderId: null });
     const input = { source: "preorder" as const, sourceId: "pre", locale: "en" as const, method: "BANK" as const, expectedTotal: "90000", sourceVersion: revision.toISOString(), accepted: "on" as const };
     await expect(createOrder("c1", "u1", input)).rejects.toThrow(/deposit/);
     await createOrder("c1", "u1", { ...input, preorderTermsAccepted: "on" });
@@ -221,18 +224,11 @@ describe("approved pre-order deposit lifecycle", () => {
   });
 });
 
-describe("trusted delivery selection at checkout", () => {
-  const input = { source: "cart" as const, sourceId: "cart1", locale: "en" as const, method: "BANK" as const, expectedTotal: "90400", fingerprint: purchaseFingerprint([{ variantId: "v1", quantity: "1", unitPriceMinor: "90000" }]), accepted: "on" as const, fulfillment: "DELIVERY" as const, deliverySettingsVersion: revision.toISOString(), deliveryZoneId: "zone1", deliveryLine1: "123 Real Road", deliveryCity: "Colombo", deliveryPostalCode: "00100" };
-  function settings() { m.tx.storeSetting.findUnique.mockResolvedValue({ updatedAt: revision, value: { enabled: true, zones: [{ id: "zone1", name: "Owner approved area", feeMinor: "400", minOrderMinor: "100", maxOrderMinor: "100000", enabled: true }] } }); }
-  it("calculates the owner's flat fee and snapshots the actual delivery address", async () => {
-    settings(); await createOrder("c1", "u1", input);
-    expect(m.tx.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ fulfillmentMethod: "DELIVERY", totalMinor: 90400n, deliveryMinor: 400n, deliveryAddress: expect.objectContaining({ city: "Colombo", zoneId: "zone1" }) }) }));
+describe("store pickup enforcement", () => {
+  it("rejects delivery including forged fees, zones and cash before any order write", async () => {
+    for (const method of ["CASH","BANK","HOSTED"] as const) {
+      await expect(createOrder("c1","u1",{source:"cart",sourceId:"cart1",locale:"en",method,expectedTotal:"1",accepted:"on",fulfillment:"DELIVERY",deliveryZoneId:"legacy-enabled-zone"})).rejects.toThrow(/Store pickup only/);
+    }
+    expect(m.tx.order.create).not.toHaveBeenCalled();
   });
-  it("rejects stale rates, forged totals, unknown zones and invalid addresses", async () => {
-    settings(); await expect(createOrder("c1", "u1", { ...input, deliverySettingsVersion: "old" })).rejects.toThrow(/changed/);
-    await expect(createOrder("c1", "u1", { ...input, expectedTotal: "90000" })).rejects.toThrow(/price changed/);
-    await expect(createOrder("c1", "u1", { ...input, deliveryZoneId: "cheap-forged-zone" })).rejects.toThrow(/zone/);
-    await expect(createOrder("c1", "u1", { ...input, deliveryPostalCode: "bad" })).rejects.toThrow(/address/);
-  });
-  it("does not invent cash on delivery", async () => { settings(); await expect(createOrder("c1", "u1", { ...input, method: "CASH" })).rejects.toThrow(/Cash on delivery/); });
 });

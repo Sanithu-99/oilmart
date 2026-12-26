@@ -11,6 +11,7 @@ import type { OrderActionState } from "./actions";
 export async function saveDeliverySettingsAction(_state: OrderActionState, form: FormData): Promise<OrderActionState> {
   try {
     const actor = await requireAdmin("settings.manage");
+    if (form.get("enabled") === "on") throw new CommerceError("Direct delivery is unavailable. Only store pickup and customer-arranged collection are supported.");
     if (form.get("verified") !== "on") throw new CommerceError("Confirm that these zones, fees and limits are approved by the shop.");
     const raw = String(form.get("zones") ?? "[]");
     if (raw.length > 30000) throw new CommerceError("Too many delivery settings.");

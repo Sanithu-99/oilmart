@@ -5,7 +5,7 @@ export function normalizeGrade(value: string | null | undefined): string | null 
 }
 
 export function normalizeGradeSpecifications(specs: Record<string, unknown>) {
-  return Object.fromEntries(Object.entries(specs).map(([key, value]) => [key,
+  return Object.fromEntries(Object.entries(specs).filter(([key]) => !/^stock (?:review timestamp|confirmation required)$/i.test(key)).map(([key, value]) => [key,
     /^(grade|viscosity|sae grade|supplier specification)$/i.test(key) && typeof value === "string"
       ? normalizeGrade(value) : value,
   ]));

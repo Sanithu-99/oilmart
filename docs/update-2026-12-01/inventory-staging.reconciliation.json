@@ -1,0 +1,613 @@
+{
+  "filename": "Inventory Summary 01-12-2026.pdf",
+  "sha256": "ffa01ac68410df0bf50eeb34382519af063507f14ac32e943441acd7d91102bb",
+  "pageCount": 23,
+  "records": 374,
+  "quantityChecksum": "6618.7930",
+  "byPage": {
+    "1": 22,
+    "2": 12,
+    "3": 16,
+    "4": 17,
+    "5": 14,
+    "6": 11,
+    "7": 15,
+    "8": 11,
+    "9": 15,
+    "10": 22,
+    "11": 18,
+    "12": 20,
+    "13": 18,
+    "14": 9,
+    "15": 22,
+    "16": 19,
+    "17": 16,
+    "18": 18,
+    "19": 13,
+    "20": 22,
+    "21": 20,
+    "22": 14,
+    "23": 10
+  },
+  "reviewCount": 57,
+  "reviewRecords": [
+    {
+      "sourceKey": "2:11",
+      "originalName": "Multi foam cleaner X-in-1 Premium 500ml",
+      "quantity": "1",
+      "unit": "",
+      "priceMinor": "185000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "3:12",
+      "originalName": "Hav Formula 15W40 (4Lt) -- 10980",
+      "quantity": "4",
+      "unit": "pcs.",
+      "priceMinor": "1350000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "3:13",
+      "originalName": "Hav Formula 10W30 (4Lt) -- 10980",
+      "quantity": "1",
+      "unit": "pcs.",
+      "priceMinor": "1350000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "3:14",
+      "originalName": "Hav Formula 10W30 (1Lt) -- 3100",
+      "quantity": "4",
+      "unit": "can",
+      "priceMinor": "354500",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "3:15",
+      "originalName": "Hav Formula 10W30 (3Lt) -- 8600",
+      "quantity": "1",
+      "unit": "can",
+      "priceMinor": "1015000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "4:1",
+      "originalName": "Super Plus 40 (210Lt) Loose -- Caltex - 1769.14285 National - 1,461.53846 Valvo - 1460",
+      "quantity": "19.75",
+      "unit": "Lt",
+      "priceMinor": "200000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "4:6",
+      "originalName": "CX Delo Gold Ultra 15W40  Loose -- Caltex - 2,199.14285 Royal - 1666",
+      "quantity": "5.5",
+      "unit": "Lt",
+      "priceMinor": "220000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "4:12",
+      "originalName": "CX Lanka Super DS 15W40 Loose -- 1439.42857 Caltex 1430 - Valvoline",
+      "quantity": "15.75",
+      "unit": "Lt",
+      "priceMinor": "180000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "4:13",
+      "originalName": "CX Lanka Super DS 20W50 Loose -- Caltex - 1500 Drum",
+      "quantity": "10.5",
+      "unit": "Lt",
+      "priceMinor": "194000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "4:14",
+      "originalName": "Lk Super DS15W40 (6 Lt) Prom -- 10980",
+      "quantity": "3",
+      "unit": "can",
+      "priceMinor": "1240000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "4:15",
+      "originalName": "Lk Super DS 15W40 (1Lt) -- 2680",
+      "quantity": "6",
+      "unit": "can",
+      "priceMinor": "432000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "5:5",
+      "originalName": "LK Gear MP 90 (210Lt) Loose -- Caltex - 2072.5714 National - 1850.96153",
+      "quantity": "106.55",
+      "unit": "Lt",
+      "priceMinor": "248000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "5:7",
+      "originalName": "LK Gear MP 140 (20Lt) Loose -- Caltex - 2072.5714",
+      "quantity": "0",
+      "unit": "Lt",
+      "priceMinor": "284000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "5:8",
+      "originalName": "LK Gear MP 90 (5Lt) -- 16415 = 5Lt",
+      "quantity": "5",
+      "unit": "can",
+      "priceMinor": "1130000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "5:10",
+      "originalName": "LK Gear MP 140 (5Lt) -- 16415 = 5Lt",
+      "quantity": "3",
+      "unit": "can",
+      "priceMinor": "1130000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "5:11",
+      "originalName": "Hav Super 2T (210Lt) Loose -- Caltex - 1444",
+      "quantity": "142.75",
+      "unit": "Lt",
+      "priceMinor": "160000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "6:2",
+      "originalName": "CX Havoline Super 4T 20W50 Loose -- Caltex 1510.85714",
+      "quantity": "0.25",
+      "unit": "Lt",
+      "priceMinor": "180000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "6:3",
+      "originalName": "CX Havoline Super 4T 20W40 (1Lt) -- 2100",
+      "quantity": "17",
+      "unit": "can",
+      "priceMinor": "254500",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "6:4",
+      "originalName": "CX Havoline Super 4T 10W30 (1Lt) -- 2200",
+      "quantity": "12",
+      "unit": "pcs.",
+      "priceMinor": "301500",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "6:5",
+      "originalName": "CX Havoline Super 4T 20W50 (1Lt) -- 2100",
+      "quantity": "10",
+      "unit": "can",
+      "priceMinor": "362000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "6:6",
+      "originalName": "CX Supermatic 10W30 (1Lt) -- 2200",
+      "quantity": "8",
+      "unit": "can",
+      "priceMinor": "266000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "6:8",
+      "originalName": "CX Marfak Multi EP2 (200g) Tin -- Low profit. dont order this item.",
+      "quantity": "5",
+      "unit": "can",
+      "priceMinor": "78000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE"
+      ]
+    },
+    {
+      "sourceKey": "7:5",
+      "originalName": "CX Texamatic 1888 Loose -- Caltex - 4112.50 National - 1975 Royal - 2012.50",
+      "quantity": "3.75",
+      "unit": "Lt",
+      "priceMinor": "300000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "9:1",
+      "originalName": "FC - 1018 -- L200 , Mitsubishi Triton",
+      "quantity": "1",
+      "unit": "pcs.",
+      "priceMinor": "869000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "15:15",
+      "originalName": "Mob Super 4T 20W50 Loose",
+      "quantity": "131",
+      "unit": "Lt",
+      "priceMinor": "260",
+      "flags": [
+        "LOOSE_PRICE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "15:21",
+      "originalName": "Mobil 1 0W20 5Lt",
+      "quantity": "2",
+      "unit": "Lt",
+      "priceMinor": "4500000",
+      "flags": [
+        "PACK_UNIT_MISMATCH"
+      ]
+    },
+    {
+      "sourceKey": "16:3",
+      "originalName": "Mobil 1 ESP 5W30 1Lt -- 9610",
+      "quantity": "6",
+      "unit": "can",
+      "priceMinor": "1185000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "16:14",
+      "originalName": "Radiator Coolant Blue 1Lt",
+      "quantity": "2",
+      "unit": "",
+      "priceMinor": "149000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "16:15",
+      "originalName": "Radiator Coolant Red 1Lt",
+      "quantity": "7",
+      "unit": "",
+      "priceMinor": "149000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "16:16",
+      "originalName": "Empty can",
+      "quantity": "2",
+      "unit": "can",
+      "priceMinor": "100000",
+      "flags": [
+        "NON_RETAIL_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "16:17",
+      "originalName": "Empty Bottle 1Lt",
+      "quantity": "25",
+      "unit": "Botls",
+      "priceMinor": "5000",
+      "flags": [
+        "NON_RETAIL_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "16:18",
+      "originalName": "Bottle Lid",
+      "quantity": "17",
+      "unit": "Botls",
+      "priceMinor": "2500",
+      "flags": [
+        "NON_RETAIL_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "16:19",
+      "originalName": "Empty Drum",
+      "quantity": "2",
+      "unit": "Drum",
+      "priceMinor": "250000",
+      "flags": [
+        "NON_RETAIL_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "17:1",
+      "originalName": "Paybel",
+      "quantity": "1",
+      "unit": "pcs.",
+      "priceMinor": "100",
+      "flags": [
+        "NON_RETAIL_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "17:8",
+      "originalName": "Petromine A-1 Plus 0W20 4Lt -- 10820",
+      "quantity": "1",
+      "unit": "can",
+      "priceMinor": "1660000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "18:10",
+      "originalName": "Ultra 15W40 CI4 5Lt",
+      "quantity": "1.4",
+      "unit": "can",
+      "priceMinor": "1190000",
+      "flags": [
+        "FRACTIONAL_PACKAGED_STOCK"
+      ]
+    },
+    {
+      "sourceKey": "18:13",
+      "originalName": "Servo Pride ALT 15W40 Loose 210Lt -- Servo Caltex = 1439.4285 Valvo - 1430",
+      "quantity": "106.25",
+      "unit": "Lt",
+      "priceMinor": "160000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "19:10",
+      "originalName": "Air Freshner Loose.",
+      "quantity": "4000",
+      "unit": "ml",
+      "priceMinor": "70",
+      "flags": [
+        "LOOSE_PRICE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "20:10",
+      "originalName": "Toyota MTF75W-90 GL-4 1Lt",
+      "quantity": "4",
+      "unit": "Tin",
+      "priceMinor": "575000",
+      "flags": [
+        "SIMILAR_NAME_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "20:12",
+      "originalName": "Toyota MTF 75W90 GL-4 1Lt",
+      "quantity": "2",
+      "unit": "can",
+      "priceMinor": "680000",
+      "flags": [
+        "SIMILAR_NAME_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:6",
+      "originalName": "Toyota 04152-YZZA1",
+      "quantity": "2",
+      "unit": "",
+      "priceMinor": "183000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "21:7",
+      "originalName": "Toyota 04142-31090",
+      "quantity": "2",
+      "unit": "",
+      "priceMinor": "183000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "21:8",
+      "originalName": "Toyota 04152-YZZA6",
+      "quantity": "1",
+      "unit": "",
+      "priceMinor": "179500",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "21:9",
+      "originalName": "Toyota 04152-40060",
+      "quantity": "1",
+      "unit": "",
+      "priceMinor": "179500",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "21:11",
+      "originalName": "Toyota 04152-37010 (O-117)",
+      "quantity": "1",
+      "unit": "",
+      "priceMinor": "145000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "21:12",
+      "originalName": "Hav Durablend 5W30 (4 Lt) -- New Price 19500",
+      "quantity": "0",
+      "unit": "pcs.",
+      "priceMinor": "1350000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:14",
+      "originalName": "Valvoline Maxlife ATF 1 Lt -- New Price 6500",
+      "quantity": "3",
+      "unit": "can",
+      "priceMinor": "650000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:15",
+      "originalName": "Valvoline MAXLIFE ATF - 4L -- New Price 24500",
+      "quantity": "6",
+      "unit": "can",
+      "priceMinor": "2450000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:16",
+      "originalName": "SYN Power 0W20 3Lt -- New Price 15900",
+      "quantity": "1",
+      "unit": "can",
+      "priceMinor": "1360000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:17",
+      "originalName": "All Fleet ES500 15W40 5Lt -- New Price 19,000",
+      "quantity": "2",
+      "unit": "pcs.",
+      "priceMinor": "1750000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:18",
+      "originalName": "Valvoline 10W30 3Lt -- New Price 11900",
+      "quantity": "1",
+      "unit": "can",
+      "priceMinor": "1125000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "21:19",
+      "originalName": "All Fleet E 500 15W40 (1 Lt) -- New Price 4175",
+      "quantity": "3",
+      "unit": "can",
+      "priceMinor": "360000",
+      "flags": [
+        "INTERNAL_PRICE_OR_PURCHASING_NOTE",
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "22:5",
+      "originalName": "ATF+ Stop Leak 946ml -- 3300",
+      "quantity": "0",
+      "unit": "Botls",
+      "priceMinor": "450000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "22:6",
+      "originalName": "Asian Vehicles 3.78L RED",
+      "quantity": "1",
+      "unit": "",
+      "priceMinor": "421000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "22:7",
+      "originalName": "Prs Radiator Coolant Green 1Lt -- 3300",
+      "quantity": "0",
+      "unit": "Botls",
+      "priceMinor": "166000",
+      "flags": [
+        "PRIVATE_NOTE_REVIEW"
+      ]
+    },
+    {
+      "sourceKey": "22:11",
+      "originalName": "Pri Coolant Pink 4Lt",
+      "quantity": "2",
+      "unit": "",
+      "priceMinor": "292500",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    },
+    {
+      "sourceKey": "23:10",
+      "originalName": "Brake Fluid Brake Oil DOT 3 250ML",
+      "quantity": "54",
+      "unit": "",
+      "priceMinor": "155000",
+      "flags": [
+        "MISSING_UNIT"
+      ]
+    }
+  ],
+  "publication": "All rows pending administrator approval; no products merged, deleted or published. Category and brand mappings are suggestions requiring review. The 6618.79 total combines units and is not a product count."
+}

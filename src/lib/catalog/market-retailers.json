@@ -1,0 +1,7 @@
+{
+  "oilmart.lk": { "name": "OILMART.LK", "city": "Nawagamuwa", "address": "693/2/A Avissawella Road, Nawagamuwa", "locationSource": "https://oilmart.lk/contact" },
+  "cartek.lk": { "name": "CarTek", "city": "Colombo", "address": "29/3 Col TG Jayawardena Mawatha, Colombo 03", "locationSource": "https://cartek.lk/policies/privacy-policy" },
+  "greasemonkey.lk": { "name": "Greasemonkey.lk", "city": "Colombo", "address": "57/2 Vinayalankara Mawatha, Colombo 14", "locationSource": "https://greasemonkey.lk/contact-us/" },
+  "lubricant.lk": { "name": "Lubricant.lk", "city": null, "address": null, "locationSource": null },
+  "oil.lk": { "name": "Oil.lk", "city": null, "address": null, "locationSource": null }
+}

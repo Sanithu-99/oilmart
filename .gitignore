@@ -64,3 +64,10 @@ next-env.d.ts
 /.windsurf/
 /skills-lock.json
 .neon
+
+# Local tooling, package stores and QA captures
+/.tmp/
+/.pnpm-store/
+/outputs/
+/debug.log
+/tmp-inventory-page.png
