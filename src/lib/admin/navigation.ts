@@ -35,6 +35,8 @@ export const adminMenu: AdminMenuGroup[] = [
     { label: "Website text", href: "/admin/content", permissions: ["content.manage"] },
     { label: "Shop policies", href: "/admin/policies", permissions: ["content.manage"], advanced: true },
     { label: "Activity log", href: "/admin/audit", permissions: ["audit.read"], advanced: true },
+    // Only owners and admins hold audit.read; the page itself also checks the role.
+    { label: "Admin logins", href: "/admin/admins", permissions: ["audit.read"] },
   ] },
 ];
 

@@ -9,7 +9,7 @@ The main menu has six sections. Staff see only the sections their role permits.
 | Products | Products, product imports, categories, brands and discounts | Price imports, photo checks, supplier documents and product setup |
 | Stock | Search stock, receive stock and record corrections | Confirm stock and units, import stock |
 | Customers | Customer details and saved vehicles | Member applications |
-| Settings | Shop details, payment methods and website text | Shop policies, activity log |
+| Settings | Shop details, payment methods, website text and admin logins | Shop policies, activity log |
 
 Existing admin URLs remain available. The loose-oil shortcut is on Add product.
 
@@ -18,6 +18,10 @@ Existing admin URLs remain available. The loose-oil shortcut is on Add product.
 Shop details use ordinary fields for contact details, weekly opening hours and temporary closure messages. Courier collection times are optional to expand. Saving this form preserves holidays, special hours, calendar coverage, reminder rules and integration settings. Version checking prevents saving over another staff member's changes.
 
 Advanced calendar and integration configuration is kept in a closed section for technical maintenance. Payment connection details are also kept out of the ordinary payment form.
+
+## Admin logins
+
+Any owner or admin can add another admin under Settings > Admin logins with a name, email and password of at least 14 characters. Turning a login off signs that person out. The owner login and your own login cannot be turned off here, and an email that already has a customer account is refused. Each change is recorded in the activity log.
 
 ## Phones
 

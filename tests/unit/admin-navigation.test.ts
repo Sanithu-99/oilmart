@@ -32,7 +32,7 @@ describe("familiar admin navigation", () => {
       "/admin/products", "/admin/categories", "/admin/brands", "/admin/promotions", "/admin/products/prices",
       "/admin/products/images", "/admin/source-data", "/admin/launch", "/admin/inventory", "/admin/stock-review",
       "/admin/imports", "/admin/customers", "/admin/loyalty", "/admin/settings", "/admin/payments",
-      "/admin/content", "/admin/policies", "/admin/audit",
+      "/admin/content", "/admin/policies", "/admin/audit", "/admin/admins",
     ]));
     expect(activeAdminItem("/administer", adminMenu)).toBeUndefined();
   });
