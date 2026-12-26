@@ -5,7 +5,7 @@ import { removeCartItem, updateCartItem } from "@/features/cart/service";
 import { resolveCartIdentity } from "@/features/cart/identity";
 import { assertCartMutationRate } from "@/lib/security/rate-limit";
 
-const schema = z.object({ quantity: z.string().regex(/^\d+(\.\d{1,3})?$/) });
+const schema = z.object({ quantity: z.string().regex(/^\d+(\.\d{1,6})?$/) });
 
 async function getIdentity(request: Request) {
   const { identity } = await resolveCartIdentity(request, false);

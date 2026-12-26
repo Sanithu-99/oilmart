@@ -17,12 +17,15 @@ import { officialProductImage } from "@/lib/catalog/official-images";
 import { normalizeGrade, normalizeGradeSpecifications } from "@/lib/catalog/grades";
 import { representativeProductImage, type ProductPhoto } from "@/lib/catalog/representative-photos";
 import { localeToDb, type StoreLocale } from "@/lib/i18n/config";
+import { publicAvailability, type PublicAvailability } from "./availability";
+import { catalogueDetails, publicCatalogueSelect } from "@/lib/catalog/catalogue-details";
+import { formatLkr } from "@/lib/pricing/money";
 
 const productInclude = {
   brand: true,
   category: { include: { translations: true } },
   translations: true,
-  sourceCatalogueItems: { select: { sourceCategory: true } },
+  sourceCatalogueItems: { select: publicCatalogueSelect, orderBy: [{ source: { effectiveDate: "desc" } }, { updatedAt: "desc" }] },
   images: { orderBy: [{ primary: "desc" }, { sortOrder: "asc" }] },
   variants: {
     where: { active: true },
@@ -59,9 +62,11 @@ export type ClientCatalogProduct = {
   variant: { id: string; available: number } | null;
   available: number;
   inStock: boolean;
+  availability?: PublicAvailability;
   grade: string | null;
   packSize: string | null;
   searchText: string;
+  catalogue?: ReturnType<typeof catalogueDetails>;
 };
 
 export type ClientCatalogBrand = {
@@ -108,7 +113,11 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
     product.category.name,
     grade,
     packSize,
+    product.catalogue.materialCode,
+    product.catalogue.materialDescription,
+    product.catalogue.specification,
     ...product.catalogueSections,
+    ...Object.entries(product.technicalSpecs ?? {}).filter(([key])=>/grade|specification|part number|approved vehicle/i.test(key)).map(([,value])=>typeof value === "string" ? value : ""),
     grade?.replace(/[^a-z0-9]/gi, ""),
   ].filter(Boolean).join(" ").toLocaleLowerCase("en").replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -132,13 +141,16 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
     variant: product.variant ? { id: product.variant.id, available: product.variant.available } : null,
     available: product.available,
     inStock: product.inStock,
+    availability: product.availability,
     grade,
     packSize,
     searchText,
+    catalogue: product.catalogue,
   };
 }
 
 export function presentProduct(product: ProductRecord, locale: StoreLocale, pricing: { loyaltyEligible: boolean; promotions: readonly ApplicablePromotion[]; marketPrices?: MarketPrices } = { loyaltyEligible: false, promotions: [] }) {
+  pricing = { ...pricing, loyaltyEligible: false };
   const dbLocale = localeToDb[locale];
   const translation = product.translations.find((item) => item.locale === dbLocale);
   const categoryTranslation = product.category.translations.find((item) => item.locale === dbLocale);
@@ -153,6 +165,10 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: basePriceMinor, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
   const applicablePromotion = promotion && promotion.unitPriceMinor >= 0n && promotion.unitPriceMinor < basePriceMinor ? promotion : null;
   const priceMinor = applicablePromotion?.unitPriceMinor ?? basePriceMinor;
+  const stockSpecs = (product.technicalSpecs ?? {}) as Record<string, unknown>;
+  const reviewTimestamp = typeof stockSpecs["Stock review timestamp"] === "string" ? new Date(stockSpecs["Stock review timestamp"]).getTime() : 0;
+  const stockConfirmed = !!variant?.inventory && !(stockSpecs["Stock confirmation required"] === true && variant.inventory.updatedAt.getTime() <= reviewTimestamp);
+  const availability = publicAvailability({onHand:variant?.inventory?.quantityOnHand?.toString()??"0",reserved:variant?.inventory?.quantityReserved?.toString()??"0",threshold:variant?.inventory?.lowStockThreshold?.toString()??"0",minimum:variant?.minQuantity?.toString()??"1",price:priceMinor,preorders:product.acceptsPreOrders,known:stockConfirmed});
   const manufacturer = manufacturerContent(product.brand ? publicBrandName(product.brand.name) : undefined, product.name);
   const verifiedImage = officialProductImage(product.sku) ?? manufacturerImage(product.brand?.name, product.name);
   const hasOwnerImage = product.images.some((image) => !image.url.startsWith("/images/products/inventory/"));
@@ -160,16 +176,28 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const representative = !actualImages.length ? representativeProductImage(product.sku) : null;
   const displayImages: ProductPhoto[] = representative ? [representative] : actualImages;
   const description = translation?.description ?? product.description;
+  const catalogue = catalogueDetails(product.technicalSpecs as Record<string, unknown> | null, product.sourceCatalogueItems?.find(item => item.materialCode));
+  const catalogueSpecs = {
+    ...(catalogue.materialCode ? { "Material code": catalogue.materialCode } : {}),
+    ...(catalogue.materialDescription ? { "Material description": catalogue.materialDescription } : {}),
+    ...(catalogue.specification ? { "Product specification": catalogue.specification } : {}),
+    ...(catalogue.packSize ? { "Pack size": catalogue.packSize } : {}),
+    ...(catalogue.effectiveDate ? { "Price effective date": catalogue.effectiveDate } : {}),
+    ...(catalogue.sourceRetailMinor ? { "Gross retail per pack (LKR)": formatLkr(BigInt(catalogue.sourceRetailMinor)) } : {}),
+    ...(catalogue.pricesIncludeVat !== null ? { VAT: catalogue.pricesIncludeVat ? "Included in gross retail price" : "Not included in gross retail price" } : {}),
+  };
 
   return {
     id: product.id,
+    availability,
+    catalogue,
     slug: product.slug,
     sku: product.sku,
     name: offerTitle(publicProductName(translation?.name ?? product.name, product.sku), product.technicalSpecs as Record<string, unknown> | null),
     shortDescription: translation?.shortDescription ?? product.shortDescription,
     description: withoutCompatibilityCopy(manufacturer && (!description || description.startsWith("Available from Saranankara")) ? manufacturer.description : description),
     manufacturerUrl: manufacturer?.url ?? null,
-    technicalSpecs: normalizeGradeSpecifications((translation?.technicalSpecs ?? product.technicalSpecs ?? {}) as Record<string, unknown>),
+    technicalSpecs: normalizeGradeSpecifications({ ...(translation?.technicalSpecs ?? product.technicalSpecs ?? {}) as Record<string, unknown>, ...catalogueSpecs }),
     usedFallback: locale !== "en" && !translation,
     priceMinor,
     standardPriceMinor,
@@ -209,7 +237,7 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
         }
       : null,
     available,
-    inStock: available > 0,
+    inStock: Boolean(variant && available > 0 && available >= decimalNumber(variant.minQuantity)),
   };
 }
 
@@ -233,12 +261,12 @@ async function getStorefrontPricing() {
 export const getNavigationData = cache(async (locale: StoreLocale) => {
   const [categories, brands] = await Promise.all([
     db.category.findMany({
-      where: { status: PublicationStatus.ACTIVE },
+      where: { status: PublicationStatus.ACTIVE, products: { some: { status: PublicationStatus.ACTIVE } } },
       include: { translations: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
     db.brand.findMany({
-      where: { status: PublicationStatus.ACTIVE },
+      where: { status: PublicationStatus.ACTIVE, products: { some: { status: PublicationStatus.ACTIVE } } },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
   ]);

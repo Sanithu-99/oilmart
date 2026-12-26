@@ -13,7 +13,9 @@ export const requestSchema = z.object({
   notes: z.string().trim().min(5).max(2000),
   productSlug: z.string().max(150),
   variantId: z.string().max(100),
-  quantity: z.string().regex(/^\d+(?:\.\d{1,3})?$/).refine((value) => new Decimal(value).gt(0) && new Decimal(value).lte(10000)),
+  requestedProduct: z.string().trim().max(240).default(""),
+  brand: z.string().trim().max(120).default(""), grade: z.string().trim().max(120).default(""), packSize: z.string().trim().max(100).default(""),
+  quantity: z.string().regex(/^\d+(?:\.\d{1,6})?$/).refine((value) => new Decimal(value).gt(0) && new Decimal(value).lte(10000)),
   accepted: z.literal("on"),
 });
 

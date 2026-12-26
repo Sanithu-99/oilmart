@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { cartOrderWhatsAppUrl, deliveryQuoteWhatsAppUrl, inquiryListWhatsAppUrl, oilMatchWhatsAppUrl, productConfirmationWhatsAppUrl } from "@/lib/contact/whatsapp";
 
 function decodedMessage(value: string) {
-  const url = new URL(value);
-  expect(url.origin).toBe("https://wa.me");
-  expect(url.pathname).toBe("/94715716717");
+  const url = new URL(value, "https://shop.example");
+  expect(url.origin).toBe("https://shop.example");
+  expect(url.pathname).toBe("/api/contact/whatsapp");
   return url.searchParams.get("text") ?? "";
 }
 
@@ -55,8 +55,8 @@ describe("WhatsApp order links", () => {
     const delivery = decodedMessage(deliveryQuoteWhatsAppUrl());
     const oilMatch = decodedMessage(oilMatchWhatsAppUrl());
 
-    expect(delivery).toContain("I would like a delivery quote");
-    expect(delivery).toContain("My delivery area is:");
+    expect(delivery).toContain("I would like to arrange my own courier");
+    expect(delivery).toContain("My expected collection time is:");
     expect(oilMatch).toContain("help choosing the correct oil");
     expect(oilMatch).toContain("Vehicle make and model:");
   });

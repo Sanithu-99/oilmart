@@ -9,19 +9,19 @@ describe("loyalty payment estimates", () => {
   it.each(["CASH", "BANK_TRANSFER"] as const)("keeps the approved member price for %s", (paymentMethod) => {
     expect(calculatePrice(lines, { loyaltyEligible: true, paymentMethod }).totalMinor).toBe(150000n);
   });
-  it("adds four percent to loyalty items, excluding delivery and standard-priced items", () => {
+  it("does not apply an unapproved card surcharge", () => {
     const result = calculatePrice([...lines, { productId: "filter", quantity: "1", standardUnitPriceMinor: 20000n }], { loyaltyEligible: true, paymentMethod: "CARD", deliveryMinor: 5000n });
-    expect(result.surchargeMinor).toBe(6000n);
-    expect(result.totalMinor).toBe(181000n);
+    expect(result.surchargeMinor).toBe(0n);
+    expect(result.totalMinor).toBe(175000n);
   });
   it("never gives an unapproved member loyalty pricing or its adjustment", () => {
     const result = calculatePrice(lines, { loyaltyEligible: false, paymentMethod: "CARD" });
     expect(result.totalMinor).toBe(180000n);
     expect(result.surchargeMinor).toBe(0n);
   });
-  it("rounds fractional cents once and applies the rule to the promotional loyalty total", () => {
-    expect(calculatePrice([{ ...lines[0], quantity: "1", loyaltyUnitPriceMinor: 13n }], { loyaltyEligible: true, paymentMethod: "CARD" }).surchargeMinor).toBe(1n);
-    expect(calculatePrice([{ ...lines[0], promotionUnitPriceMinor: 90000n }], { loyaltyEligible: true, paymentMethod: "CARD" }).surchargeMinor).toBe(5400n);
+  it("keeps card surcharges disabled for fractional and promoted amounts", () => {
+    expect(calculatePrice([{ ...lines[0], quantity: "1", loyaltyUnitPriceMinor: 13n }], { loyaltyEligible: true, paymentMethod: "CARD" }).surchargeMinor).toBe(0n);
+    expect(calculatePrice([{ ...lines[0], promotionUnitPriceMinor: 90000n }], { loyaltyEligible: true, paymentMethod: "CARD" }).surchargeMinor).toBe(0n);
   });
 });
 
@@ -70,6 +70,6 @@ describe("owner-approved requests", () => {
   it("requires contact details, positive measured quantity and explicit acknowledgement", () => {
     const input = { kind: "quote", requestKey: "b2249299-b674-49da-abd5-92eb9a203a91", locale: "en", name: "Customer", phone: "0771234567", vehicle: "Vehicle 1", notes: "Please quote two litres", productSlug: "", variantId: "", quantity: "1.5", accepted: "on" };
     expect(requestSchema.safeParse(input).success).toBe(true);
-    for (const update of [{ phone: "123" }, { quantity: "-1" }, { quantity: "0" }, { quantity: "0.0001" }, { accepted: "" }]) expect(requestSchema.safeParse({ ...input, ...update }).success).toBe(false);
+    for (const update of [{ phone: "123" }, { quantity: "-1" }, { quantity: "0" }, { quantity: "0.0000001" }, { accepted: "" }]) expect(requestSchema.safeParse({ ...input, ...update }).success).toBe(false);
   });
 });

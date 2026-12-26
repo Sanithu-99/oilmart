@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { ArrowUpRight, PenLine, Star } from "lucide-react";
 
-import { getGoogleReviews } from "@/features/catalog/google-reviews";
+import type { GoogleReview } from "@/features/catalog/google-reviews";
+import { GoogleReviewLoader } from "./google-review-loader";
+import { getBusinessSettings } from "@/features/business/settings";
 import { storeConfig } from "@/lib/config/store";
 import type { StoreLocale } from "@/lib/i18n/config";
 
@@ -43,7 +45,8 @@ const copy = {
 
 export async function CustomerReviews({ locale }: { locale: StoreLocale }) {
   const text = copy[locale];
-  const reviews = await getGoogleReviews();
+  const reviews: GoogleReview[] = [];
+  const settings = await getBusinessSettings();
 
   return <section className="customer-reviews" id="reviews" aria-labelledby="customer-reviews-title">
     <div className="site-container customer-reviews-shell">
@@ -71,10 +74,11 @@ export async function CustomerReviews({ locale }: { locale: StoreLocale }) {
         <article className="customer-review-action">
           <div className="customer-review-action-icon"><PenLine aria-hidden="true"/></div>
           <div><h3>{text.shareTitle}</h3><p>{text.shareBody}</p></div>
-          <a href={storeConfig.mapsUrl} target="_blank" rel="noreferrer">{text.shareAction}<ArrowUpRight aria-hidden="true"/></a>
+          <a href={`https://search.google.com/local/writereview?placeid=${settings.placeId}`} target="_blank" rel="noreferrer">{text.shareAction}<ArrowUpRight aria-hidden="true"/></a>
         </article>
       </div>
       {reviews.length > 0 && <p className="google-reviews-attribution">Reviews selected by Google, displayed by date. Read all reviews on Google Maps.</p>}
     </div>
+    {settings.googleReviewsEnabled && <GoogleReviewLoader/>}
   </section>;
 }

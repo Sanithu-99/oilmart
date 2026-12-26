@@ -1,0 +1,5 @@
+import { CopyAccountNumber } from "@/components/customer/copy-account";
+import type { Metadata } from "next";
+import { getPaymentSettings } from "@/features/payments/settings";
+export const metadata: Metadata = { title: "Payment Information" };
+export default async function Page() { const settings = await getPaymentSettings(); return <section className="site-container py-12"><h1 className="font-display text-4xl">Bank transfer payments</h1><div className="detail-panel my-8 space-y-4"><p>Bank: {settings.bankName}</p><p>Branch: {settings.branch}</p><p>Account number: {settings.accountNumber}</p><CopyAccountNumber value={settings.accountNumber}/><p>Account holder: {settings.accountName || "Pending management confirmation — contact the store before transferring."}</p><p>Review your order and wait for the shop to confirm stock and payment instructions. Upload your receipt and transaction reference through your order dashboard. A receipt submission does not mark your order paid. Staff verify the actual funds and you can track verification in My Orders.</p><p>Only fully verified payments qualify for customer-arranged courier handover.</p></div></section>; }

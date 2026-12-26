@@ -52,6 +52,13 @@ enum UnitOfSale {
   BOTTLE
   PACK
   DRUM
+  KILOGRAM
+  GRAM
+  CAN
+  TIN
+  TUBE
+  BUCKET
+  PIECE
   OTHER
 }
 
@@ -499,7 +506,7 @@ model SourceCatalogueItem {
   packSize           String?
   retailPriceMinor   BigInt?
   currency           String          @default("LKR")
-  quantity           Decimal?        @db.Decimal(18, 3)
+  quantity           Decimal?        @db.Decimal(24, 6)
   unit               String?
   sourceCategory     String?
   applicationSlug    String?
@@ -541,8 +548,8 @@ model ProductVariant {
   attributes         Json?
   priceOverrideMinor BigInt?
   loyaltyPriceMinor  BigInt?
-  minQuantity        Decimal         @default(1) @db.Decimal(18, 3)
-  quantityStep       Decimal         @default(1) @db.Decimal(18, 3)
+  minQuantity        Decimal         @default(1) @db.Decimal(24, 6)
+  quantityStep       Decimal         @default(1) @db.Decimal(24, 6)
   active             Boolean         @default(true)
   sortOrder          Int             @default(0)
   createdAt          DateTime        @default(now())
@@ -579,9 +586,9 @@ model LooseOilConfig {
   productId            String    @unique
   grade                String?
   measurementLabel     String
-  minPurchaseQuantity  Decimal   @db.Decimal(18, 3)
-  purchaseIncrement    Decimal   @db.Decimal(18, 3)
-  predefinedQuantities Decimal[] @db.Decimal(18, 3)
+  minPurchaseQuantity  Decimal   @db.Decimal(24, 6)
+  purchaseIncrement    Decimal   @db.Decimal(24, 6)
+  predefinedQuantities Decimal[] @db.Decimal(24, 6)
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
   product              Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -602,9 +609,9 @@ model RelatedProduct {
 model Inventory {
   id                String                @id @default(cuid())
   variantId         String                @unique
-  quantityOnHand    Decimal               @default(0) @db.Decimal(18, 3)
-  quantityReserved  Decimal               @default(0) @db.Decimal(18, 3)
-  lowStockThreshold Decimal               @default(0) @db.Decimal(18, 3)
+  quantityOnHand    Decimal               @default(0) @db.Decimal(24, 6)
+  quantityReserved  Decimal               @default(0) @db.Decimal(24, 6)
+  lowStockThreshold Decimal               @default(0) @db.Decimal(24, 6)
   version           Int                   @default(0)
   updatedAt         DateTime              @updatedAt
   variant           ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
@@ -615,9 +622,9 @@ model InventoryAdjustment {
   id             String                  @id @default(cuid())
   inventoryId    String
   type           InventoryAdjustmentType
-  quantityDelta  Decimal                 @db.Decimal(18, 3)
-  quantityBefore Decimal                 @db.Decimal(18, 3)
-  quantityAfter  Decimal                 @db.Decimal(18, 3)
+  quantityDelta  Decimal                 @db.Decimal(24, 6)
+  quantityBefore Decimal                 @db.Decimal(24, 6)
+  quantityAfter  Decimal                 @db.Decimal(24, 6)
   reason         String
   referenceType  String?
   referenceId    String?
@@ -653,7 +660,7 @@ model CartItem {
   cartId    String
   productId String
   variantId String
-  quantity  Decimal        @db.Decimal(18, 3)
+  quantity  Decimal        @db.Decimal(24, 6)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
   cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
@@ -714,7 +721,7 @@ model OrderItem {
   sku                    String
   productName            String
   variantName            String
-  quantity               Decimal        @db.Decimal(18, 3)
+  quantity               Decimal        @db.Decimal(24, 6)
   unitPriceMinor         BigInt
   discountMinor          BigInt         @default(0)
   lineTotalMinor         BigInt
@@ -809,24 +816,29 @@ model PreOrder {
   id            String            @id @default(cuid())
   reference     String            @unique
   customerId    String?
-  productId     String
-  variantId     String
+  productId     String?
+  variantId     String?
+  requestedProduct String?
+  requestDetails Json?
   orderId       String?           @unique
   customerName  String
   customerEmail String?
   customerPhone String
-  quantity      Decimal           @db.Decimal(18, 3)
+  quantity      Decimal           @db.Decimal(24, 6)
   notes         String?
   status        PreOrderStatus    @default(PENDING_APPROVAL)
   reviewedById  String?
   reviewedAt    DateTime?
   decisionNotes String?
+  approvedUnitPriceMinor BigInt?
+  approvedSpecification String?
+  supplierConfirmedAt DateTime?
   expiresAt     DateTime?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   customer      CustomerProfile?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  product       Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
-  variant       ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  product       Product?          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant       ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
   order         Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
   reviewedBy    User?             @relation("PreOrderReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
   history       PreOrderHistory[]
@@ -868,6 +880,9 @@ model Quotation {
   feePaid              Boolean            @default(false)
   terms                String?
   validUntil           DateTime?
+  issuedAt             DateTime?
+  purchaseOrderId      String?            @unique
+  feeCreditedAt        DateTime?
   reviewedById         String?
   reviewedAt           DateTime?
   acceptedAt           DateTime?
@@ -889,7 +904,7 @@ model QuotationItem {
   productId            String?
   variantId            String?
   requestedName        String
-  requestedQuantity    Decimal         @db.Decimal(18, 3)
+  requestedQuantity    Decimal         @db.Decimal(24, 6)
   quotedUnitPriceMinor BigInt?
   lineTotalMinor       BigInt?
   notes                String?

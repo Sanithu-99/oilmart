@@ -9,6 +9,14 @@ export type StockListRow = {
   unit: string;
   priceMinor: string | null;
   availability: "available" | "unavailable" | "confirm";
+  materialCode?: string | null;
+  materialDescription?: string | null;
+  sourceCategory?: string | null;
+  specification?: string | null;
+  packSize?: string | null;
+  sourceRetailMinor?: string | null;
+  effectiveDate?: string | null;
+  pricesIncludeVat?: boolean | null;
 };
 
 export type StockListFilters = { q: string; category: string; brand: string; availability: string; sort: string };
@@ -38,8 +46,8 @@ export function publicStockRow(row: {
 
 export function filterStockRows(rows: readonly StockListRow[], filters: StockListFilters) {
   return rows.map(row => ({ row, score: catalogueSearchScore(filters.q, {
-    name: row.name, sku: row.id, brand: row.brand,
-    searchText: `${row.name} ${row.category} ${row.brand ?? ""}`,
+    name: row.name, sku: row.materialCode ?? row.id, brand: row.brand,
+    searchText: `${row.name} ${row.id} ${row.category} ${row.brand ?? ""} ${row.materialDescription ?? ""} ${row.materialCode ?? ""} ${row.specification ?? ""} ${row.packSize ?? ""}`,
   }) })).filter(({ row, score }) => score >= 0
     && (!filters.category || row.category === filters.category)
     && (!filters.brand || row.brand === filters.brand)

@@ -1,0 +1,60 @@
+// @vitest-environment node
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { readFile, readdir } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
+const state = vi.hoisted(() => ({ client: null as unknown as PrismaClient }));
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/db/client", () => ({ get db() { return state.client; } }));
+vi.mock("@/features/admin/auth/authorization", () => ({ requireAdmin: async () => ({ id: "catalogue-qa-owner" }) }));
+vi.mock("@/lib/security/admin-rate-limit", () => ({ assertPersistentRateLimit: vi.fn() }));
+vi.mock("@/lib/env", () => ({ getEnv: () => ({ AUTH_SECRET: "isolated-catalogue-test-only-secret" }) }));
+import { confirmCatalogueImport, previewCatalogueImport } from "@/features/admin/catalogue-import-actions";
+import { mappedCaltexSku, preparedCaltexRows } from "@/features/admin/catalogue-import-rules";
+import { getPublicStockList } from "@/features/catalog/stock-list-query";
+let engine: PGlite;
+let server: PGLiteSocketServer;
+beforeAll(async () => {
+  engine = await PGlite.create();
+  for (const name of (await readdir("prisma/migrations", { withFileTypes: true })).filter(item => item.isDirectory()).map(item => item.name).sort()) await engine.exec(await readFile(`prisma/migrations/${name}/migration.sql`, "utf8"));
+  server = new PGLiteSocketServer({ db: engine, host: "127.0.0.1", port: 55459 });
+  await server.start();
+  state.client = new PrismaClient({ adapter: new PrismaPg({ connectionString: "postgresql://qa:qa@127.0.0.1:55459/qa", max: 1 }) });
+}, 30000);
+afterAll(async () => { await state.client?.$disconnect(); await server?.stop(); await engine?.close(); });
+function form(token?: string) { const value = new FormData(); value.set("prepared", "on"); if (token) { value.set("token", token); value.set("confirmed", "on"); } return value; }
+
+it("imports all 205 packs atomically, preserves existing stock/prices, exposes public details and reimports without duplicates", async () => {
+  await state.client.user.create({ data: { id: "catalogue-qa-owner", email: "catalogue-owner@example.test" } });
+  const category = await state.client.category.create({ data: { name: "Owner oils", slug: "owner-oils", status: "ACTIVE" } });
+  const existing = await state.client.product.create({ data: { sku: mappedCaltexSku("500291NJL/1")!, slug: "owner-caltex", name: "Owner Caltex", categoryId: category.id, standardPriceMinor: 123456n, status: "ACTIVE", variants: { create: { name: "1 L", sku: "OWNER-PACK", priceOverrideMinor: 120000n, inventory: { create: { quantityOnHand: 10, quantityReserved: 2 } } } } } });
+  const preview = await previewCatalogueImport({}, form());
+  expect(preview.error).toBeUndefined();
+  expect(preview.rows).toHaveLength(205);
+  expect(preview.rows?.filter(row => row.productId)).toHaveLength(1);
+  const imported = await confirmCatalogueImport({}, form(preview.token));
+  expect(imported.error).toBeUndefined();
+  expect(imported.message).toContain("204 products added");
+  expect(await state.client.product.count()).toBe(205);
+  expect(await state.client.sourceCatalogueItem.count()).toBe(205);
+  const retained = await state.client.product.findUniqueOrThrow({ where: { id: existing.id }, include: { variants: { include: { inventory: true } } } });
+  expect(retained.standardPriceMinor).toBe(123456n);
+  expect(retained.variants[0].priceOverrideMinor).toBe(120000n);
+  expect(retained.variants[0].inventory?.quantityOnHand.toString()).toBe("10");
+  expect(await state.client.inventory.count()).toBe(205);
+  expect(await state.client.inventory.count({ where: { quantityOnHand: { gt: 0 } } })).toBe(1);
+  const publicRows = await getPublicStockList("en");
+  expect(publicRows).toHaveLength(205);
+  expect(publicRows.find(row => row.materialCode === "579162PBE")).toMatchObject({ priceMinor: "150000", sourceRetailMinor: "150000", packSize: "0.5 L", quantity: null, availability: "confirm", pricesIncludeVat: true });
+  expect(publicRows.find(row => row.materialCode === "500291NJL/1")).toMatchObject({ quantity: "8", priceMinor: "120000", sourceRetailMinor: "426500", availability: "available" });
+  for (const row of preparedCaltexRows()) expect(publicRows.some(item => item.materialCode === row.materialCode)).toBe(true);
+  const again = await previewCatalogueImport({}, form());
+  expect(again.error).toBeUndefined();
+  expect(again.rows?.filter(row => !row.productId)).toHaveLength(0);
+  expect((await confirmCatalogueImport({}, form(again.token))).message).toContain("0 products added");
+  expect(await state.client.product.count()).toBe(205);
+  expect(await state.client.sourceCatalogueItem.count()).toBe(205);
+}, 90000);

@@ -18,7 +18,7 @@ export function productFamilyKey(name: string) {
 
 export function publicSpecifications(specs: Record<string, unknown> | null) {
   return Object.entries(specs ?? {}).filter(([key, value]) =>
-    !/(supplier|warehouse|material|internal|source|stock\s*unit|retail\s*price|compatib|suitable\s*for|application|vehicle|machine|image note|combined stock|manufacturer url|pack offer)/i.test(key)
+    (/^material (?:code|description)$/i.test(key) || !/(supplier|warehouse|material|internal|source|stock\s*unit|retail\s*price|wholesale|cost|compatib|suitable\s*for|application|vehicle|machine|image note|combined stock|manufacturer url|pack offer)/i.test(key))
     && (typeof value === "string" || typeof value === "number"));
 }
 

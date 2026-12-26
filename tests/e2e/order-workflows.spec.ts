@@ -15,8 +15,7 @@ let bundle = "", stylesheet = "";
 test.setTimeout(120000);
 test.beforeAll(async ({ request }) => {
   const html = await (await request.get("/en")).text();
-  const tag = html.match(/<link[^>]*rel="stylesheet"[^>]*>/)?.[0];
-  stylesheet = tag?.match(/href="([^"]+)"/)?.[1] ?? "";
+  stylesheet = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(([tag])=>tag).join("");
   const result = await bundler.build({
     stdin: { contents: `
       import React from 'react'; import {createRoot} from 'react-dom/client';
@@ -48,7 +47,7 @@ test.beforeAll(async ({ request }) => {
 });
 test.beforeEach(async ({ page }) => {
   await page.route("**/__commerce-bundle.js", (route) => route.fulfill({ contentType: "text/javascript", body: bundle }));
-  await page.route("**/__commerce-ui", (route) => route.fulfill({ contentType: "text/html", body: `<html lang="en" style="--font-noto-sans:Arial;--font-noto-sans-sinhala:Arial;--font-noto-sans-tamil:Arial;--font-geist-mono:monospace"><head><meta name="viewport" content="width=device-width,initial-scale=1">${stylesheet ? `<link rel="stylesheet" href="${stylesheet}">` : ""}</head><body><div id="app" class="storefront-shell"></div><script src="/__commerce-bundle.js"></script></body></html>` }));
+  await page.route("**/__commerce-ui", (route) => route.fulfill({ contentType: "text/html", body: `<html lang="en" style="--font-noto-sans:Arial;--font-noto-sans-sinhala:Arial;--font-noto-sans-tamil:Arial;--font-geist-mono:monospace"><head><meta name="viewport" content="width=device-width,initial-scale=1">${stylesheet}</head><body><div id="app" class="storefront-shell"></div><script src="/__commerce-bundle.js"></script></body></html>` }));
 });
 
 test("checkout acknowledges stock confirmation and preserves choice after failure", async ({ page }) => {

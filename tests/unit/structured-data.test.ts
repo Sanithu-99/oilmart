@@ -15,7 +15,7 @@ describe("store and product structured data", () => {
   it("publishes the current address and phone without inventing unconfirmed hours", () => {
     const schema = localBusinessSchema("https://www.saranankaraoilmart.com/en");
     expect(schema["@type"]).toContain("LocalBusiness");
-    expect(schema.address.streetAddress).toBe("70/5B, Dhammalankara Mawatha, Hill St");
+    expect(schema.address.streetAddress).toBe("70/5B, Dhammalankara Mawatha, Hill Street");
     expect(schema.telephone).toBe("+94715716717");
     expect(schema["@id"]).toBe("https://www.saranankaraoilmart.com/#store");
     expect(schema).not.toHaveProperty("openingHoursSpecification");

@@ -8,6 +8,7 @@ import { loyaltyContactsVerified } from "@/features/customer/loyalty/eligibility
 import { LoyaltyStatus, UserStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
 import type { StoreLocale } from "@/lib/i18n/config";
+import { loyaltyPricingEnabled } from "@/lib/config/features";
 
 export async function getCurrentCustomer() {
   const session = await getServerSession(authOptions);
@@ -31,6 +32,7 @@ export async function requireCustomerPage(locale: StoreLocale, next = `/${locale
 }
 
 export function hasActiveLoyalty(customer: Awaited<ReturnType<typeof getCurrentCustomer>>) {
+  if (!loyaltyPricingEnabled) return false;
   const membership = customer?.loyaltyMembership;
   return Boolean(
     membership?.status === LoyaltyStatus.ACTIVE &&

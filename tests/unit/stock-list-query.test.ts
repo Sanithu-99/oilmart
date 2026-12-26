@@ -19,6 +19,10 @@ function product(overrides: Record<string, unknown> = {}) {
 beforeEach(() => findMany.mockReset());
 
 describe("live customer inventory query", () => {
+  it("excludes legacy accounting and empty-container entries from the customer list", async () => {
+    findMany.mockResolvedValue([product(), product({ name: "Paybel" }), product({ name: "Empty Bottle 1Lt" })]);
+    expect(await getPublicStockList("en")).toHaveLength(1);
+  });
   it("keeps review metadata out of public product specifications", () => {
     expect(normalizeGradeSpecifications({ Grade: "DOT4", "Stock unit": "L", "Stock confirmation required": true, "Stock review timestamp": importedAt.toISOString() })).toEqual({ Grade: "DOT 4", "Stock unit": "L" });
   });

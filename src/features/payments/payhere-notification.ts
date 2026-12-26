@@ -1,3 +1,5 @@
+import { getBusinessSettings } from "@/features/business/settings";
+import { enqueueNotification } from "@/features/business/notifications";
 import "server-only";
 import { db } from "@/lib/db/client";
 import { orderInclude, moveOrderStock } from "@/features/orders/service";
@@ -14,6 +16,7 @@ export async function processPayHereNotification(fields: Record<string, string>)
   const parsed = payHereNotificationSchema.safeParse(fields);
   if (!parsed.success || !verifyPayHereNotification(config, parsed.data)) return { status: 400, message: "Invalid payment notification." };
   const input = parsed.data;
+  const business = await getBusinessSettings();
   return db.$transaction(async (tx) => {
     const attempt = await tx.paymentAttempt.findUnique({ where: { id: input.order_id }, include: { payment: true } });
     if (!attempt) return { status: 404, message: "Payment request not found." };
@@ -43,7 +46,7 @@ export async function processPayHereNotification(fields: Record<string, string>)
     assertPaymentCollectible(order, payment);
     const claimed = await tx.payment.updateMany({ where: { id: payment.id, status: { in: ["PENDING", "AWAITING_VERIFICATION"] } }, data: { status: "PAID", provider: "payhere", providerReference: input.payment_id, verifiedAt: new Date() } });
     if (claimed.count !== 1) throw new CommerceError("Payment changed during verification.");
-    const outcome = settlementOutcome(order);
+    const outcome = settlementOutcome(order, new Date(), business);
     if (outcome.commitStock) await moveOrderStock(tx, order, "commit", null);
     await tx.paymentAttempt.update({ where: { id: attempt.id }, data: { status: "SUCCEEDED", providerAttemptId: input.payment_id, responseMetadata: { provider: "payhere", paymentId: input.payment_id, statusCode: input.status_code }, failureCode: null, failureMessage: null } });
     const changed = await tx.order.updateMany({ where: { id: order.id, updatedAt: order.updatedAt, status: order.status }, data: { status: outcome.status, pricingSnapshot: outcome.snapshot as Prisma.InputJsonObject, ...(outcome.commitStock ? { inventoryCommittedAt: new Date() } : {}) } });
@@ -54,6 +57,7 @@ export async function processPayHereNotification(fields: Record<string, string>)
     }
     await tx.orderStatusHistory.create({ data: { orderId: order.id, fromStatus: order.status, toStatus: outcome.status, reason: outcome.commitStock ? "Payment verified through the signed PayHere server notification." : "50% pre-order deposit verified. Supplier ordering may proceed; arrival at the store is within ten working days. The remaining balance is unpaid." } });
     await tx.auditLog.create({ data: { action: "PAYHERE_PAYMENT_VERIFIED", entityType: "Order", entityId: order.id, after: { amountMinor: payment.amountMinor.toString(), paymentId: input.payment_id, attemptId: attempt.id, collectionStage: stage } } });
+    await enqueueNotification(tx,{customerId:order.customerId,email:order.customerEmail,phone:order.customerPhone,event:order.sourceQuotation?"QUOTATION_FEE_VERIFIED":stage==="DEPOSIT"?"DEPOSIT_CONFIRMED":"VERIFY_PAYMENT",key:`payhere:${attempt.id}:verified`,message:`${order.orderNumber}: the exact payment was verified through the signed payment-provider notification. Check your account for the current balance and collection status.`,path:`/${order.locale.toLowerCase()}/account/orders/${order.id}`,sms:true});
     return { status: 200, message: "Payment verified." };
   }, { isolationLevel: "Serializable", maxWait: 10000, timeout: 20000 });
 }

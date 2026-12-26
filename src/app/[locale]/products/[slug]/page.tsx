@@ -1,3 +1,4 @@
+import { availabilityLabels } from "@/features/catalog/availability";
 import { RetailPriceNote } from "@/components/storefront/retail-price-note";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,13 +12,13 @@ import { commerceCopy } from "@/lib/i18n/commerce";
 import { publicSpecifications } from "@/lib/catalog/product-options";
 import { getProductBySlug, getProductSlugRedirect } from "@/features/catalog/queries";
 import { getBrandLogoPath } from "@/lib/catalog/brand-logos";
-import { storeConfig } from "@/lib/config/store";
+import { getBusinessSettings } from "@/features/business/settings";
 import { productConfirmationWhatsAppUrl } from "@/lib/contact/whatsapp";
 import { requireLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatLkr } from "@/lib/pricing/money";
 import { resolveAppUrl } from "@/lib/config/app-url";
-import { productSchema } from "@/lib/seo/structured-data";
+import { productSchema, breadcrumbSchema } from "@/lib/seo/structured-data";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -45,6 +46,7 @@ export default async function ProductPage({ params }: Props) {
     notFound();
   }
   const { product, related, sizes } = result;
+  const storeConfig = await getBusinessSettings();
   const commerce = commerceCopy(locale);
   const brandLogo = getBrandLogoPath(product.brand?.slug);
   const priceLocale = locale === "en" ? "en-LK" : `${locale}-LK`;
@@ -55,12 +57,13 @@ export default async function ProductPage({ params }: Props) {
   const priceLabel = product.priceSource === "LOYALTY" ? d.common.memberPrice : product.priceSource === "PROMOTION" ? d.common.promotionPrice : null;
   const specs = publicSpecifications(product.technicalSpecs);
   const jsonLd = productSchema(product, locale, resolveAppUrl());
-  return <>
+  const breadcrumb = breadcrumbSchema(resolveAppUrl(), [{name:"Home",path:`/${locale}`},{name:"Products",path:`/${locale}/products`},{name:product.name,path:`/${locale}/products/${product.slug}`}]);
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumb).replace(/</g,"\\u003c")}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>
     <div className="site-container py-8"><Link href={`/${locale}/products`} className="text-link"><ArrowLeft size={16}/>{d.nav.shop}</Link></div>
     <section className="site-container grid gap-10 pb-16 lg:grid-cols-[1.1fr_.9fr]">
       <ProductGallery images={product.images} fallbackLogo={brandLogo} fallbackName={product.brand?.name ?? product.category.name} locale={locale}/>
-      <div className="self-center"><p className="eyebrow">{product.brand?.name ?? product.category.name}</p><h1 className="mt-3 font-display text-5xl leading-[1.02] tracking-[-.035em] sm:text-6xl">{product.name}</h1><p className="mt-3 text-slate-600">{product.shortDescription}</p><div className="mt-5 flex flex-wrap gap-4 border-y py-4 text-sm text-slate-600"><span className="flex items-center gap-2"><CheckCircle2 size={16}/>{product.category.name}</span>{packSize && <span className="flex items-center gap-2"><PackageCheck size={16}/>{packSize}</span>}</div><div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">{hasPrice ? <p className="font-display text-4xl text-[var(--store-accent)]">{d.common.from} {formatLkr(product.priceMinor, priceLocale)}</p> : <p className="font-display text-3xl text-[var(--store-accent)]">Price on Request · {product.inStock ? "Live Stock Available" : "Confirm Stock"}</p>}{discounted && <p className="text-sm text-slate-500 line-through">{d.common.standardPrice} {formatLkr(product.standardPriceMinor, priceLocale)}</p>}{priceLabel && <span className="w-full text-xs font-bold uppercase tracking-[.13em] text-[var(--store-accent)]">{priceLabel}</span>}</div><p className="price-change-notice">{commerce.priceNotice}</p><RetailPriceNote date={product.retailPriceReference?.sourceDate}/><p className={`mt-3 text-sm font-medium ${product.inStock ? "text-emerald-700" : "text-red-700"}`}><span className="mr-2 inline-block h-2 w-2 rounded-full bg-current"/>{product.inStock ? `${d.common.stock} · ${product.available}` : d.common.unavailable}</p>
+      <div className="self-center"><p className="eyebrow">{product.brand?.name ?? product.category.name}</p><h1 className="mt-3 font-display text-5xl leading-[1.02] tracking-[-.035em] sm:text-6xl">{product.name}</h1><p className="mt-3 text-slate-600">{product.shortDescription}</p><div className="mt-5 flex flex-wrap gap-4 border-y py-4 text-sm text-slate-600"><span className="flex items-center gap-2"><CheckCircle2 size={16}/>{product.category.name}</span>{packSize && <span className="flex items-center gap-2"><PackageCheck size={16}/>{packSize}</span>}</div><div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">{hasPrice ? <p className="font-display text-4xl text-[var(--store-accent)]">{d.common.from} {formatLkr(product.priceMinor, priceLocale)}</p> : <p className="font-display text-3xl text-[var(--store-accent)]">Price on Request · {product.inStock ? "Live Stock Available" : "Confirm Stock"}</p>}{discounted && <p className="text-sm text-slate-500 line-through">{d.common.standardPrice} {formatLkr(product.standardPriceMinor, priceLocale)}</p>}{priceLabel && <span className="w-full text-xs font-bold uppercase tracking-[.13em] text-[var(--store-accent)]">{priceLabel}</span>}</div><p className="mt-3 text-sm font-semibold">{availabilityLabels[product.availability]}</p><p className="price-change-notice">{commerce.priceNotice}</p><RetailPriceNote date={product.retailPriceReference?.sourceDate}/><p className={`mt-3 text-sm font-medium ${product.inStock ? "text-emerald-700" : "text-red-700"}`}><span className="mr-2 inline-block h-2 w-2 rounded-full bg-current"/>{product.inStock ? `${d.common.stock} · ${product.available}` : d.common.unavailable}</p>
         <ProductOptions currency={product.currency} variants={product.variants} sizes={sizes} slug={product.slug} locale={locale} addLabel={d.common.add} loose={product.type === "LOOSE_OIL"}/>
         {!hasPrice ? <div className="product-detail-confirm-actions">
           <a className="product-confirm-button product-confirm-call" href={`tel:${storeConfig.phone.replace(/\s/g, "")}`}><Phone size={17}/><span>{d.common.contactStore}</span></a>

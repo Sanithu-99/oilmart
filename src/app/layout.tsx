@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Noto_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil, Space_Grotesk, Syncopate } from "next/font/google";
 import { headers } from "next/headers";
+import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { themeInitializationScript } from "@/lib/theme";
 
 import { resolveAppUrl } from "@/lib/config/app-url";
-import { storeConfig } from "@/lib/config/store";
+import { getBusinessSettings } from "@/features/business/settings";
 
 import "./globals.css";
+import "./themes.css";
 import "./oil-shop-palette.css";
 
 const storefrontSans = Space_Grotesk({ variable: "--font-om-sans", subsets: ["latin"], display: "swap" });
@@ -39,7 +43,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+ const storeConfig = await getBusinessSettings();
+ return {
   metadataBase: new URL(resolveAppUrl()),
   title: {
     default: storeConfig.name,
@@ -48,16 +54,19 @@ export const metadata: Metadata = {
   description:
     "Automotive lubricants, engine oils, transmission fluids, gear oils, coolants, and related products in Sri Lanka.",
   applicationName: storeConfig.name,
-};
+ };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = (await headers()).get("x-store-locale") ?? "en";
   return (
     <html
       lang={locale}
+      suppressHydrationWarning
       className={`${notoSans.variable} ${notoSansSinhala.variable} ${notoSansTamil.variable} ${geistMono.variable} ${storefrontSans.variable} ${storefrontDisplay.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <head><script dangerouslySetInnerHTML={{ __html: themeInitializationScript }}/></head>
+      <body className="flex min-h-full flex-col"><ThemeProvider><div className="theme-fallback"><ThemeToggle locale={locale === "si" || locale === "ta" ? locale : "en"} placement="fallback"/></div>{children}</ThemeProvider></body>
     </html>
   );
 }

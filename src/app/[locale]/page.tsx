@@ -1,3 +1,4 @@
+import { getBusinessSettings } from "@/features/business/settings";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
@@ -19,7 +20,7 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
   const locale = requireLocale((await params).locale);
   const dictionary = getDictionary(locale);
   const [catalog, promotion, openingHours, localPrices] = await Promise.all([getCatalogExperienceData(locale), getHomepagePromotion(), getStoreOpeningHours(), getLocalCompetitorPrices()]);
-  const jsonLd = localBusinessSchema(resolveAppUrl(), openingHours);
+  const jsonLd = localBusinessSchema(resolveAppUrl(), openingHours, await getBusinessSettings());
 
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}/>

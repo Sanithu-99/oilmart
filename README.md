@@ -1,5 +1,7 @@
 # Saranankara Oil Mart
 
+> Current business update: [December 1 implementation and readiness](docs/update-2026-12-01/README.md). Its pickup, disabled loyalty, inventory-review and policy rules supersede the historical status below.
+
 Production-oriented commerce platform for a Sri Lankan automotive lubricant retailer. The project is a modular Next.js application backed by PostgreSQL and Prisma.
 
 ## Current status

@@ -6,6 +6,7 @@ import { CartStatus, LoyaltyStatus, PublicationStatus, type Prisma } from "@/gen
 import { calculatePrice } from "@/features/pricing/service";
 import { resolvePromotionUnitPrice } from "@/features/pricing/promotions";
 import { loyaltyContactsVerified } from "@/features/customer/loyalty/eligibility";
+import { loyaltyPricingEnabled } from "@/lib/config/features";
 import { db } from "@/lib/db/client";
 import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
 import { publicProductName } from "@/lib/catalog/product-options";
@@ -28,6 +29,7 @@ type CartRecord = Prisma.CartGetPayload<{ include: typeof cartInclude }>;
 export type CartIdentity = { guestTokenHash: string; customerId?: never } | { customerId: string; guestTokenHash?: never };
 
 async function loyaltyEligibleFor(customerId: string | null | undefined) {
+  if (!loyaltyPricingEnabled) return false;
   if (!customerId) return false;
   const customer = await db.customerProfile.findUnique({
     where: { id: customerId },

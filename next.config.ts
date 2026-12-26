@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // The admin audit decodes these local files at request time. Include them in
   // the server traces as well as serving them as public CDN assets.
   outputFileTracingIncludes: {
+    "/api/quotations/**": ["./src/assets/fonts/**/*"],
+    "/api/invoices/**": ["./src/assets/fonts/**/*"],
+    "/api/preorders/**": ["./src/assets/fonts/**/*"],
     "/admin/products/images{,/**}": ["./public/images/**/*"],
   },
   experimental: {

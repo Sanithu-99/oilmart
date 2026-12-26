@@ -1,8 +1,9 @@
 "use server";
 
 import Decimal from "decimal.js";
+import { availableCatalogueSlug, catalogueSku } from "@/lib/catalog/identifiers";
 import { refresh, revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import { requireAdmin } from "@/features/admin/auth/authorization";
@@ -35,6 +36,8 @@ function optionalJson(value: string) {
 function technicalSpecsFromForm(form: FormData): Prisma.InputJsonObject | undefined {
   const advanced = optionalJson(text(form, "technicalSpecsAdvanced")) ?? {};
   const publicFields = [
+    ["Material code", text(form, "specMaterialCode")],
+    ["Product specification", text(form, "specProductSpecification")],
     ["Fluid Type", text(form, "specFluidType")],
     ["Volume", text(form, "specVolume")],
     ["Pack offer", text(form, "packOffer")],
@@ -67,8 +70,8 @@ function revalidateCommerce(slug?: string) {
 
 const productSchema = z.object({
   id: z.string().optional(),
-  sku: required,
-  slug,
+  sku: required.optional(),
+  slug: slug.optional(),
   name: required,
   categoryId: z.string().min(1),
   brandId: z.string().optional(),
@@ -77,12 +80,42 @@ const productSchema = z.object({
   unitOfSale: z.enum(UnitOfSale),
 });
 
+export type ProductFormState = { error?: string };
+
+export async function saveProductFormAction(_previous: ProductFormState, form: FormData): Promise<ProductFormState> {
+  try {
+    await saveProductAction(form);
+    return {};
+  } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof z.ZodError) return { error: "Check the required fields and the URL format, then try again." };
+    if (error && typeof error === "object" && "code" in error) {
+      if (error.code === "P2002") return { error: "This SKU or URL is already in use. Leave SKU and URL blank to generate them automatically, or enter different values." };
+      if (error.code === "P2003") return { error: "The selected category or brand is no longer available. Reload the page and choose again." };
+    }
+    if (error instanceof Error) {
+      if (error.name === "AuthorizationError") return { error: "Your session has expired or you cannot edit products. Sign in again before saving." };
+      const expectedMessages = [
+        "Price must be a non-negative amount with at most two decimals",
+        "Minimum and increment must be positive quantities with up to six decimals.",
+        "Loyalty price must be positive and lower than the retail price.",
+        "Enter a valid official manufacturer URL.",
+        "A reason is required when changing a retail price",
+        "Technical specifications must be a JSON object",
+      ];
+      if (expectedMessages.includes(error.message)) return { error: error.message };
+      if (error instanceof SyntaxError) return { error: "Advanced specifications must contain valid JSON. Correct them or leave that field blank." };
+    }
+    return { error: "The product could not be saved. Your entries are still here. Check the prices and quantities, then try again." };
+  }
+}
+
 export async function saveProductAction(form: FormData) {
   const actor = await requireAdmin("catalog.write");
   const parsed = productSchema.parse({
     id: text(form, "id") || undefined,
-    sku: text(form, "sku"),
-    slug: text(form, "slug"),
+    sku: text(form, "sku") || undefined,
+    slug: text(form, "slug") || undefined,
     name: text(form, "name"),
     categoryId: text(form, "categoryId"),
     brandId: text(form, "brandId") || undefined,
@@ -90,12 +123,12 @@ export async function saveProductAction(form: FormData) {
     type: text(form, "type"),
     unitOfSale: text(form, "unitOfSale"),
   });
-  const standardPriceMinor = moneyMinor(text(form, "standardPrice"));
+  const standardPriceMinor = moneyMinor(required.parse(text(form, "standardPrice")));
   const minimum = parsed.type === ProductType.LOOSE_OIL ? text(form, "looseMinQuantity") || "0.5" : text(form, "minQuantity") || "1";
   const increment = parsed.type === ProductType.LOOSE_OIL ? text(form, "looseIncrement") || "0.5" : text(form, "quantityStep") || "1";
   for (const value of [minimum, increment]) {
     const quantity = new Decimal(value);
-    if (!quantity.isFinite() || quantity.lte(0) || quantity.decimalPlaces() > 3) throw new Error("Minimum and increment must be positive quantities with up to three decimals.");
+    if (!quantity.isFinite() || quantity.lte(0) || quantity.decimalPlaces() > 6) throw new Error("Minimum and increment must be positive quantities with up to six decimals.");
   }
 
   const loyaltyPriceMinor = text(form, "loyaltyPrice") ? moneyMinor(text(form, "loyaltyPrice")) : null;
@@ -112,9 +145,13 @@ export async function saveProductAction(form: FormData) {
 
   const savedProduct = await db.$transaction(async (tx) => {
     const before = parsed.id ? await tx.product.findUnique({ where: { id: parsed.id } }) : null;
+    const resolvedSlug = parsed.slug || before?.slug || await availableCatalogueSlug(parsed.name, async (value) => Boolean(
+      await tx.product.findUnique({ where: { slug: value }, select: { id: true } }) ||
+      await tx.slugRedirect.findUnique({ where: { entityType_fromSlug: { entityType: "product", fromSlug: value } }, select: { id: true } })
+    ));
     const data = {
-      sku: parsed.sku,
-      slug: parsed.slug,
+      sku: parsed.sku || before?.sku || catalogueSku(),
+      slug: resolvedSlug,
       name: parsed.name,
       shortDescription: optional(form, "shortDescription"),
       description: optional(form, "description"),
@@ -139,7 +176,7 @@ export async function saveProductAction(form: FormData) {
       const variant = await tx.productVariant.create({
         data: {
           productId: product.id,
-          sku: `${parsed.sku}-DEFAULT`,
+          sku: `${product.sku}-DEFAULT`,
           name: "Default",
           minQuantity: minimum,
           quantityStep: increment,
@@ -317,7 +354,7 @@ export async function adjustInventoryAction(form: FormData) {
   const delta = new Decimal(text(form, "quantityDelta"));
   const reason = required.parse(form.get("reason"));
   const type = z.enum(InventoryAdjustmentType).parse(form.get("type"));
-  if (!delta.isFinite() || delta.isZero() || delta.decimalPlaces() > 3) throw new Error("Adjustment must be a non-zero quantity with at most three decimals");
+  if (!delta.isFinite() || delta.isZero() || delta.decimalPlaces() > 6) throw new Error("Adjustment must be a non-zero quantity with at most six decimals");
 
   await db.$transaction(async (tx) => {
     const inventory = await tx.inventory.findUniqueOrThrow({ where: { id: inventoryId } });
@@ -342,7 +379,7 @@ export async function saveCategoryAction(form: FormData) {
   const actor = await requireAdmin("catalog.write");
   const id = text(form, "id") || undefined;
   const data = {
-    slug: slug.parse(form.get("slug")),
+    slug: text(form, "slug") ? slug.parse(text(form, "slug")) : undefined,
     name: required.parse(form.get("name")),
     description: optional(form, "description"),
     imageUrl: optional(form, "imageUrl"),
@@ -354,7 +391,12 @@ export async function saveCategoryAction(form: FormData) {
   };
   await db.$transaction(async (tx) => {
     const before = id ? await tx.category.findUnique({ where: { id } }) : null;
-    const category = id ? await tx.category.update({ where: { id }, data }) : await tx.category.create({ data });
+    const resolvedSlug = data.slug || before?.slug || await availableCatalogueSlug(data.name, async (value) => Boolean(
+      await tx.category.findUnique({ where: { slug: value }, select: { id: true } }) ||
+      await tx.slugRedirect.findUnique({ where: { entityType_fromSlug: { entityType: "category", fromSlug: value } }, select: { id: true } })
+    ));
+    const categoryData = { ...data, slug: resolvedSlug };
+    const category = id ? await tx.category.update({ where: { id }, data: categoryData }) : await tx.category.create({ data: categoryData });
     if (before && before.slug !== category.slug) {
       await tx.slugRedirect.upsert({ where: { entityType_fromSlug: { entityType: "category", fromSlug: before.slug } }, create: { entityType: "category", fromSlug: before.slug, toSlug: category.slug }, update: { toSlug: category.slug } });
     }

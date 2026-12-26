@@ -1,4 +1,5 @@
 import { storeConfig } from "@/lib/config/store";
+import type { BusinessSettings } from "@/features/business/rules";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export type OpeningHours = { dayOfWeek: string[]; opens: string; closes: string };
@@ -18,7 +19,7 @@ export function parseOpeningHours(value: unknown): OpeningHours[] {
   });
 }
 
-export function localBusinessSchema(baseUrl: string, hours: OpeningHours[] = []) {
+export function localBusinessSchema(baseUrl: string, hours: OpeningHours[] = [], business?: BusinessSettings) {
   const url = new URL("/", baseUrl).href;
   return {
     "@context": "https://schema.org", "@type": ["LocalBusiness", "AutoPartsStore"],
@@ -30,7 +31,11 @@ export function localBusinessSchema(baseUrl: string, hours: OpeningHours[] = [])
       addressLocality: storeConfig.address.city, postalCode: storeConfig.address.postalCode, addressCountry: storeConfig.address.countryCode,
     },
     ...(hours.length ? { openingHoursSpecification: hours.map(row => ({ "@type": "OpeningHoursSpecification", ...row })) } : {}),
+    ...(business ? { name: business.name, telephone: business.phone, email: business.email, address: { "@type": "PostalAddress", streetAddress: business.address, addressCountry: "LK" } } : {}),
   };
+}
+export function breadcrumbSchema(baseUrl: string, entries: { name: string; path: string }[]) {
+  return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: entries.map((entry,index) => ({ "@type": "ListItem", position: index+1, name: entry.name, item: new URL(entry.path,baseUrl).href })) };
 }
 
 type SchemaProduct = {

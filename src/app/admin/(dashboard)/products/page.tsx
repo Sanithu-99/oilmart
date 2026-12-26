@@ -1,3 +1,4 @@
+import { publicationLabel } from "@/lib/admin/labels";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronRight, PackageSearch, Plus, Search } from "lucide-react";
@@ -9,6 +10,8 @@ import { db } from "@/lib/db/client";
 import { formatLkr } from "@/lib/pricing/money";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
 import { officialProductImage } from "@/lib/catalog/official-images";
+import { catalogueDetails, publicCatalogueSelect } from "@/lib/catalog/catalogue-details";
+import { CatalogueSummary } from "@/components/storefront/catalogue-summary";
 
 type SearchParams = {
   q?: string;
@@ -35,6 +38,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           OR: [
             { name: { contains: params.q, mode: "insensitive" } },
             { sku: { contains: params.q, mode: "insensitive" } },
+            { sourceCatalogueItems: { some: { materialCode: { contains: params.q, mode: "insensitive" } } } },
             { brand: { name: { contains: params.q, mode: "insensitive" } } },
           ],
         }
@@ -56,6 +60,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       include: {
         brand: true,
         category: true,
+        sourceCatalogueItems: { where: { materialCode: { not: null } }, select: publicCatalogueSelect, orderBy: [{ source: { effectiveDate: "desc" } }, { updatedAt: "desc" }] },
         images: { orderBy: [{ primary: "desc" }, { sortOrder: "asc" }], take: 1 },
         variants: { where: { active: true }, include: { inventory: true }, orderBy: { sortOrder: "asc" }, take: 1 },
       },
@@ -72,13 +77,13 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   return <>
     <div className="admin-breadcrumb"><Link href="/admin">Overview</Link><ChevronRight size={12}/><span>Products</span></div>
     <div className="admin-page-heading">
-      <div><p className="admin-eyebrow">Inventory report catalogue</p><h1>Products</h1><p>{total} records match the current view. Retail-price changes update the storefront and every active cart.</p></div>
-      {canWrite && <Link className="admin-primary-button" href="/admin/products/new"><Plus size={16}/> Add product</Link>}
+      <div><h1>Products</h1><p>{total} records match the current view. Change a product, price or photo here.</p></div>
+      {canWrite && <div className="flex gap-3"><Link className="admin-secondary-button" href="/admin/products/import">Bulk import products</Link><Link className="admin-primary-button" href="/admin/products/new"><Plus size={16}/> Add product</Link></div>}
     </div>
     <form noValidate className="admin-filterbar">
       <label><Search size={16}/><input name="q" defaultValue={params.q} placeholder="Search name, SKU or brand…"/></label>
       <select name="pricing" defaultValue={params.pricing}><option value="">All prices</option><option value="missing">Needs retail price</option><option value="priced">Retail price ready</option></select>
-      <select name="status" defaultValue={params.status}><option value="">All statuses</option>{Object.values(PublicationStatus).map((item) => <option key={item}>{item}</option>)}</select>
+      <select name="status" defaultValue={params.status}><option value="">All statuses</option>{Object.values(PublicationStatus).map((item) => <option key={item} value={item}>{publicationLabel(item)}</option>)}</select>
       <select name="category" defaultValue={params.category}><option value="">All categories</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
       <select name="images" defaultValue={params.images}><option value="">All photos</option><option value="missing">Needs photo</option></select>
       <button>Apply filters</button>
@@ -95,9 +100,9 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           const available = Number(inventory?.quantityOnHand ?? 0) - Number(inventory?.quantityReserved ?? 0);
           const effectiveStandard = variant?.priceOverrideMinor ?? product.standardPriceMinor;
           return <tr key={product.id}>
-            <td><div className="admin-product-cell">{image ? <Image src={image.url} alt="" width={48} height={48} unoptimized/> : <span><PackageSearch size={18}/></span>}<div><Link href={`/admin/products/${product.id}`}>{product.name}</Link><small>{product.sku} · {product.brand?.name ?? "Unbranded"}</small></div></div></td>
-            <td><strong>{product.category.name}</strong></td>
-            <td>{canWrite ? <details className={`admin-price-editor ${effectiveStandard === 0n ? "is-missing" : ""}`}>
+            <td data-label="Product"><div className="admin-product-cell">{image ? <Image src={image.url} alt="" width={48} height={48} unoptimized/> : <span><PackageSearch size={18}/></span>}<div><Link href={`/admin/products/${product.id}`}>{product.name}</Link><small>{product.sku} · {product.brand?.name ?? "Unbranded"}</small></div></div></td>
+            <td data-label="Category"><strong>{product.category.name}</strong><CatalogueSummary details={catalogueDetails(product.technicalSpecs as Record<string, unknown> | null, product.sourceCatalogueItems[0])}/></td>
+            <td data-label="Price">{canWrite ? <details className={`admin-price-editor ${effectiveStandard === 0n ? "is-missing" : ""}`}>
               <summary><strong>{effectiveStandard > 0n ? formatLkr(effectiveStandard) : "Needs price"}</strong>{variant?.priceOverrideMinor != null && <small>Default variant retail override</small>}</summary>
               <form noValidate action={updateProductPriceAction}>
                 <input type="hidden" name="productId" value={product.id}/>
@@ -107,9 +112,9 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <button>Save price</button>
               </form>
             </details> : <strong>{effectiveStandard > 0n ? formatLkr(effectiveStandard) : "Needs price"}</strong>}</td>
-            <td><span className={available <= Number(inventory?.lowStockThreshold ?? 0) ? "admin-stock-low" : "admin-stock-ok"}>{available.toFixed(3).replace(/\.000$/, "")} available</span></td>
-            <td><span className={`admin-status admin-status-${product.status.toLowerCase()}`}>{product.status}</span></td>
-            <td><div className="admin-row-actions"><Link href={`/admin/products/${product.id}`}>Full edit</Link>{canWrite && <form noValidate action={setProductStatusAction}><input type="hidden" name="id" value={product.id}/><input type="hidden" name="status" value={product.status === "ARCHIVED" ? "DRAFT" : "ARCHIVED"}/><button>{product.status === "ARCHIVED" ? "Restore" : "Archive"}</button></form>}</div></td>
+            <td data-label="Stock"><span className={available <= Number(inventory?.lowStockThreshold ?? 0) ? "admin-stock-low" : "admin-stock-ok"}>{available.toFixed(3).replace(/\.000$/, "")} available</span></td>
+            <td data-label="Status"><span className={`admin-status admin-status-${product.status.toLowerCase()}`}>{publicationLabel(product.status)}</span></td>
+            <td data-label="Actions"><div className="admin-row-actions"><Link href={`/admin/products/${product.id}`}>Edit product</Link>{canWrite && <form noValidate action={setProductStatusAction}><input type="hidden" name="id" value={product.id}/><input type="hidden" name="status" value={product.status === "ARCHIVED" ? "DRAFT" : "ARCHIVED"}/><button>{product.status === "ARCHIVED" ? "Restore" : "Archive"}</button></form>}</div></td>
           </tr>;
         })}</tbody>
       </table></div>

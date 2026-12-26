@@ -32,7 +32,9 @@ export function EditorialLanding({ products, brands, locale, dictionary, compari
   const shop = `/${locale}/products`;
   const preferred = ["INV-9974B6", "INV-58113F", "INV-E38A1A", "INV-B4856A"];
   const selected = [...products].filter(p => p.images[0] && /oil|fluid/i.test(p.category.slug)).sort((a, b) => Number(preferred.some(sku => b.sku.startsWith(sku))) - Number(preferred.some(sku => a.sku.startsWith(sku)))).slice(0, 4);
-  const logoBrands = brands.filter(brand => getBrandLogoPath(brand.slug)).slice(0, 7);
+  const brandOrder = ["mobil", "caltex", "castrol", "servo", "valvoline", "totachi", "eurol"];
+  const brandRank = (slug: string) => brandOrder.includes(slug) ? brandOrder.indexOf(slug) : brandOrder.length;
+  const logoBrands = brands.filter(brand => getBrandLogoPath(brand.slug)).sort((a, b) => brandRank(a.slug) - brandRank(b.slug)).slice(0, 7);
   return <div className="om-landing" lang={locale}>
     <AutomotiveHero locale={locale} brandSlugs={brands.map(brand => brand.slug)}/>
     <section className="om-brand-strip" id="brands" aria-label={copy.brands}>{logoBrands.map(brand => <Link key={brand.slug} href={`${shop}?brand=${brand.slug}`} aria-label={`${dictionary.nav.shop} ${brand.name}`}><Image src={getBrandLogoPath(brand.slug)!} alt={brand.name} width={110} height={42} unoptimized/></Link>)}</section>

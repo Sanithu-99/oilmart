@@ -1,0 +1,168 @@
+{
+  "fixture": "Isolated QA data, no production access or live providers",
+  "results": [
+    {
+      "path": "/en",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/products",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/contact",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/collection",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/payment-information",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/returns",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/preorder-policy",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/si/contact",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/ta/products",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/products",
+      "status": 200,
+      "mobile": true,
+      "overflow": false
+    },
+    {
+      "path": "/en/contact",
+      "status": 200,
+      "mobile": true,
+      "overflow": false
+    },
+    {
+      "path": "/en/checkout",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/account/payments",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/account/quotations",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/account/vehicles",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/account/notifications",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/requests?kind=preorder",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/checkout",
+      "status": 200,
+      "mobile": true,
+      "overflow": false
+    },
+    {
+      "path": "/admin/operations",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/imports",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/settings",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/policies",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/notifications",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/orders",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/requests",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/admin/customers",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    },
+    {
+      "path": "/en/account/orders/cmx5sikdv0002ccvsox0aubu2",
+      "status": 200,
+      "mobile": false,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}
