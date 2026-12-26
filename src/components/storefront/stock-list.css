@@ -38,7 +38,6 @@
 .stock-list-product { display: block; line-height: 1.6; }
 .stock-list-page tbody td { color: var(--theme-muted, #60717b); }
 .stock-list-brand { display: block; color: var(--theme-text, #171717); font-size: 11px; margin-bottom: 4px; }
-.stock-list-quantity { min-width: 105px; font-variant-numeric: tabular-nums; }
 .stock-list-page .stock-list-price { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stock-list-price strong { color: var(--theme-text, #0a1c29); font-weight: 650; }
 .stock-list-price small { display: block; font-size: 10px; margin-top: 3px; }
@@ -68,10 +67,9 @@
   .stock-list-table-wrap tbody th { grid-column: 1 / -1; font-size: 14px; }
   .stock-list-table-wrap tbody td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; font-size: 11px; }
   .stock-list-table-wrap .stock-list-brand { display: inline; margin-right: 8px; }
-  .stock-list-table-wrap tbody td:nth-child(3) { grid-column: 1; grid-row: 3; padding-top: 6px; }
-  .stock-list-table-wrap tbody td:nth-child(4) { grid-column: 1; grid-row: 4; align-self: center; }
-  .stock-list-table-wrap tbody td:nth-child(5) { grid-column: 2; grid-row: 3; padding-top: 6px; }
-  .stock-list-table-wrap tbody td:nth-child(6) { grid-column: 2; grid-row: 4; text-align: right; }
+  .stock-list-table-wrap tbody td:nth-child(3) { grid-column: 1; grid-row: 4; align-self: center; }
+  .stock-list-table-wrap tbody td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; padding-top: 6px; text-align: left; }
+  .stock-list-table-wrap tbody td:nth-child(5) { grid-column: 2; grid-row: 4; text-align: right; }
   .stock-list-table-wrap [data-label]::before { content: attr(data-label); display: block; font-size: 9px; color: var(--theme-muted, #636363); margin-bottom: 5px; }
   .stock-list-table-wrap .stock-list-price strong { font-size: 16px; }
   .stock-list-table-wrap .stock-list-price small { display: inline; margin-left: 3px; }

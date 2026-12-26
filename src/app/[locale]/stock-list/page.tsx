@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function StockListPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> }) {
   await connection();
   const locale = requireLocale((await params).locale);
-  const rows = await getPublicStockList(locale);
+  // Exact quantities stay in the admin area and are not sent to the browser.
+  const rows = (await getPublicStockList(locale)).map(row => ({ ...row, quantity: null }));
   const query = await searchParams;
   const category = first(query.category) ?? "";
   const brand = first(query.brand) ?? "";

@@ -32,7 +32,6 @@ export function StockList({ rows, locale, initialFilters }: {
   const start = (currentPage - 1) * pageSize;
   const visible = filtered.slice(start, start + pageSize);
   const money = useMemo(() => new Intl.NumberFormat(localeToIntl[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 }), [locale]);
-  const quantity = useMemo(() => new Intl.NumberFormat(localeToIntl[locale], { maximumFractionDigits: 6 }), [locale]);
   const labels = { available: copy.available, unavailable: copy.unavailable, confirm: copy.confirm };
 
   // Back/forward navigation restores the URL's server-provided filter state.
@@ -84,11 +83,10 @@ export function StockList({ rows, locale, initialFilters }: {
   function table(items: StockListRow[], print = false) {
     return <table>
       <caption className="sr-only">{copy.nav} · Saranankara Oil Mart</caption>
-      <thead><tr><th scope="col">{copy.product}</th><th scope="col">{copy.group}</th><th scope="col">{copy.quantity}</th><th scope="col">{copy.availability}</th><th scope="col" className="stock-list-price">{copy.price}</th>{!print && <th scope="col"><span className="sr-only">{copy.action}</span></th>}</tr></thead>
+      <thead><tr><th scope="col">{copy.product}</th><th scope="col">{copy.group}</th><th scope="col">{copy.availability}</th><th scope="col" className="stock-list-price">{copy.price}</th>{!print && <th scope="col"><span className="sr-only">{copy.action}</span></th>}</tr></thead>
       <tbody>{items.map(row => <tr key={row.id}>
         <th scope="row"><span className="stock-list-product">{row.name}</span>{row.materialCode && <small className="block">{row.materialCode}{row.packSize ? ` · ${row.packSize}` : ""}</small>}{row.materialDescription && row.materialDescription !== row.name && <small className="block">{row.materialDescription}</small>}{row.specification && <p className="mt-2 whitespace-pre-line text-xs font-normal">{row.specification}</p>}</th>
         <td>{row.brand && <><strong className="stock-list-brand">{row.brand}</strong>{" "}</>}{row.category}{row.sourceCategory && row.sourceCategory !== row.category && <small className="block">{row.sourceCategory}</small>}</td>
-        <td className="stock-list-quantity" data-label={copy.quantity}>{row.quantity !== null ? `${quantity.format(Number(row.quantity))} ${row.unit}` : copy.unknownQuantity}</td>
         <td><span className={`stock-list-status stock-list-status-${row.availability}`}><span aria-hidden="true"/>{labels[row.availability]}</span></td>
         <td className="stock-list-price" data-label={copy.price}>{row.priceMinor !== null ? <><strong>{money.format(Number(row.priceMinor) / 100)}</strong><small> / {row.packSize || row.unit || copy.confirm}</small></> : <span className="stock-list-confirm">{copy.confirm}</span>}{row.sourceRetailMinor && <small className="block">Gross retail / {row.packSize || "pack"}: LKR {money.format(Number(row.sourceRetailMinor) / 100)}{row.effectiveDate ? ` · ${row.effectiveDate}` : ""}{row.pricesIncludeVat === true ? " · VAT included" : row.pricesIncludeVat === false ? " · VAT excluded" : ""}</small>}</td>
         {!print && <td><a className="stock-list-enquire" href={productConfirmationWhatsAppUrl({ name: row.name, brand: row.brand })} target="_blank" rel="noreferrer" aria-label={`${copy.ask}: ${row.name}`}><MessageCircle size={17}/><span>{copy.action}</span></a></td>}
