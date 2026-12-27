@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Boxes, ClipboardList, Package, Plus } from "lucide-react";
+import { netOrderPayments } from "@/features/accounts/service";
 import { requireAdminPage } from "@/features/admin/auth/authorization";
 import { db } from "@/lib/db/client";
 import { formatLkr } from "@/lib/pricing/money";
@@ -12,7 +13,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
   const canRequests = actor.permissions.has("quotations.manage") || actor.permissions.has("preorders.manage");
   const [pendingOrders, payments, products, missingPrices, stock, quotes, preorders] = await Promise.all([
     canOrders ? db.order.count({ where: { status: { in: ["DRAFT", "PENDING_PAYMENT", "AWAITING_MANUAL_VERIFICATION", "PAID", "PROCESSING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"] } } }) : 0,
-    canOrders ? db.payment.aggregate({ where: { status: "PAID" }, _sum: { amountMinor: true } }) : null,
+    canOrders ? netOrderPayments() : 0n,
     canProducts ? db.product.count({ where: { status: "ACTIVE" } }) : 0,
     canProducts ? db.product.count({ where: { status: "ACTIVE", standardPriceMinor: 0n } }) : 0,
     canStock ? db.inventory.findMany({ where: { variant: { active: true, product: { status: "ACTIVE" } } }, include: { variant: { include: { product: true } } } }) : [],
@@ -30,7 +31,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     </section>
     <section className="admin-stat-grid" aria-label="Shop summary">
       {canOrders && <article><p>Orders to finish</p><strong>{pendingOrders}</strong><small><Link href="/admin/orders">View orders</Link></small></article>}
-      {canOrders && <article><p>Payments received</p><strong>{formatLkr(payments?._sum.amountMinor ?? 0n)}</strong><small>All verified payments</small></article>}
+      {canOrders && <article><p>Payments received</p><strong>{formatLkr(payments)}</strong><small>{actor.permissions.has("orders.manage") ? <Link href="/admin/accounts">Website orders, after refunds</Link> : "Website orders, after refunds"}</small></article>}
       {canProducts && <article><p>Products for sale</p><strong>{products}</strong><small><Link href="/admin/products">Manage products</Link></small></article>}
       {canStock && <article className={lowStock.length ? "is-warning" : ""}><p>Low stock</p><strong>{lowStock.length}</strong><small><Link href="/admin/inventory?view=low">Check stock levels</Link></small></article>}
     </section>

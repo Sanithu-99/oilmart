@@ -21,6 +21,10 @@ import { orderOperations } from "@/features/orders/operations-actions";
 import { reviewRequestAction,submitRequestAction } from "@/features/requests/actions";
 import { issueQuotation,acceptQuotation } from "@/features/requests/quotation-actions";
 import { stageInventory,reviewInventoryRow,applyInventory,rollbackInventory } from "@/features/business/import-actions";
+import { netOrderPayments,accountRows } from "@/features/accounts/service";
+import { addLedgerEntryAction,removeLedgerEntryAction } from "@/features/accounts/actions";
+import { accountTotals } from "@/lib/accounts/ledger";
+import { colomboDate } from "@/features/business/rules";
 import { drainNotifications } from "@/features/business/notifications";
 import { GET as downloadReceipt } from "@/app/api/receipts/[id]/route";
 import { GET as downloadQuotation } from "@/app/api/quotations/[id]/pdf/route";
@@ -118,7 +122,7 @@ describe("isolated PostgreSQL commerce workflows",()=>{
   const purchase=await state.client.order.findUniqueOrThrow({where:{id:quote.purchaseOrderId!}});expect(purchase.totalMinor).toBe(2400000n);expect(purchase.discountMinor).toBe(100000n);
   expect(await state.client.order.count()).toBe(2);
   await orderOperations(form({id:fee.id,version:await revision(fee.id),operation:"REFUND_PENDING",note:"Review a fee refund after conversion"}));
-  await expect(orderOperations(form({id:fee.id,version:await revision(fee.id),operation:"RECORD_REFUND",amountMinor:"100000",method:"QA Bank",reference:"REFUND-CREDITED-FEE",verified:"on",note:"Must not refund an already credited fee"}))).rejects.toThrow(/already credited/);
+  await expect(orderOperations(form({id:fee.id,version:await revision(fee.id),operation:"RECORD_REFUND",amount:"1000",method:"QA Bank",reference:"REFUND-CREDITED-FEE",verified:"on",note:"Must not refund an already credited fee"}))).rejects.toThrow(/already credited/);
   state.admin.mockResolvedValue(null);
   const document=await downloadQuotation(new Request("http://localhost"),{params:Promise.resolve({id:quote.id})});expect(document.status).toBe(200);expect(document.headers.get("content-type")).toBe("application/pdf");
   state.customer.mockResolvedValue({id:"other",userId:"other-user"});expect((await downloadQuotation(new Request("http://localhost"),{params:Promise.resolve({id:quote.id})})).status).toBe(404);
@@ -156,9 +160,9 @@ describe("isolated PostgreSQL commerce workflows",()=>{
   expect(await manage(order.id,"CONFIRM")).toHaveProperty("message");await verify(order.id,"50000","DEPOSIT-REFUND");
   await orderOperations(form({id:order.id,version:await revision(order.id),operation:"PREORDER_STAGE",stage:"SUPPLIER_UNABLE_TO_FULFIL",note:"Supplier discontinued this item"}));
   await orderOperations(form({id:order.id,version:await revision(order.id),operation:"REFUND_PENDING",note:"Customer selected a full deposit refund"}));
-  await orderOperations(form({id:order.id,version:await revision(order.id),operation:"RECORD_REFUND",note:"Actual bank refund checked",amountMinor:"50000",method:"QA Bank",reference:"REFUND-001",verified:"on"}));
+  await orderOperations(form({id:order.id,version:await revision(order.id),operation:"RECORD_REFUND",note:"Actual bank refund checked",amount:"500.00",method:"QA Bank",reference:"REFUND-001",verified:"on"}));
   expect((await state.client.order.findUniqueOrThrow({where:{id:order.id}})).status).toBe("REFUNDED");
-  await expect(orderOperations(form({id:order.id,version:await revision(order.id),operation:"RECORD_REFUND",note:"Duplicate refund must fail",amountMinor:"50000",method:"QA Bank",reference:"REFUND-001",verified:"on"}))).rejects.toThrow();
+  await expect(orderOperations(form({id:order.id,version:await revision(order.id),operation:"RECORD_REFUND",note:"Duplicate refund must fail",amount:"500.00",method:"QA Bank",reference:"REFUND-001",verified:"on"}))).rejects.toThrow();
   expect(await state.client.storeSetting.count({where:{key:{startsWith:"financial.refund."}}})).toBe(1);
  },20000);
  it("transfers the entire verified deposit to one alternative order without also allowing a refund",async()=>{
@@ -202,5 +206,52 @@ describe("isolated PostgreSQL commerce workflows",()=>{
   const closed=await state.client.order.findUniqueOrThrow({where:{id:order.id}}),stock=await state.client.inventory.findUniqueOrThrow({where:{variantId:"zero"}});
   expect(closed.status).toBe("CANCELLED");expect(closed.pricingSnapshot).toMatchObject({forfeitedMinor:"50000"});expect(stock.quantityReserved.toString()).toBe("0");expect(stock.quantityOnHand.toString()).toBe("1");
   await expect(orderOperations(form({id:order.id,version:await revision(order.id),operation:"RELEASE_ABANDONED",verified:"on",note:"A duplicate release must fail"}))).rejects.toThrow();
+ },20000);
+ const refund=async(id:string,amount:string,reference:string,extra:Record<string,string>={})=>{
+  await orderOperations(form({id,version:await revision(id),operation:"REFUND_PENDING",note:"Customer asked for a refund"}));
+  await orderOperations(form({id,version:await revision(id),operation:"RECORD_REFUND",note:"Cash handed back",amount,method:"Cash",reference,verified:"on",...extra}));
+ };
+ const stockOf=async(variantId:string)=>{const row=await state.client.inventory.findUniqueOrThrow({where:{variantId}});return [Number(row.quantityOnHand),Number(row.quantityReserved)];};
+ it("puts uncollected goods back in stock on a full refund, and collected goods only when staff confirm them",async()=>{
+  const kept=await createCart("refund-kept");await manage(kept.id,"CONFIRM");await verify(kept.id,"100000","PAID-KEPT");
+  expect(await stockOf("variant")).toEqual([1,0]);
+  await refund(kept.id,"400","PART-1");expect(await stockOf("variant")).toEqual([1,0]);
+  await orderOperations(form({id:kept.id,version:await revision(kept.id),operation:"RECORD_REFUND",note:"Rest handed back",amount:"600",method:"Cash",reference:"PART-2",verified:"on"}));
+  expect(await stockOf("variant")).toEqual([2,0]);
+  for(const [cart,returned,expected]of[["gone","",1],["back","on",1]] as const){
+   const order=await createCart(`refund-${cart}`);await manage(order.id,"CONFIRM");await verify(order.id,"100000",`PAID-${cart}`);
+   await state.client.order.update({where:{id:order.id},data:{status:"COMPLETED"}});
+   await refund(order.id,"1,000.00",`REF-${cart}`,returned?{returned}:{});
+   expect((await state.client.order.findUniqueOrThrow({where:{id:order.id}})).status).toBe("REFUNDED");
+   expect(await stockOf("variant")).toEqual([expected,0]);
+  }
+  expect(await state.client.inventoryAdjustment.count({where:{type:"RETURN"}})).toBe(2);
+  expect(await netOrderPayments()).toBe(0n);
+ },20000);
+ it("releases held stock and the unpaid balance when an arrived pre-order deposit is refunded",async()=>{
+  await state.client.contentEntry.deleteMany();
+  const request=await state.client.preOrder.create({data:{reference:"QA-HELD",customerId:"customer",productId:"zero-product",variantId:"zero",customerName:"QA",customerPhone:"0770000002",quantity:"1",status:"APPROVED",approvedUnitPriceMinor:100000n,supplierConfirmedAt:new Date()}});
+  const order=await createOrder("customer","customer-user",{source:"preorder",sourceId:request.id,sourceVersion:request.updatedAt.toISOString(),locale:"en",method:"CASH",expectedTotal:"100000",accepted:"on",preorderTermsAccepted:"on"});
+  await manage(order.id,"CONFIRM");await verify(order.id,"50000","HELD-DEPOSIT");
+  await state.client.inventory.update({where:{variantId:"zero"},data:{quantityOnHand:"1",version:{increment:1}}});expect(await manage(order.id,"ARRIVED")).toHaveProperty("message");
+  expect(await stockOf("zero")).toEqual([1,1]);
+  await refund(order.id,"500","HELD-REFUND");
+  expect(await stockOf("zero")).toEqual([1,0]);
+  expect(await state.client.payment.count({where:{orderId:order.id,status:"PENDING"}})).toBe(0);
+ },20000);
+ it("counts a moved deposit once, takes off refunds, and adds up shop sales and expenses",async()=>{
+  const first=await createCart("moved-from"),today=colomboDate(),month=today.slice(0,7);
+  await state.client.payment.create({data:{orderId:first.id,method:"CASH_ON_PICKUP",amountMinor:50000n,status:"PAID",verifiedAt:new Date()}});
+  await state.client.payment.create({data:{orderId:first.id,method:"MANUAL_OTHER",provider:"deposit-transfer",providerReference:"other",amountMinor:50000n,status:"PAID",verifiedAt:new Date()}});
+  await state.client.storeSetting.create({data:{key:"financial.refund.qa",locale:"EN",value:{orderId:first.id,amountMinor:"10000",method:"Cash",reference:"R1",completedAt:new Date().toISOString()}}});
+  expect(await netOrderPayments()).toBe(40000n);
+  expect(await addLedgerEntryAction({},form({kind:"SALE",category:"Shop sales",amount:"2,500.50",date:today}))).toHaveProperty("saved");
+  expect(await addLedgerEntryAction({},form({kind:"EXPENSE",category:"Rent",amount:"3000",date:today}))).toHaveProperty("saved");
+  expect(await addLedgerEntryAction({},form({kind:"EXPENSE",category:"Rent",amount:"-5",date:today}))).toHaveProperty("error");
+  expect(accountTotals(await accountRows(month,month))).toEqual({orders:50000n,refunds:10000n,sales:250050n,expenses:300000n,left:-9950n});
+  const rent=await state.client.ledgerEntry.findFirstOrThrow({where:{category:"Rent"}});await removeLedgerEntryAction(form({id:rent.id}));
+  expect(accountTotals(await accountRows(month,month)).expenses).toBe(0n);
+  state.admin.mockRejectedValueOnce(new Error("denied"));
+  await expect(addLedgerEntryAction({},form({kind:"SALE",category:"Shop sales",amount:"1",date:today}))).rejects.toThrow("denied");
  },20000);
 });

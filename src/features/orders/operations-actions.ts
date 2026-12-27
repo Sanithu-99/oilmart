@@ -15,6 +15,7 @@ import { loadManagedOrder, moveOrderStock } from "./service";
 import { CommerceError } from "./rules";
 import { courierSchema, assertPreorderTransition } from "./operations-rules";
 import { readPreorderPlan } from "./preorder";
+import { rupeesToMinor } from "@/lib/accounts/ledger";
 const request = z.object({ id: z.string().min(1), version: z.coerce.date(), operation: z.enum(["COURIER", "EXTENSION_REQUEST", "CANCELLATION_REQUEST", "PREORDER_STAGE", "GRANT_EXTENSION", "HANDOVER", "REFUND_PENDING", "RECORD_REFUND", "TRANSFER_DEPOSIT", "RELEASE_ABANDONED"]), note: z.string().trim().min(3).max(1000) });
 export async function orderOperations(form: FormData) {
   const input = request.parse(Object.fromEntries(form));
@@ -99,10 +100,11 @@ export async function orderOperations(form: FormData) {
       await tx.orderNote.create({ data: { orderId: target.id, authorId: actor.id, internal: false, body: `Full deposit transferred from ${order.orderNumber}: ${paid} cents. Customer consent: ${input.note}` } });
     } else if (input.operation === "REFUND_PENDING") {
       if (paid <= refunded+transferred) throw new CommerceError("No refundable verified payment remains");
+      if (order.payments.some(p => p.status === "AWAITING_VERIFICATION")) throw new CommerceError("Check the customer's reported payment before starting a refund");
       next.refundStatus = "REFUND_PENDING";
     } else if (input.operation === "RECORD_REFUND") {
       if (order.sourceQuotation?.purchaseOrderId) throw new CommerceError("This quotation fee was already credited to a purchase. Reconcile the purchase credit before refunding the fee.");
-      const amount = z.string().regex(/^\d+$/).parse(form.get("amountMinor"));
+      const amount = String(rupeesToMinor(form.get("amount")) ?? 0n);
       const reference = z.string().trim().min(3).max(160).parse(form.get("reference"));
       const method = z.string().trim().min(2).max(100).parse(form.get("method"));
       if (snapshot.refundStatus !== "REFUND_PENDING" || form.get("verified") !== "on" || BigInt(amount) <= 0n || refunded+transferred+BigInt(amount) > paid) throw new CommerceError("Confirm an actual completed refund within the verified paid balance");
@@ -111,7 +113,24 @@ export async function orderOperations(form: FormData) {
       if (order.sourceQuotation) await tx.quotation.update({ where: { id: order.sourceQuotation.id }, data: { feePaid: false } });
       next.refunds = [...refunds, { amountMinor: amount, reference, method, at: new Date().toISOString(), actorId: actor.id }];
       next.refundStatus = refunded+BigInt(amount) === paid ? "REFUNDED" : "REFUND_PENDING";
-      if (refunded+BigInt(amount) === paid) status = "REFUNDED";
+      if (refunded+BigInt(amount) === paid) {
+        status = "REFUNDED";
+        // Goods still at the shop go back on sale. Goods already handed over return only when staff confirm them.
+        if (order.inventoryCommittedAt) {
+          if (!snapshot.resaleReleasedAt && (order.status !== "COMPLETED" || form.get("returned") === "on")) {
+            for (const item of order.items) {
+              const inventory = await tx.inventory.findUniqueOrThrow({ where: { variantId: item.variantId } });
+              const after = new Decimal(inventory.quantityOnHand.toString()).plus(item.quantity.toString()).toString();
+              const changed = await tx.inventory.updateMany({ where: { id: inventory.id, version: inventory.version }, data: { quantityOnHand: after, version: { increment: 1 } } });
+              if (changed.count !== 1) throw new CommerceError("Stock changed while saving the refund. Reload and try again.");
+              await tx.inventoryAdjustment.create({ data: { inventoryId: inventory.id, type: "RETURN", quantityDelta: item.quantity, quantityBefore: inventory.quantityOnHand, quantityAfter: after, reason: `Refunded order returned to stock: ${input.note}`, referenceType: "Order", referenceId: order.id, idempotencyKey: `refund-return:${order.id}:${item.id}`, actorId: actor.id } });
+            }
+            next.stockReturnedAt = new Date().toISOString();
+          }
+        } else if (snapshot.stockConfirmed === true && order.status !== "CANCELLED") await moveOrderStock(tx, order, "release", actor.id);
+        await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "CANCELLED" } });
+        await tx.paymentAttempt.updateMany({ where: { payment: { orderId: order.id }, status: { in: ["CREATED", "PENDING"] } }, data: { status: "CANCELLED" } });
+      }
     }
     await tx.order.update({ where: { id: order.id }, data: { pricingSnapshot: next as Prisma.InputJsonObject, status, ...(status === "COMPLETED" ? { completedAt: new Date() } : {}) } });
     await tx.orderNote.create({ data: { orderId: order.id, authorId: actor.id, internal: false, body: `${input.operation}: ${input.note}` } });

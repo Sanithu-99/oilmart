@@ -207,6 +207,7 @@ model User {
   priceChanges         PriceHistory[]
   loyaltyDecisions     LoyaltyDecisionHistory[]     @relation("LoyaltyDecisionActor")
   phoneChallenges      PhoneVerificationChallenge[]
+  ledgerEntries        LedgerEntry[]
 }
 
 model Account {
@@ -1072,6 +1073,26 @@ model Notification {
 
   @@index([status, availableAt])
   @@index([customerId, createdAt])
+}
+
+enum LedgerEntryKind {
+  SALE
+  EXPENSE
+}
+
+model LedgerEntry {
+  id          String          @id @default(cuid())
+  kind        LedgerEntryKind
+  category    String
+  note        String          @default("")
+  amountMinor BigInt
+  occurredOn  DateTime        @db.Date
+  createdById String?
+  createdAt   DateTime        @default(now())
+  removedAt   DateTime?
+  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([occurredOn])
 }
 
 model StoreSetting {

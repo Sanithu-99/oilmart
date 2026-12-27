@@ -6,6 +6,7 @@ export const adminMenu: AdminMenuGroup[] = [
   { id: "orders", label: "Orders", items: [
     { label: "Orders", href: "/admin/orders", permissions: ["orders.read"] },
     { label: "Quotes & pre-orders", href: "/admin/requests", permissions: ["quotations.manage", "preorders.manage"] },
+    { label: "Sales & expenses", href: "/admin/accounts", permissions: ["orders.manage"] },
     { label: "Sales summary", href: "/admin/operations", permissions: ["orders.read"], advanced: true },
     { label: "Messages", href: "/admin/notifications", permissions: ["orders.read"], advanced: true },
   ] },

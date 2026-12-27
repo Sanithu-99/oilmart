@@ -1749,3 +1749,33 @@ a, button, input, select { transition: color var(--duration-base) var(--ease-sta
 .admin-workspace, .storefront-shell { overflow-x: clip; }
 .admin-page-heading .admin-secondary-button, .admin-page-heading .admin-primary-button { white-space: nowrap; }
 .admin-page-heading > .flex { flex-wrap: wrap; }
+
+/* Sales & expenses. */
+.admin-ledger-months { margin-bottom: 16px; }
+.admin-ledger-months strong { font-size: 16px; }
+.admin-ledger-layout { margin-top: 18px; }
+.admin-ledger-layout > .admin-form-card > .admin-form-help { margin-top: 12px; }
+.admin-ledger-stack { display: grid; min-width: 0; gap: 18px; }
+.admin-ledger-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; }
+.admin-ledger-kind label { position: relative; cursor: pointer; }
+.admin-ledger-kind input { position: absolute; opacity: 0; inset: 0; }
+.admin-ledger-kind span { display: grid; min-height: 44px; place-items: center; border: 1px solid var(--theme-line, #e4e7eb); border-radius: 10px; font-size: 14px; font-weight: 600; }
+.admin-ledger-kind input:checked + span { border-color: var(--store-accent); box-shadow: inset 0 0 0 1px var(--store-accent); }
+.admin-ledger-kind input:focus-visible + span { outline: 2px solid var(--store-accent); outline-offset: 2px; }
+.admin-login-fields .admin-field select { min-height: 44px; font-size: 14px; }
+.admin-main .admin-ledger-day { padding: 10px 20px; border-bottom: 1px solid var(--theme-line, #e4e7eb); background: var(--theme-surface-muted, #f2f4f6); font-size: 13px; font-weight: 700; }
+.admin-ledger-row { border-bottom: 1px solid var(--theme-line, #e4e7eb); }
+.admin-ledger-row b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-ledger-row b.is-in { color: #12703d; }
+.admin-ledger-row b.is-out { color: #b42318; }
+.dark .admin-ledger-row b.is-in { color: #6fd39b; }
+.dark .admin-ledger-row b.is-out { color: #ff9b8f; }
+.admin-ledger-empty { padding: 28px 20px; color: var(--theme-muted, #636363); font-size: 14px; }
+.admin-ledger-history { overflow-x: auto; }
+.admin-ledger-history table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.admin-ledger-history :is(th, td) { padding: 11px 20px; text-align: right; white-space: nowrap; }
+.admin-ledger-history :is(th, td):first-child { text-align: left; }
+.admin-ledger-history thead th { color: var(--theme-muted, #636363); font-weight: 600; }
+.admin-ledger-history tbody tr { border-top: 1px solid var(--theme-line, #e4e7eb); }
+.admin-ledger-history a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .admin-login-fields .admin-field select { font-size: 16px; }.admin-ledger-history table { font-size: 12.5px; }.admin-ledger-history :is(th, td) { padding-inline: 8px; }.admin-ledger-history :is(th, td):first-child { padding-left: 16px; }.admin-ledger-history :is(th, td):last-child { padding-right: 16px; } }
