@@ -26,6 +26,15 @@ describe("brand price lists", () => {
     expect(parse("Product\nWiper blade\nHorn").rows.map((row) => [row.name, row.priceMinor])).toEqual([["Wiper blade", null], ["Horn", null]]);
     expect(parse("Item\tBrand\tThread size\tMRP\tDealer price\nFilter A\tSakura\tM20\t1500\t900", "").rows[0]).toMatchObject({ brand: "Sakura", priceMinor: "150000", details: { "Thread size": "M20" } });
   });
+  it("reads part lists with no name column, main groups and repeated parts", () => {
+    const { rows } = parse("PART NO,VEHICLE APPLICATIONS,Price\nOIL FILTERS,,\nTOYOTA,,\nC-101,Hiace,\"2,370\"\nMAZDA,,\nC-307,Familia,1870\nISUZU,,\nC-307,Fargo,1870\nC-208,,-\nF-244,Navara,\nAIR FILTERS TOYOTA,,\nA-108,Crown,3325\nNISSAN,,\nA-206AV,Pickup,3115", "VIC");
+    expect(rows.map((row) => [displayName(row), row.priceMinor])).toEqual([["VIC C-101 Oil Filter", "237000"], ["VIC C-307 Oil Filter", "187000"], ["VIC C-208 Oil Filter", null], ["VIC F-244 Oil Filter", null], ["VIC A-108 Air Filter", "332500"], ["VIC A-206AV Air Filter", "311500"]]);
+    expect(rows[1]!.details).toEqual({ "VEHICLE APPLICATIONS": "Familia; Fargo" });
+    expect(rows.every((row) => guessCategory(row) === "filters")).toBe(true);
+    const found = matchProducts(rows, [{ id: "own", sku: "INV-9", name: "VIC C101 — Toyota", brand: "VIC", priceMinor: "239000", listKeys: [] }]);
+    expect([...found]).toEqual([["vic|c-101", { productId: "own", certain: true }]]);
+    expect(() => parse("Part No,Price\nC-1,100\nC-1,200")).toThrow("same product");
+  });
   it("explains what is wrong instead of guessing", () => {
     expect(() => parse("a,b\n1,2")).toThrow("column headings");
     expect(() => parse("Product,Price\nOil,12O0")).toThrow("Row 2 (Oil)");

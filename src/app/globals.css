@@ -1787,9 +1787,10 @@ a, button, input, select { transition: color var(--duration-base) var(--ease-sta
 .admin-list-summary { display: grid; justify-items: start; gap: 8px; padding: 20px; font-size: 14px; }
 .admin-list-summary .admin-login-title { margin-bottom: 0; }
 .admin-list-import .admin-product-table td { vertical-align: top; }
-.admin-list-import .admin-product-table td select { width: 100%; min-width: 150px; min-height: 40px; border: 1px solid var(--theme-line, #e4e7eb); border-radius: 8px; background: var(--theme-surface, #fff); color: var(--theme-text, #181818); padding: 0 8px; font-size: 13px; }
+.admin-list-import .admin-product-table td :is(select, input) { width: 100%; min-width: 150px; min-height: 40px; border: 1px solid var(--theme-line, #e4e7eb); border-radius: 8px; background: var(--theme-surface, #fff); color: var(--theme-text, #181818); padding: 0 8px; font-size: 13px; }
 .admin-list-import .admin-product-table { width: 100%; min-width: 0; }
 .admin-list-import .admin-product-table td small { display: block; max-width: none; margin-top: 4px; overflow: visible; white-space: normal; }
 @media (max-width: 760px) { .admin-list-import .admin-product-table td select { font-size: 16px; } }
 .admin-stock-badge.is-uncounted { background: #fff3d6; color: #7a5200; }
 .dark .admin-stock-badge.is-uncounted { background: #3d3420; color: #ffd98a; }
+.admin-list-import .admin-product-table td select + input { margin-top: 6px; }

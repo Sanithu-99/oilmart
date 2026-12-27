@@ -2,6 +2,7 @@
 
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 import { writeAudit } from "@/features/admin/audit";
 import { requireAdmin } from "@/features/admin/auth/authorization";
@@ -63,7 +64,7 @@ export async function previewPriceList(_state: PriceListPreview, form: FormData)
       categories: data.categories.map(({ slug, name }) => ({ slug, name })),
       rows: rows.map((row) => {
         const match = data.matches.get(rowId(row)), guess = guessCategory(row);
-        return { name: displayName(row), section: row.section, pack: row.pack, priceMinor: row.priceMinor, details: Object.entries(row.details), match: match?.productId ?? null, certain: match?.certain ?? false, category: data.categories.some((category) => category.slug === guess) ? guess! : "" };
+        return { name: displayName(row), section: row.section, pack: row.pack, priceMinor: row.priceMinor, details: Object.entries(row.details), match: match?.productId ?? null, certain: match?.certain ?? false, category: [guess, String(form.get("fallback") ?? "")].find((slug) => data.categories.some((category) => category.slug === slug)) ?? "" };
       }),
     };
   } catch (error) { return { error: error instanceof PriceListError || error instanceof RateLimitError ? error.message : "Could not read the list. Check your connection and try again." }; }
@@ -80,16 +81,18 @@ export async function importPriceList(_state: PriceListResult, form: FormData): 
     if (checked.actor !== actor.id || checked.expires < Date.now()) throw new PriceListError("That check has expired. Check the list again.");
     form.set("date", checked.date);
     const { rows, date } = readForm(form);
+    const choices = z.array(z.tuple([z.string().max(100), z.string().max(200)])).max(1500).safeParse(JSON.parse(String(form.get("choices") ?? "null")));
+    if (!choices.success || choices.data.length !== rows.length) throw new PriceListError("Check the list again before importing.");
     const result = await db.$transaction(async (tx) => {
       const data = await load(tx, rows);
       if (data.fingerprint !== checked.fingerprint) throw new PriceListError("The list or your products changed. Nothing was saved. Check the list again.");
       const now = new Date(), linked = new Set<string>();
       type Planned = { row: PriceListRow; id: string; category: (typeof data.categories)[number] | null; product: (typeof data.products)[number] | null };
       const plan = rows.flatMap((row, index): Planned[] => {
-        const choice = String(form.get(`choice-${index}`) ?? "");
+        const [choice, categorySlug] = choices.data[index]!;
         if (choice === "skip") return [];
         if (choice === "new") {
-          const category = data.categories.find((item) => item.slug === form.get(`category-${index}`));
+          const category = data.categories.find((item) => item.slug === categorySlug);
           if (!category) throw new PriceListError(`Choose a category for ${displayName(row)}.`);
           return [{ row, id: randomUUID(), category, product: null }];
         }
@@ -124,6 +127,8 @@ export async function importPriceList(_state: PriceListResult, form: FormData): 
         await tx.inventory.createMany({ data: variants.map((variant) => ({ variantId: variant.id, updatedAt: now })) });
         await tx.priceHistory.createMany({ data: added.filter((item) => item.row.priceMinor).map(({ row, id }) => ({ productId: id, actorId: actor.id, standardPriceMinor: BigInt(row.priceMinor!), reason: `${row.brand} price list ${date}` })) });
       }
+      const recorded = await tx.sourceCatalogueItem.findMany({ where: { sourceId: { in: [...sourceIds.values()] } }, select: { id: true, sourceId: true, sourceKey: true, materialCode: true } });
+      const fresh: Prisma.SourceCatalogueItemCreateManyInput[] = [];
       for (const { row, id, product } of plan) {
         if (product) {
           const previous = product.technicalSpecs && typeof product.technicalSpecs === "object" && !Array.isArray(product.technicalSpecs) ? product.technicalSpecs : {};
@@ -132,10 +137,11 @@ export async function importPriceList(_state: PriceListResult, form: FormData): 
         }
         const sourceId = sourceIds.get(listKey(row.brand))!;
         const fields = { materialCode: row.code || null, name: row.name, specification: row.details["Product specification"] ?? null, packSize: row.pack || null, retailPriceMinor: row.priceMinor ? BigInt(row.priceMinor) : null, sourceCategory: row.section || null, matchedProductId: id };
-        const earlier = await tx.sourceCatalogueItem.findFirst({ where: { sourceId, OR: [{ sourceKey: row.key }, ...(row.code ? [{ materialCode: row.code }] : [])] }, select: { id: true } });
+        const earlier = recorded.find((item) => item.sourceId === sourceId && (item.sourceKey === row.key || row.code !== "" && item.materialCode === row.code));
         if (earlier) await tx.sourceCatalogueItem.update({ where: { id: earlier.id }, data: fields });
-        else await tx.sourceCatalogueItem.create({ data: { sourceId, sourceKey: row.key, sourceRow: row.line, ...fields } });
+        else fresh.push({ sourceId, sourceKey: row.key, sourceRow: row.line, ...fields });
       }
+      if (fresh.length) await tx.sourceCatalogueItem.createMany({ data: fresh });
       const summary = { added: added.length, existing: linked.size, skipped: rows.length - plan.length, hidden: added.filter((item) => !item.row.priceMinor).length };
       await writeAudit(tx, actor, { action: "PRICE_LIST_IMPORTED", entityType: "Product", after: { ...summary, brands: [...brandIds.keys()], date, createdProductIds: added.map((item) => item.id) } });
       return summary;

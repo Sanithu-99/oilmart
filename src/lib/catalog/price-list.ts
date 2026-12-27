@@ -1,4 +1,6 @@
-/** Reads any brand's price list. Only a product name is required; every other column is optional. */
+import { normalizePartNumber, productPartNumbers } from "./part-number-identifiers";
+
+/** Reads any brand's price list. Only a product name or part number is required; every other column is optional. */
 export class PriceListError extends Error {}
 
 export type PriceListRow = {
@@ -95,8 +97,8 @@ export const listKey = (value: string) => words(value).replaceAll(" ", "-").slic
 
 export function parsePriceList(input: string, options: { brand: string; pricesIncludeVat: boolean }): ParsedPriceList {
   const table = readTable(input);
-  const headerAt = table.slice(0, 40).findIndex((cells) => cells.filter(Boolean).length > 0 && cells.some((cell) => fieldFor(cell) === "name") && (cells.filter(Boolean).length === 1 || cells.filter((cell) => fieldFor(cell)).length > 1));
-  if (headerAt < 0) throw new PriceListError("We couldn't find the column headings. One column must be called Product, Name or Description.");
+  const headerAt = table.slice(0, 40).findIndex((cells) => cells.filter(Boolean).length > 0 && cells.some((cell) => ["name", "code"].includes(fieldFor(cell) ?? "")) && (cells.filter(Boolean).length === 1 || cells.filter((cell) => fieldFor(cell)).length > 1));
+  if (headerAt < 0) throw new PriceListError("We couldn't find the column headings. One column must be called Product, Name, Description or Part No.");
   const headings = table[headerAt]!;
   const columns: Partial<Record<Field, number>> = {}, details: Array<{ at: number; label: string }> = [], ignoredColumns: string[] = [];
   headings.forEach((heading, at) => {
@@ -113,34 +115,48 @@ export function parsePriceList(input: string, options: { brand: string; pricesIn
   const packUnit = columns.pack !== undefined && headings[columns.pack + 1] === "" ? columns.pack + 1 : -1;
   const at = (cells: string[], field: Field) => columns[field] === undefined ? "" : cells[columns[field]!] ?? "";
   const rows: PriceListRow[] = [], sections: string[] = [];
-  let section = "";
+  let section = "", parent = "", nested = false, lastWasTitle = false;
   table.slice(headerAt + 1).forEach((cells, offset) => {
-    const line = headerAt + offset + 2, name = at(cells, "name"), price = priceMinor(at(cells, "price"));
+    const line = headerAt + offset + 2, code = at(cells, "code").slice(0, 100), price = priceMinor(at(cells, "price"));
     const filled = cells.filter((cell) => cell && !/^[-–—]+$/.test(cell));
     if (!filled.length || cells.every((cell, index) => cell === (headings[index] ?? ""))) return;
+    // "F-244" is a part number; "Caltex API GL4 type Gear Oils" in the code column is a title.
+    const partCode = /\d/.test(code) && !/[a-z]{5}/i.test(code);
     // A title on its own, such as "FULLY SYNTHETIC" or "1 | Caltex - Engine Oils", names the group below it.
     const text = filled.filter((cell) => /[a-z]{2}/i.test(cell));
-    if ((columns.price !== undefined || columns.pack !== undefined) && price === null && !at(cells, "pack") && text.length === 1 && filled.length <= 2) {
-      section = text[0]!.slice(0, 200); if (!sections.includes(section)) sections.push(section); return;
+    if ((columns.price !== undefined || columns.pack !== undefined) && price === null && !at(cells, "pack") && text.length === 1 && filled.length <= 2 && !partCode) {
+      const title = text[0]!.slice(0, 200);
+      // "OIL FILTERS" straight above "TOYOTA" is a main group; NISSAN after it belongs to the same main group.
+      if (lastWasTitle && !nested) { parent = section; nested = true; } else if (nested && /filter|oil|grease|fluid|coolant/i.test(title)) parent = "";
+      section = nested && parent ? `${parent} · ${title}` : title;
+      if (nested && !parent) parent = title;
+      if (!sections.includes(title)) sections.push(title);
+      lastWasTitle = true; return;
     }
+    lastWasTitle = false;
+    const kind = columns.name === undefined ? (at(cells, "section") || section).match(/\b(?:oil|fuel|air|air ?con|cabin|blow-?by gas) filter/i)?.[0] ?? "" : "";
+    const name = columns.name === undefined ? clean(`${code} ${kind.replace(/\b[a-z]+/gi, (word) => word[0]!.toUpperCase() + word.slice(1).toLowerCase())}`) : at(cells, "name");
     if (!name) throw new PriceListError(`Row ${line} has no product name.`);
     if (name.length > 200) throw new PriceListError(`Row ${line}: the product name is too long.`);
     if (price === undefined) throw new PriceListError(`Row ${line} (${name}): "${at(cells, "price")}" isn't a price we can read.`);
     const extra = Object.fromEntries(details.flatMap(({ at: column, label }) => cells[column] ? [[label, cells[column]!.slice(0, 2000)]] : []));
     const pack = normalizePack(`${at(cells, "pack")} ${packUnit < 0 ? "" : cells[packUnit] ?? ""}`).slice(0, 100);
-    const row = { line, name, brand: at(cells, "brand") || options.brand, code: at(cells, "code").slice(0, 100), pack, section: at(cells, "section") || section, priceMinor: price?.toString() ?? null, pricesIncludeVat, details: extra };
+    const row = { line, name, brand: at(cells, "brand") || options.brand, code, pack, section: at(cells, "section") || section, priceMinor: price?.toString() ?? null, pricesIncludeVat, details: extra };
     if (!row.brand) throw new PriceListError(`Row ${line} has no brand. Choose the brand above, or add a Brand column.`);
     rows.push({ ...row, key: listKey(row.code || displayName(row)) });
   });
   if (!rows.length) throw new PriceListError("We found the headings but no products under them.");
-  if (rows.length > 500) throw new PriceListError("Import up to 500 products at a time.");
-  const seen = new Map<string, number>();
+  if (rows.length > 1500) throw new PriceListError("Import up to 1,500 products at a time.");
+  const seen = new Map<string, PriceListRow>(), unique: PriceListRow[] = [];
   for (const row of rows) {
     const id = `${listKey(row.brand)}|${row.key}`;
-    if (seen.has(id)) throw new PriceListError(`Rows ${seen.get(id)} and ${row.line} are the same product (${displayName(row)}). Remove one, or give each its own code or pack size.`);
-    seen.set(id, row.line);
+    const first = seen.get(id);
+    if (!first) { seen.set(id, row); unique.push(row); continue; }
+    if (!row.code || first.priceMinor !== row.priceMinor || first.pack !== row.pack) throw new PriceListError(`Rows ${first.line} and ${row.line} are the same product (${displayName(row)}). Remove one, or give each its own code or pack size.`);
+    // Part lists repeat a filter under each vehicle make. Same code and price is one product with both notes.
+    for (const [label, value] of Object.entries(row.details)) first.details[label] = !first.details[label] ? value : first.details[label].includes(value) ? first.details[label] : `${first.details[label]}; ${value}`.slice(0, 2000);
   }
-  return { rows, ignoredColumns, sections };
+  return { rows: unique, ignoredColumns, sections };
 }
 
 /** Best guess at one of the shop's own categories. Staff can change it before saving. */
@@ -170,7 +186,7 @@ export function matchProducts(rows: readonly PriceListRow[], products: readonly 
   const belongs = (row: PriceListRow, product: ExistingProduct) => product.brand ? listKey(product.brand) === listKey(row.brand) : words(product.name).startsWith(words(row.brand));
   for (const row of rows) {
     const code = row.code.toUpperCase();
-    const product = products.find((item) => !used.has(item.id) && belongs(row, item) && (item.listKeys.includes(row.key) || (code !== "" && [code, `${listKey(row.brand).toUpperCase()}-${code}`].includes(item.sku.toUpperCase())) || listKey(item.name) === listKey(displayName(row))));
+    const product = products.find((item) => !used.has(item.id) && belongs(row, item) && (item.listKeys.includes(row.key) || (code !== "" && [code, `${listKey(row.brand).toUpperCase()}-${code}`].includes(item.sku.toUpperCase())) || listKey(item.name) === listKey(displayName(row)) || (code !== "" && /^[A-Z]/.test(code) && productPartNumbers(item.name).includes(normalizePartNumber(code)))));
     if (product) { result.set(id(row), { productId: product.id, certain: true }); used.add(product.id); }
   }
   const candidates = rows.filter((row) => !result.has(id(row))).flatMap((row) => products.filter((item) => !used.has(item.id) && belongs(row, item)).flatMap((product) => {
