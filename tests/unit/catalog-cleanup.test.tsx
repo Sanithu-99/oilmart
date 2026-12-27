@@ -15,7 +15,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const products: ClientCatalogProduct[] = ["DOT3", "DOT 3", "DOT4", "DOT 4"].map((grade, i) => ({
-  id: String(i), slug: `brake-${i}`, sku: `BRAKE-${i}`, name: `Brake fluid ${i}`, shortDescription: null,
+  id: String(i), slug: `brake-${i}`, itemCode: null, sku: `BRAKE-${i}`, name: `Brake fluid ${i}`, shortDescription: null,
   priceMinor: "10000", standardPriceMinor: "10000", priceSource: "STANDARD", currency: "LKR",
   brand: { name: i % 2 ? "Mobil" : "Caltex", slug: i % 2 ? "mobil" : "caltex" },
   category: { name: "Brake Fluids", slug: "brake-fluids" }, catalogueSections: [`${i % 2 ? "Mobil" : "Caltex"} - Brake Fluids`],

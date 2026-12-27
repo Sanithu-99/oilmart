@@ -7,7 +7,7 @@ vi.mock("@/lib/db/client",()=>({db:m}));
 import {addCartItem,getCart} from "@/features/cart/service";
 const sku=Object.entries(references).find(([,entry])=>entry.sourceKey==="vic-2024-04-25"&&entry.aliases.includes("C-110"))![0];
 function fixture(override:bigint|null=null,name="Default"){
-  const product={id:"p",sku,name:"VIC C-110",slug:"vic-c110",standardPriceMinor:0n,loyaltyPriceMinor:null,categoryId:"filters",brand:{name:"VIC"},images:[]};
+  const product={id:"p",sku,name:"VIC C-110",slug:"vic-c110",standardPriceMinor:0n,loyaltyPriceMinor:null,categoryId:"filters",brand:{name:"VIC",showPrices:true},images:[]};
   const variant={id:"v",productId:"p",sku:`${sku}-DEFAULT`,name,priceOverrideMinor:override,loyaltyPriceMinor:null,minQuantity:new Decimal(1),quantityStep:new Decimal(1),inventory:{quantityOnHand:new Decimal(10),quantityReserved:new Decimal(0)}};
   return {product,variant,cart:{id:"cart",customerId:null,currency:"LKR",items:[{id:"line",productId:"p",variantId:"v",quantity:new Decimal(2),product,variant}]}};
 }

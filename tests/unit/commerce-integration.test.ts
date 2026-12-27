@@ -55,7 +55,8 @@ beforeEach(async()=>{
  await state.client.customerProfile.create({data:{id:"other",userId:"other-user"}});
  state.customer.mockResolvedValue(customer);
  await state.client.category.create({data:{id:"category",slug:"engine-oils",name:"QA Oil",status:"ACTIVE"}});
- for(const [id,variant,quantity]of[["product","variant","2"],["zero-product","zero","0"]])await state.client.product.create({data:{id,sku:id,slug:id,name:`QA ${id}`,categoryId:"category",standardPriceMinor:100000n,status:"ACTIVE",acceptsPreOrders:true,variants:{create:{id:variant,sku:variant,name:"1 L",inventory:{create:{quantityOnHand:quantity}}}}}});
+ await state.client.brand.create({data:{id:"qa-brand",slug:"qa-shown",name:"QA",status:"ACTIVE",showPrices:true}});
+ for(const [id,variant,quantity]of[["product","variant","2"],["zero-product","zero","0"]])await state.client.product.create({data:{id,sku:id,slug:id,name:`QA ${id}`,categoryId:"category",brandId:"qa-brand",standardPriceMinor:100000n,status:"ACTIVE",acceptsPreOrders:true,variants:{create:{id:variant,sku:variant,name:"1 L",inventory:{create:{quantityOnHand:quantity}}}}}});
  await state.client.storeSetting.createMany({data:[{key:"commerce.payments",locale:"EN",value:{cashEnabled:true,bankEnabled:true,bankName:"QA Bank",accountName:"QA Only",accountNumber:"QA-TEST"}},{key:"business.settings",locale:"EN",value:{calendarConfirmedThrough:"2027-12-31"}}]});
 });
 describe("isolated PostgreSQL commerce workflows",()=>{

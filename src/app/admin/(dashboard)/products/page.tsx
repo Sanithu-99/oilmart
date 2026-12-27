@@ -1,3 +1,5 @@
+import { parseItemCode } from "@/lib/catalog/item-code";
+import { showsPrice } from "@/lib/catalog/public-price";
 import { publicationLabel } from "@/lib/admin/labels";
 import Image from "next/image";
 import Link from "next/link";
@@ -39,6 +41,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           OR: [
             { name: { contains: params.q, mode: "insensitive" } },
             { sku: { contains: params.q, mode: "insensitive" } },
+            ...(parseItemCode(params.q) ? [{ itemCode: parseItemCode(params.q) }] : []),
             { sourceCatalogueItems: { some: { materialCode: { contains: params.q, mode: "insensitive" } } } },
             { brand: { name: { contains: params.q, mode: "insensitive" } } },
           ],
@@ -82,7 +85,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       {canWrite && <div className="flex gap-3"><Link className="admin-secondary-button" href="/admin/products/import">Import price list</Link><Link className="admin-primary-button" href="/admin/products/new"><Plus size={16}/> Add product</Link></div>}
     </div>
     <form noValidate className="admin-filterbar">
-      <label><Search size={16}/><input name="q" defaultValue={params.q} placeholder="Search name, SKU or brand…"/></label>
+      <label><Search size={16}/><input name="q" defaultValue={params.q} placeholder="Search item code, name or brand…"/></label>
       <select name="pricing" defaultValue={params.pricing}><option value="">All prices</option><option value="missing">Needs retail price</option><option value="priced">Retail price ready</option></select>
       <select name="status" defaultValue={params.status}><option value="">All statuses</option>{Object.values(PublicationStatus).map((item) => <option key={item} value={item}>{publicationLabel(item)}</option>)}</select>
       <select name="category" defaultValue={params.category}><option value="">All categories</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
@@ -101,9 +104,9 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           const available = Number(inventory?.quantityOnHand ?? 0) - Number(inventory?.quantityReserved ?? 0);
           const effectiveStandard = variant?.priceOverrideMinor ?? product.standardPriceMinor;
           return <tr key={product.id}>
-            <td data-label="Product"><div className="admin-product-cell">{canWrite ? <QuickPhotoUpload productId={product.id} name={product.name} hasPhoto={Boolean(image)}>{image && <Image src={image.url} alt="" width={56} height={56} unoptimized/>}</QuickPhotoUpload> : image ? <Image src={image.url} alt="" width={48} height={48} unoptimized/> : <span><PackageSearch size={18}/></span>}<div><Link href={`/admin/products/${product.id}`}>{product.name}</Link><small>{product.sku} · {product.brand?.name ?? "Unbranded"}</small></div></div></td>
+            <td data-label="Product"><div className="admin-product-cell">{canWrite ? <QuickPhotoUpload productId={product.id} name={product.name} hasPhoto={Boolean(image)}>{image && <Image src={image.url} alt="" width={56} height={56} unoptimized/>}</QuickPhotoUpload> : image ? <Image src={image.url} alt="" width={48} height={48} unoptimized/> : <span><PackageSearch size={18}/></span>}<div><Link href={`/admin/products/${product.id}`}>{product.name}</Link><small><b>{product.itemCode}</b> {product.brand?.name ?? "Unbranded"} · {product.sku}</small></div></div></td>
             <td data-label="Category"><strong>{product.category.name}</strong><CatalogueSummary details={catalogueDetails(product.technicalSpecs as Record<string, unknown> | null, product.sourceCatalogueItems[0])}/></td>
-            <td data-label="Price">{canWrite ? <details className={`admin-price-editor ${effectiveStandard === 0n ? "is-missing" : ""}`}>
+            <td data-label="Price">{!showsPrice(product) && <small className="block">Hidden from customers</small>}{canWrite ? <details className={`admin-price-editor ${effectiveStandard === 0n ? "is-missing" : ""}`}>
               <summary><strong>{effectiveStandard > 0n ? formatLkr(effectiveStandard) : "Needs price"}</strong>{variant?.priceOverrideMinor != null && <small>Default variant retail override</small>}</summary>
               <form noValidate action={updateProductPriceAction}>
                 <input type="hidden" name="productId" value={product.id}/>

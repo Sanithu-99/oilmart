@@ -426,6 +426,9 @@ model Brand {
   description String?
   logoUrl     String?
   websiteUrl  String?
+  /// Off: customers see "Price to be confirmed" for this brand.
+  showPrices  Boolean           @default(false)
+  itemCodes   ItemCodeSeries?
   sortOrder   Int               @default(0)
   status      PublicationStatus @default(DRAFT)
   createdAt   DateTime          @default(now())
@@ -438,6 +441,8 @@ model Brand {
 model Product {
   id                 String               @id @default(cuid())
   sku                String               @unique
+  /// Short shop code such as ROYAL001. Filled in by a database trigger; never typed or reused.
+  itemCode           String?              @unique
   slug               String               @unique
   type               ProductType          @default(STANDARD)
   name               String
@@ -1177,4 +1182,11 @@ model RateLimitBucket {
   expiresAt       DateTime
 
   @@index([expiresAt])
+}
+
+model ItemCodeSeries {
+  prefix     String  @id
+  brandId    String? @unique
+  lastNumber Int     @default(0)
+  brand      Brand?  @relation(fields: [brandId], references: [id], onDelete: SetNull)
 }

@@ -12,10 +12,10 @@ import { assertCurrentVersion, assertQuantity, CommerceError, stockMovement, pur
 import type { z } from "zod";
 import { createPreorderPlan } from "./preorder";
 import { deliveryAddressSchema, deliverySettingsSchema, quoteDelivery } from "./delivery";
-import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
+import { publicRetailPrice } from "@/lib/catalog/public-price";
 import { loyaltyPricingEnabled } from "@/lib/config/features";
 
-const orderInclude = { items: true, payments: { include: { attempts: { orderBy: { createdAt: "desc" as const }, take: 1 } } }, sourceQuotation: true, sourcePreOrder: true } satisfies Prisma.OrderInclude;
+const orderInclude = { items: { include: { product: { select: { itemCode: true } } } }, payments: { include: { attempts: { orderBy: { createdAt: "desc" as const }, take: 1 } } }, sourceQuotation: true, sourcePreOrder: true } satisfies Prisma.OrderInclude;
 export type ManagedOrder = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
 export { orderInclude };
 
@@ -61,7 +61,7 @@ export async function createOrder(customerId: string, userId: string, input: z.i
       if (!variant) throw new CommerceError("A selected product or size is unavailable.");
       if (input.source === "cart" && (!variant.inventory || new Decimal(variant.inventory.quantityOnHand.toString()).minus(variant.inventory.quantityReserved.toString()).lt(item.quantity))) throw new CommerceError("Insufficient available stock. Request a pre-order or contact the store.");
       assertQuantity(item.quantity, variant.minQuantity.toString(), variant.quantityStep.toString());
-      const standardUnitPriceMinor = input.source === "preorder" && "approvedUnitPriceMinor" in source && source.approvedUnitPriceMinor ? source.approvedUnitPriceMinor : resolveSourceRetailPrice(variant.product, variant.priceOverrideMinor, variant.name).priceMinor;
+      const standardUnitPriceMinor = input.source === "preorder" && "approvedUnitPriceMinor" in source && source.approvedUnitPriceMinor ? source.approvedUnitPriceMinor : publicRetailPrice(variant.product, variant.priceOverrideMinor, variant.name).priceMinor;
       if (standardUnitPriceMinor <= 0n) throw new CommerceError("Ask the shop to confirm the price before ordering.");
       const loyaltyUnitPriceMinor = variant.loyaltyPriceMinor ?? variant.product.loyaltyPriceMinor;
       const base = loyaltyEligible && loyaltyUnitPriceMinor != null ? loyaltyUnitPriceMinor : standardUnitPriceMinor;

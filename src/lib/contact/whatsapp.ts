@@ -1,13 +1,17 @@
 
+import { withItemCode } from "@/lib/catalog/item-code";
+
 type ProductConfirmation = {
+  itemCode?: string | null;
   name: string;
   brand?: string | null;
   packSize?: string | null;
 };
 
-type InquiryProduct = { name: string; packSize?: string | null };
+type InquiryProduct = { itemCode?: string | null; name: string; packSize?: string | null };
 
 type CartOrderItem = {
+  itemCode?: string | null;
   name: string;
   sku?: string;
   quantity: string;
@@ -37,11 +41,11 @@ function nameWithPack(product: InquiryProduct) {
 }
 
 export function productConfirmationWhatsAppUrl(product: ProductConfirmation) {
-  return whatsappUrl(`Hi Saranankara Oil Mart, I am inquiring about availability and today's price for ${nameWithPack(product)}. Do you have stock at the Dehiwala shop?`);
+  return whatsappUrl(`Hi Saranankara Oil Mart, I am inquiring about availability and today's price for ${withItemCode(nameWithPack(product), product.itemCode)}. Do you have stock at the Dehiwala shop?`);
 }
 
 export function inquiryListWhatsAppUrl(products: InquiryProduct[]) {
-  const lines = products.slice(0, 5).map((product, index) => `${index + 1}. ${nameWithPack(product)}`);
+  const lines = products.slice(0, 5).map((product, index) => `${index + 1}. ${withItemCode(nameWithPack(product), product.itemCode)}`);
   return whatsappUrl([
     "Hi Saranankara Oil Mart,",
     "",
@@ -85,7 +89,7 @@ export function cartOrderWhatsAppUrl(cart: {
   paymentMethod?: string;
 }) {
   const lines = cart.items.flatMap((item, index) => [
-    `${index + 1}. ${item.quantity} × ${item.name}`,
+    `${index + 1}. ${item.quantity} × ${withItemCode(item.name, item.itemCode)}`,
     item.priceAvailable ? `   Unit price: ${lkr(item.unitPriceMinor)}` : "   Price: Please confirm",
     item.priceAvailable ? `   Line total: ${lkr(item.lineTotalMinor)}` : null,
     "",

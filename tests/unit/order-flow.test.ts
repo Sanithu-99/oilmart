@@ -43,7 +43,7 @@ beforeEach(() => {
   m.transaction.mockImplementation((work) => work(m.tx));
   m.tx.customerProfile.findUniqueOrThrow.mockResolvedValue({ id: "c1", user: { name: "Customer", phone: "+94771234567", phoneVerifiedAt: new Date(), emailVerified: new Date() }, loyaltyMembership: { status: "ACTIVE", expiresAt: null } });
   m.tx.cart.findFirst.mockResolvedValue({ id: "cart1", status: "ACTIVE", expiresAt: null, items: [{ variantId: "v1", quantity: { toString: () => "1" } }] });
-  m.tx.productVariant.findMany.mockResolvedValue([{ id: "v1", productId: "p1", sku: "SKU", name: "1 L", minQuantity: { toString: () => "1" }, quantityStep: { toString: () => "1" }, priceOverrideMinor: null, loyaltyPriceMinor: null, inventory: {quantityOnHand: {toString:()=>"3"},quantityReserved:{toString:()=>"0"}}, product: { name: "Oil", standardPriceMinor: 100000n, loyaltyPriceMinor: 90000n, categoryId: "cat" } }]);
+  m.tx.productVariant.findMany.mockResolvedValue([{ id: "v1", productId: "p1", sku: "SKU", name: "1 L", minQuantity: { toString: () => "1" }, quantityStep: { toString: () => "1" }, priceOverrideMinor: null, loyaltyPriceMinor: null, inventory: {quantityOnHand: {toString:()=>"3"},quantityReserved:{toString:()=>"0"}}, product: { name: "Oil", brand: { showPrices: true }, standardPriceMinor: 100000n, loyaltyPriceMinor: 90000n, categoryId: "cat" } }]);
   m.tx.promotion.findMany.mockResolvedValue([]);
   m.tx.order.create.mockResolvedValue({ id: "o1", orderNumber: "SOM-o1", customerId: "c1" });
   m.tx.order.updateMany.mockResolvedValue({ count: 1 });
@@ -62,6 +62,11 @@ describe("checkout request creation", () => {
   it("returns an existing cart order on retry without duplication", async () => {
     m.tx.order.findUnique.mockResolvedValue({ id: "o1", customerId: "c1" });
     expect((await createOrder("c1", "u1", input)).id).toBe("o1"); expect(m.tx.order.create).not.toHaveBeenCalled();
+  });
+  it("never sells an item whose price is still to be confirmed", async () => {
+    const [variant] = await m.tx.productVariant.findMany();
+    m.tx.productVariant.findMany.mockResolvedValue([{ ...variant, product: { ...variant.product, brand: { showPrices: false } } }]);
+    await expect(createOrder("c1", "u1", input)).rejects.toThrow("confirm the price"); expect(m.tx.order.create).not.toHaveBeenCalled();
   });
   it("rejects a changed price or a disabled method", async () => {
     await expect(createOrder("c1", "u1", { ...input, expectedTotal: "1" })).rejects.toThrow("price changed");

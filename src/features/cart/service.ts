@@ -8,7 +8,7 @@ import { resolvePromotionUnitPrice } from "@/features/pricing/promotions";
 import { loyaltyContactsVerified } from "@/features/customer/loyalty/eligibility";
 import { loyaltyPricingEnabled } from "@/lib/config/features";
 import { db } from "@/lib/db/client";
-import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
+import { publicRetailPrice, showsPrice } from "@/lib/catalog/public-price";
 import { publicProductName } from "@/lib/catalog/product-options";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
 import { officialProductImage } from "@/lib/catalog/official-images";
@@ -49,14 +49,14 @@ async function presentCart(cart: CartRecord | null) {
   const lines = cart.items.map((item) => ({
     productId: item.productId,
     quantity: item.quantity.toString(),
-    standardUnitPriceMinor: resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor,
-    loyaltyUnitPriceMinor: item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor,
+    standardUnitPriceMinor: publicRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor,
+    loyaltyUnitPriceMinor: showsPrice(item.product) ? item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor : null,
     promotionUnitPriceMinor: resolvePromotionUnitPrice({
       productId: item.productId,
       categoryId: item.product.categoryId,
-      baseUnitPriceMinor: loyaltyEligible
-        ? item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor ?? resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor
-        : resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor,
+      baseUnitPriceMinor: loyaltyEligible && showsPrice(item.product)
+        ? item.variant.loyaltyPriceMinor ?? item.product.loyaltyPriceMinor ?? publicRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor
+        : publicRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor,
       loyaltyEligible,
       promotions: promotions.map((promotion) => ({ ...promotion, productIds: promotion.products.map((entry) => entry.productId), categoryIds: promotion.categories.map((entry) => entry.categoryId) })),
     })?.unitPriceMinor,
@@ -90,13 +90,14 @@ async function presentCart(cart: CartRecord | null) {
         slug: item.product.slug,
         name: item.variant.name === "Default" ? publicProductName(item.product.name,item.product.sku) : `${publicProductName(item.product.name,item.product.sku)} - ${publicProductName(item.variant.name)}`,
         sku: item.variant.sku,
+        itemCode: item.product.itemCode,
         quantity: item.quantity.toString(),
         quantityStep: item.variant.quantityStep.toString(),
         minQuantity: item.variant.minQuantity.toString(),
         available,
         inStock: available > 0,
         priceAvailable: lines[index]!.standardUnitPriceMinor > 0n,
-        standardUnitPriceMinor: (resolveSourceRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor).toString(),
+        standardUnitPriceMinor: (publicRetailPrice(item.product, item.variant.priceOverrideMinor, item.variant.name).priceMinor).toString(),
         unitPriceMinor: pricing.lines[index]!.unitPriceMinor.toString(),
         priceSource: pricing.lines[index]!.priceSource,
         lineTotalMinor: pricing.lines[index]!.lineTotalMinor.toString(),
@@ -145,7 +146,7 @@ export async function addCartItem(identity: CartIdentity, variantId: string, qua
     include: { product: { include: { brand: true } }, inventory: true },
   });
   if (!variant) throw new Error("Product variant is unavailable");
-  if ((resolveSourceRetailPrice(variant.product, variant.priceOverrideMinor, variant.name).priceMinor) <= 0n) {
+  if ((publicRetailPrice(variant.product, variant.priceOverrideMinor, variant.name).priceMinor) <= 0n) {
     throw new Error("Please contact the store to confirm this product's retail price");
   }
   if (quantity.lt(variant.minQuantity) || !quantity.minus(variant.minQuantity).mod(variant.quantityStep).eq(0)) {

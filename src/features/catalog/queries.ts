@@ -12,7 +12,7 @@ import { catalogueSections, offerTitle, productFamilyKey, publicProductName } fr
 import { manufacturerContent, withoutCompatibilityCopy } from "@/lib/catalog/manufacturer-content";
 import { manufacturerImage } from "@/lib/catalog/manufacturer-images";
 import { publicBrandName } from "@/lib/catalog/brand-names";
-import { resolveSourceRetailPrice } from "@/lib/catalog/source-retail-prices";
+import { publicRetailPrice, showsPrice, withoutPriceDetails } from "@/lib/catalog/public-price";
 import { officialProductImage } from "@/lib/catalog/official-images";
 import { normalizeGrade, normalizeGradeSpecifications } from "@/lib/catalog/grades";
 import { representativeProductImage, type ProductPhoto } from "@/lib/catalog/representative-photos";
@@ -20,6 +20,7 @@ import { localeToDb, type StoreLocale } from "@/lib/i18n/config";
 import { publicAvailability, type PublicAvailability } from "./availability";
 import { catalogueDetails, publicCatalogueSelect } from "@/lib/catalog/catalogue-details";
 import { formatLkr } from "@/lib/pricing/money";
+import { parseItemCode } from "@/lib/catalog/item-code";
 
 const productInclude = {
   brand: true,
@@ -46,6 +47,7 @@ export type ClientCatalogProduct = {
   id: string;
   slug: string;
   sku: string;
+  itemCode: string | null;
   name: string;
   shortDescription: string | null;
   priceMinor: string;
@@ -109,6 +111,7 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
   const searchText = [
     product.name,
     product.sku,
+    product.itemCode,
     product.brand?.name,
     product.category.name,
     grade,
@@ -125,6 +128,7 @@ function clientProduct(product: StoreProduct): ClientCatalogProduct {
     id: product.id,
     slug: product.slug,
     sku: product.sku,
+    itemCode: product.itemCode,
     name: product.name,
     shortDescription: product.shortDescription,
     priceMinor: product.priceMinor.toString(),
@@ -158,9 +162,11 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const onHand = decimalNumber(variant?.inventory?.quantityOnHand);
   const reserved = decimalNumber(variant?.inventory?.quantityReserved);
   const available = Math.max(0, onHand - reserved);
-  const sourceRetail = resolveSourceRetailPrice(product, variant?.priceOverrideMinor, variant?.name);
+  const pricePublic = showsPrice(product);
+  if (!pricePublic) pricing = { ...pricing, promotions: [], marketPrices: undefined };
+  const sourceRetail = publicRetailPrice(product, variant?.priceOverrideMinor, variant?.name);
   const standardPriceMinor = sourceRetail.priceMinor;
-  const loyaltyPriceMinor = variant?.loyaltyPriceMinor ?? product.loyaltyPriceMinor;
+  const loyaltyPriceMinor = pricePublic ? variant?.loyaltyPriceMinor ?? product.loyaltyPriceMinor : null;
   const basePriceMinor = pricing.loyaltyEligible && loyaltyPriceMinor != null ? loyaltyPriceMinor : standardPriceMinor;
   const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: basePriceMinor, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
   const applicablePromotion = promotion && promotion.unitPriceMinor >= 0n && promotion.unitPriceMinor < basePriceMinor ? promotion : null;
@@ -176,7 +182,9 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
   const representative = !actualImages.length ? representativeProductImage(product.sku) : null;
   const displayImages: ProductPhoto[] = representative ? [representative] : actualImages;
   const description = translation?.description ?? product.description;
-  const catalogue = catalogueDetails(product.technicalSpecs as Record<string, unknown> | null, product.sourceCatalogueItems?.find(item => item.materialCode));
+  const sourceDetails = catalogueDetails(product.technicalSpecs as Record<string, unknown> | null, product.sourceCatalogueItems?.find(item => item.materialCode));
+  const catalogue = pricePublic ? sourceDetails : { ...sourceDetails, sourceRetailMinor: null, effectiveDate: null, pricesIncludeVat: null };
+  const specs = (translation?.technicalSpecs ?? product.technicalSpecs ?? {}) as Record<string, unknown>;
   const catalogueSpecs = {
     ...(catalogue.materialCode ? { "Material code": catalogue.materialCode } : {}),
     ...(catalogue.materialDescription ? { "Material description": catalogue.materialDescription } : {}),
@@ -193,11 +201,12 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     catalogue,
     slug: product.slug,
     sku: product.sku,
+    itemCode: product.itemCode,
     name: offerTitle(publicProductName(translation?.name ?? product.name, product.sku), product.technicalSpecs as Record<string, unknown> | null),
     shortDescription: translation?.shortDescription ?? product.shortDescription,
     description: withoutCompatibilityCopy(manufacturer && (!description || description.startsWith("Available from Saranankara")) ? manufacturer.description : description),
     manufacturerUrl: manufacturer?.url ?? null,
-    technicalSpecs: normalizeGradeSpecifications({ ...(translation?.technicalSpecs ?? product.technicalSpecs ?? {}) as Record<string, unknown>, ...catalogueSpecs }),
+    technicalSpecs: normalizeGradeSpecifications({ ...(pricePublic ? specs : withoutPriceDetails(specs)), ...catalogueSpecs }),
     usedFallback: locale !== "en" && !translation,
     priceMinor,
     standardPriceMinor,
@@ -218,8 +227,8 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     },
     catalogueSections: catalogueSections(product.sourceCatalogueItems.map((item) => item.sourceCategory), product.brand?.name, categoryTranslation?.name ?? product.category.name),
     variants: product.variants.map((item) => {
-      const standard = resolveSourceRetailPrice(product, item.priceOverrideMinor, item.name).priceMinor;
-      const loyalty = item.loyaltyPriceMinor ?? product.loyaltyPriceMinor;
+      const standard = publicRetailPrice(product, item.priceOverrideMinor, item.name).priceMinor;
+      const loyalty = pricePublic ? item.loyaltyPriceMinor ?? product.loyaltyPriceMinor : null;
       const base = pricing.loyaltyEligible && loyalty != null ? loyalty : standard;
       const promotion = resolvePromotionUnitPrice({ productId: product.id, categoryId: product.categoryId, baseUnitPriceMinor: base, loyaltyEligible: pricing.loyaltyEligible, promotions: pricing.promotions });
       const marketPrice = pricing.marketPrices?.get(item.sku) ?? (product.variants.length === 1 ? pricing.marketPrices?.get(product.sku) : undefined);
@@ -360,6 +369,7 @@ export async function getCatalog(locale: StoreLocale, filters: CatalogFilters) {
           OR: [
             { name: { contains: filters.q, mode: "insensitive" } },
             { sku: { contains: filters.q, mode: "insensitive" } },
+            ...(parseItemCode(filters.q) ? [{ itemCode: parseItemCode(filters.q) }] : []),
             { brand: { name: { contains: filters.q, mode: "insensitive" } } },
           ],
         }

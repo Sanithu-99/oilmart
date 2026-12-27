@@ -40,7 +40,7 @@ async function run(list: string, brand: string, change: Record<number, string> =
 it("imports a whole brand, keeps the shop's own products as they are and never doubles up", async () => {
   const mobil = await readFile("tests/fixtures/mobil-price-list-2026-05-08.csv", "utf8");
   const category = await state.client.category.findUniqueOrThrow({ where: { slug: "motorcycle-oils" } });
-  const brand = await state.client.brand.create({ data: { slug: "mobil", name: "Mobil", status: "ACTIVE" } });
+  const brand = await state.client.brand.create({ data: { slug: "mobil", name: "Mobil", status: "ACTIVE", showPrices: true } });
   const own = await state.client.product.create({ data: { sku: "INV-1", slug: "own", name: "Mobil Super 4T 20W50 1 L", brandId: brand.id, categoryId: category.id, standardPriceMinor: 250000n, status: "ACTIVE", technicalSpecs: { "Stock unit": "can" }, variants: { create: { sku: "INV-1-V", name: "Default", inventory: { create: { quantityOnHand: 4 } } } } } });
   const { preview, result } = await run(mobil, "Mobil");
   expect(preview.rows).toHaveLength(83);

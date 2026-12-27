@@ -419,7 +419,7 @@ export async function saveCategoryAction(form: FormData) {
 export async function saveBrandAction(form: FormData) {
   const actor = await requireAdmin("catalog.write");
   const id = text(form, "id") || undefined;
-  const data = { slug: slug.parse(form.get("slug")), name: required.parse(form.get("name")), description: optional(form, "description"), logoUrl: optional(form, "logoUrl"), websiteUrl: optional(form, "websiteUrl"), sortOrder: Number(text(form, "sortOrder") || 0), status: z.enum(PublicationStatus).parse(form.get("status")) };
+  const data = { slug: slug.parse(form.get("slug")), name: required.parse(form.get("name")), description: optional(form, "description"), logoUrl: optional(form, "logoUrl"), websiteUrl: optional(form, "websiteUrl"), sortOrder: Number(text(form, "sortOrder") || 0), showPrices: form.get("showPrices") === "on", status: z.enum(PublicationStatus).parse(form.get("status")) };
   await db.$transaction(async (tx) => {
     const before = id ? await tx.brand.findUnique({ where: { id } }) : null;
     const brand = id ? await tx.brand.update({ where: { id }, data }) : await tx.brand.create({ data });

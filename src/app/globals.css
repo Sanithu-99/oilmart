@@ -1794,3 +1794,6 @@ a, button, input, select { transition: color var(--duration-base) var(--ease-sta
 .admin-stock-badge.is-uncounted { background: #fff3d6; color: #7a5200; }
 .dark .admin-stock-badge.is-uncounted { background: #3d3420; color: #ffd98a; }
 .admin-list-import .admin-product-table td select + input { margin-top: 6px; }
+
+.item-code { margin-top: 5px; color: var(--theme-muted, #60717b); font-size: .78rem; font-weight: 500; line-height: 1.5; }
+.item-code strong { color: var(--theme-text, #171717); font-weight: 700; letter-spacing: .04em; }

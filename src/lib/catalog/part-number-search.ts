@@ -1,6 +1,8 @@
 import { partNumberTokens, productPartNumbers, supplierSearchAliases } from "./part-number-identifiers";
 
-type SearchProduct = {name:string;sku:string;brand?:string|{name:string}|null;searchText?:string};
+import { parseItemCode } from "./item-code";
+
+type SearchProduct = {name:string;sku:string;itemCode?:string|null;brand?:string|{name:string}|null;searchText?:string};
 const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 
 /** -1 means excluded. Smaller nonnegative scores rank exact identifiers first. */
@@ -8,6 +10,7 @@ export function catalogueSearchScore(query:string,product:SearchProduct) {
   const trimmed=query.trim();
   if (!trimmed) return 3;
   if (trimmed.toLowerCase()===product.sku.toLowerCase()) return 0;
+  if (product.itemCode && parseItemCode(trimmed)===product.itemCode) return 0;
   const brand=typeof product.brand==="string"?product.brand:product.brand?.name;
   const partTokens=partNumberTokens(trimmed);
   const haystack=normalize(product.searchText??`${product.name} ${product.sku} ${brand??""}`);

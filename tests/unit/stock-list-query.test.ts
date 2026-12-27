@@ -10,7 +10,7 @@ const importedAt = new Date("2026-12-08T12:00:00Z");
 function product(overrides: Record<string, unknown> = {}) {
   return {
     id: "p1", sku: "TEST-OIL", name: "Engine Oil 1L", standardPriceMinor: 240000n, unitOfSale: "BOTTLE",
-    technicalSpecs: { "Stock unit": "Botls" }, translations: [], brand: { name: "Mobil" },
+    technicalSpecs: { "Stock unit": "Botls" }, translations: [], brand: { name: "Mobil", showPrices: true },
     category: { name: "Engine Oils", translations: [] },
     variants: [{ sku: "TEST-1L", name: "Default", priceOverrideMinor: null, minQuantity: "1", inventory: { quantityOnHand: "10.5", quantityReserved: "2", updatedAt: importedAt } }],
     ...overrides,

@@ -29,6 +29,8 @@ import { catalogueSearchScore } from "@/lib/catalog/part-number-search";
 import { normalizeGrade } from "@/lib/catalog/grades";
 import { getBrandLogoPath } from "@/lib/catalog/brand-logos";
 import { storeConfig } from "@/lib/config/store";
+import { ItemCode } from "./item-code";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { inquiryListWhatsAppUrl, oilMatchWhatsAppUrl, productConfirmationWhatsAppUrl } from "@/lib/contact/whatsapp";
 import type { StoreLocale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -146,8 +148,6 @@ const labels = {
     quote: "Add to Quick Quote",
     quoted: "Added to Quick Quote",
     whatsapp: "Inquire via WhatsApp",
-    request: "Price on Request · Live Stock Available",
-    requestUnavailable: "Price on Request · Confirm Stock",
     from: "From",
     trustPickup: "Instant Store Pickup",
     trustPickupBody: "70/5B. Dhammalankara Mawatha, Hill St, Dehiwala-Mount Lavinia 10350, Sri Lanka",
@@ -202,8 +202,6 @@ const labels = {
     quote: "මිල ගණනට එක් කරන්න",
     quoted: "මිල ගණනට එක් කළා",
     whatsapp: "WhatsApp හරහා විමසන්න",
-    request: "මිල ඉල්ලීම මත · තොගයේ ඇත",
-    requestUnavailable: "මිල ඉල්ලීම මත · තොගය තහවුරු කරන්න",
     from: "සිට",
     trustPickup: "ඉක්මන් වෙළඳසැල් ලබාගැනීම",
     trustPickupBody: "70/5B, ධම්මාලංකාර මාවත, හිල් වීදිය, දෙහිවල",
@@ -258,8 +256,6 @@ const labels = {
     quote: "விலைப்பட்டியலில் சேர்",
     quoted: "விலைப்பட்டியலில் சேர்க்கப்பட்டது",
     whatsapp: "WhatsApp மூலம் விசாரிக்கவும்",
-    request: "விலை கோரிக்கையின் பேரில் · இருப்பு உள்ளது",
-    requestUnavailable: "விலை கோரிக்கையின் பேரில் · இருப்பை உறுதிசெய்யவும்",
     from: "முதல்",
     trustPickup: "உடனடி கடை பெறுதல்",
     trustPickupBody: "70/5B, தம்மாலங்கார மாவத்தை, ஹில் ஸ்ட்ரீட், தெஹிவளை",
@@ -315,6 +311,7 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
     name: product.name,
     brand: product.brand?.name,
     packSize: product.packSize,
+    itemCode: product.itemCode,
   });
 
   return <article className="discovery-product-card product-card group">
@@ -327,12 +324,13 @@ function ProductTile({ product, locale, copy, selected, onToggle }: {
       <div className="discovery-product-copy">
         <p className="discovery-product-brand">{product.brand?.name ?? product.category.name}</p>
         <h3>{product.name}</h3>
+        <ItemCode code={product.itemCode} locale={locale}/>
         <p className="discovery-product-description">{product.shortDescription}</p>
         <CatalogueSummary details={product.catalogue}/>
         <div className="discovery-price-row">
-          {hasPrice ? <><strong><span>{copy.from}</span> {formatLkr(product.priceMinor, locale)}</strong>{discounted && <s>{formatLkr(product.standardPriceMinor, locale)}</s>}</> : <strong>{product.inStock ? copy.request : copy.requestUnavailable}</strong>}
+          {hasPrice ? <><strong><span>{copy.from}</span> {formatLkr(product.priceMinor, locale)}</strong>{discounted && <s>{formatLkr(product.standardPriceMinor, locale)}</s>}</> : <strong>{getDictionary(locale).common.priceConfirmation}</strong>}
         </div>
-        <p className="price-change-notice">{commerceCopy(locale).priceNotice}</p>
+        {hasPrice && <p className="price-change-notice">{commerceCopy(locale).priceNotice}</p>}
         <RetailPriceNote date={product.retailPriceDate}/>
         <p className={`discovery-stock ${product.inStock ? "is-in" : "is-out"}`}><span/>{product.availability ? availabilityLabels[product.availability] : product.inStock ? "In Stock" : "Availability Confirmation Required"}</p>
       </div>
@@ -590,6 +588,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
       if (stock === "preorder" && product.availability !== "PREORDER_AVAILABLE") return false;
       if (stock === "confirm" && product.availability !== "CONFIRMATION_REQUIRED") return false;
       if (pack && product.packSize !== pack) return false;
+      if ((minimumPrice || maximumPrice) && product.priceMinor === "0") return false;
       if (minimumPrice && Number(product.priceMinor) < Number(minimumPrice)*100) return false;
       if (maximumPrice && Number(product.priceMinor) > Number(maximumPrice)*100) return false;
       if (vehicle && !product.searchText.toLowerCase().includes(vehicle.toLowerCase())) return false;
@@ -715,7 +714,7 @@ export function CatalogExperience({ products, brands, locale, dictionary, initia
     {inquiryProducts.length > 0 && <aside className="quick-quote-tray" aria-label={copy.trayTitle} aria-live="polite">
       <div className="quick-quote-summary"><span className="quick-quote-count">{inquiryProducts.length}/5</span><div><strong>{copy.trayTitle}</strong><small>{copy.trayHint}</small></div></div>
       <div className="quick-quote-items">{inquiryProducts.map((product) => <button type="button" onClick={() => toggleInquiry(product.id)} key={product.id} title={`Remove ${product.name}`}><span>{product.brand?.name ?? product.category.name}</span><X size={13}/></button>)}</div>
-      {minimumRemaining > 0 ? <button type="button" className="quick-quote-send" disabled>{copy.trayMinimum.replace("{count}", String(minimumRemaining))}</button> : <a className="quick-quote-send" href={inquiryListWhatsAppUrl(inquiryProducts.map((product) => ({ name: product.name, packSize: product.packSize })))} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{copy.traySend}</a>}
+      {minimumRemaining > 0 ? <button type="button" className="quick-quote-send" disabled>{copy.trayMinimum.replace("{count}", String(minimumRemaining))}</button> : <a className="quick-quote-send" href={inquiryListWhatsAppUrl(inquiryProducts.map((product) => ({ name: product.name, packSize: product.packSize, itemCode: product.itemCode })))} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{copy.traySend}</a>}
     </aside>}
   </>;
 }

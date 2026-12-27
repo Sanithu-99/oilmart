@@ -12,7 +12,7 @@ import { commerceCopy } from "@/lib/i18n/commerce";
 import { cartOrderWhatsAppUrl } from "@/lib/contact/whatsapp";
 
 type CartItem = {
-  id: string; variantId: string; slug: string; name: string; sku: string; quantity: string; quantityStep: string; minQuantity: string;
+  id: string; variantId: string; slug: string; name: string; sku: string; itemCode?: string | null; quantity: string; quantityStep: string; minQuantity: string;
   available: number; inStock: boolean; priceAvailable: boolean; standardUnitPriceMinor: string; unitPriceMinor: string; lineTotalMinor: string;
   priceSource: "STANDARD" | "LOYALTY" | "PROMOTION";
   image: { url: string; alt: string; representative?: boolean } | null;

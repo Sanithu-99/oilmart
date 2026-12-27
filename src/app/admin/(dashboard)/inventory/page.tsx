@@ -1,3 +1,4 @@
+import { parseItemCode } from "@/lib/catalog/item-code";
 import { ArrowLeft, ArrowRight, ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 
@@ -33,7 +34,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const q = query.q?.trim().slice(0, 100) ?? "";
   const view = views.find(([value]) => value === query.view)?.[0] ?? "";
   const contains = { contains: q, mode: "insensitive" as const };
-  const where: Prisma.InventoryWhereInput = q ? { variant: { OR: [{ sku: contains }, { product: { name: contains } }, { product: { sku: contains } }] } } : {};
+  const where: Prisma.InventoryWhereInput = q ? { variant: { OR: [{ sku: contains }, { product: { name: contains } }, { product: { sku: contains } }, ...(parseItemCode(q) ? [{ product: { itemCode: parseItemCode(q) } }] : [])] } } : {};
 
   const stock = await db.inventory.findMany({
     where,
@@ -68,7 +69,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         <nav aria-label="Filter by stock status">{views.map(([value, label]) => <Link key={value} href={pageHref(q, value)} aria-current={view === value ? "page" : undefined}>{label}<span>{items.filter((item) => matches(item.status, value)).length}</span></Link>)}</nav>
         <form role="search">
           {view && <input type="hidden" name="view" value={view}/>}
-          <label><Search size={16} aria-hidden="true"/><input name="q" type="search" defaultValue={q} placeholder="Product name or SKU" aria-label="Find a product" maxLength={100}/></label>
+          <label><Search size={16} aria-hidden="true"/><input name="q" type="search" defaultValue={q} placeholder="Item code or product name" aria-label="Find a product" maxLength={100}/></label>
           <button>Search</button>
         </form>
       </div>
@@ -81,7 +82,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         const unit = typeof specs["Stock unit"] === "string" ? specs["Stock unit"] : "";
         return <details className="admin-disclosure" key={id}>
           <summary className="admin-stock-row">
-            <div><strong>{item.variant.product.name}</strong><small>{item.variant.sku}</small></div>
+            <div><strong>{item.variant.product.name}</strong><small><b>{item.variant.product.itemCode}</b> {item.variant.sku}</small></div>
             <span data-label="On hand">{formatQuantity(item.quantityOnHand)}</span>
             <span data-label="Reserved">{formatQuantity(item.quantityReserved)}</span>
             <span data-label="Available"><b>{formatQuantity(available)}</b>{unit && <small> {unit}</small>}</span>

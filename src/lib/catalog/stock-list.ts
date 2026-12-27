@@ -2,6 +2,7 @@ import { catalogueSearchScore } from "./part-number-search";
 
 export type StockListRow = {
   id: string;
+  itemCode?: string | null;
   name: string;
   category: string;
   brand: string | null;
@@ -46,8 +47,8 @@ export function publicStockRow(row: {
 
 export function filterStockRows(rows: readonly StockListRow[], filters: StockListFilters) {
   return rows.map(row => ({ row, score: catalogueSearchScore(filters.q, {
-    name: row.name, sku: row.materialCode ?? row.id, brand: row.brand,
-    searchText: `${row.name} ${row.id} ${row.category} ${row.brand ?? ""} ${row.materialDescription ?? ""} ${row.materialCode ?? ""} ${row.specification ?? ""} ${row.packSize ?? ""}`,
+    name: row.name, sku: row.materialCode ?? row.id, itemCode: row.itemCode, brand: row.brand,
+    searchText: `${row.name} ${row.itemCode ?? ""} ${row.id} ${row.category} ${row.brand ?? ""} ${row.materialDescription ?? ""} ${row.materialCode ?? ""} ${row.specification ?? ""} ${row.packSize ?? ""}`,
   }) })).filter(({ row, score }) => score >= 0
     && (!filters.category || row.category === filters.category)
     && (!filters.brand || row.brand === filters.brand)
