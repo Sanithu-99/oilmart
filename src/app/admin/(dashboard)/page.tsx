@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Boxes, ClipboardList, Package, Plus } from "lucide-react";
 import { netOrderPayments } from "@/features/accounts/service";
 import { requireAdminPage } from "@/features/admin/auth/authorization";
+import { stockNotCounted } from "@/lib/admin/stock-count";
 import { db } from "@/lib/db/client";
 import { formatLkr } from "@/lib/pricing/money";
 
@@ -20,7 +21,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
     actor.permissions.has("quotations.manage") ? db.quotation.count({ where: { status: "REQUESTED" } }) : 0,
     actor.permissions.has("preorders.manage") ? db.preOrder.count({ where: { status: "PENDING_APPROVAL" } }) : 0,
   ]);
-  const lowStock = stock.filter((item) => item.quantityOnHand.minus(item.quantityReserved).lte(item.lowStockThreshold));
+  const lowStock = stock.filter((item) => !stockNotCounted(item.variant.product.technicalSpecs, item.updatedAt) && item.quantityOnHand.minus(item.quantityReserved).lte(item.lowStockThreshold));
   return <>
     {(await searchParams).forbidden === "1" && <p role="alert" className="admin-forbidden">You do not have access to that page. Choose a section from your menu.</p>}
     <header className="admin-page-heading"><div><h1>Home</h1><p>Your shop at a glance. Start with the work that needs attention.</p></div></header>

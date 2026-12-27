@@ -1779,3 +1779,17 @@ a, button, input, select { transition: color var(--duration-base) var(--ease-sta
 .admin-ledger-history tbody tr { border-top: 1px solid var(--theme-line, #e4e7eb); }
 .admin-ledger-history a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .admin-login-fields .admin-field select { font-size: 16px; }.admin-ledger-history table { font-size: 12.5px; }.admin-ledger-history :is(th, td) { padding-inline: 8px; }.admin-ledger-history :is(th, td):first-child { padding-left: 16px; }.admin-ledger-history :is(th, td):last-child { padding-right: 16px; } }
+
+/* Price list import. */
+.admin-list-import { display: grid; gap: 18px; }
+.admin-list-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.admin-login-fields .admin-field textarea { min-height: 120px; font-family: ui-monospace, monospace; font-size: 13px; }
+.admin-list-summary { display: grid; justify-items: start; gap: 8px; padding: 20px; font-size: 14px; }
+.admin-list-summary .admin-login-title { margin-bottom: 0; }
+.admin-list-import .admin-product-table td { vertical-align: top; }
+.admin-list-import .admin-product-table td select { width: 100%; min-width: 150px; min-height: 40px; border: 1px solid var(--theme-line, #e4e7eb); border-radius: 8px; background: var(--theme-surface, #fff); color: var(--theme-text, #181818); padding: 0 8px; font-size: 13px; }
+.admin-list-import .admin-product-table { width: 100%; min-width: 0; }
+.admin-list-import .admin-product-table td small { display: block; max-width: none; margin-top: 4px; overflow: visible; white-space: normal; }
+@media (max-width: 760px) { .admin-list-import .admin-product-table td select { font-size: 16px; } }
+.admin-stock-badge.is-uncounted { background: #fff3d6; color: #7a5200; }
+.dark .admin-stock-badge.is-uncounted { background: #3d3420; color: #ffd98a; }

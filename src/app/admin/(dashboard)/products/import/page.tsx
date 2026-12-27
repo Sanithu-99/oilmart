@@ -1,8 +1,13 @@
-import Link from "next/link";
+import { PriceListImport } from "@/components/admin/price-list-import";
 import { requireAdminPage } from "@/features/admin/auth/authorization";
-import { CatalogueImport } from "@/components/admin/catalogue-import";
+import { colomboDate } from "@/features/business/rules";
+import { db } from "@/lib/db/client";
 
-export default async function CatalogueImportPage() {
+export default async function PriceListImportPage() {
   await requireAdminPage("catalog.write");
-  return <><div className="admin-page-heading"><div><p className="admin-eyebrow">Caltex retail catalogue</p><h1>Bulk product import</h1><p>Import products and their complete public specifications. Each material code and pack stays separate.</p></div><a className="admin-primary-button" href="/templates/caltex-catalogue-2026-10-26.csv" download>Download complete CSV</a></div><CatalogueImport/><Link className="text-link mt-6" href="/admin/products">Back to products</Link></>;
+  const brands = await db.brand.findMany({ where: { status: "ACTIVE" }, select: { name: true }, orderBy: { name: "asc" } });
+  return <>
+    <div className="admin-page-heading"><div><h1>Import a price list</h1><p>Add a whole brand at once from Excel. You check every product before anything is saved.</p></div><a className="admin-secondary-button" href="/templates/price-list-template.csv" download>Download a blank template</a></div>
+    <PriceListImport brands={brands.map((brand) => brand.name)} today={colomboDate()}/>
+  </>;
 }

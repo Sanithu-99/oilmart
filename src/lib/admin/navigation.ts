@@ -12,7 +12,7 @@ export const adminMenu: AdminMenuGroup[] = [
   ] },
   { id: "products", label: "Products", items: [
     { label: "All products", href: "/admin/products", permissions: ["catalog.read"] },
-    { label: "Import products", href: "/admin/products/import", permissions: ["catalog.write"] },
+    { label: "Import price list", href: "/admin/products/import", permissions: ["catalog.write"] },
     { label: "Categories", href: "/admin/categories", permissions: ["catalog.write"] },
     { label: "Brands", href: "/admin/brands", permissions: ["catalog.write"] },
     { label: "Discounts", href: "/admin/promotions", permissions: ["promotions.manage"] },

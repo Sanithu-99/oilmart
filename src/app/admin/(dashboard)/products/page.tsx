@@ -79,7 +79,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     <div className="admin-breadcrumb"><Link href="/admin">Overview</Link><ChevronRight size={12}/><span>Products</span></div>
     <div className="admin-page-heading">
       <div><h1>Products</h1><p>{total} records match the current view. Tap a picture to add or change its photo.</p></div>
-      {canWrite && <div className="flex gap-3"><Link className="admin-secondary-button" href="/admin/products/import">Bulk import products</Link><Link className="admin-primary-button" href="/admin/products/new"><Plus size={16}/> Add product</Link></div>}
+      {canWrite && <div className="flex gap-3"><Link className="admin-secondary-button" href="/admin/products/import">Import price list</Link><Link className="admin-primary-button" href="/admin/products/new"><Plus size={16}/> Add product</Link></div>}
     </div>
     <form noValidate className="admin-filterbar">
       <label><Search size={16}/><input name="q" defaultValue={params.q} placeholder="Search name, SKU or brand…"/></label>

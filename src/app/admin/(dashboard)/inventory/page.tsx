@@ -4,12 +4,13 @@ import Link from "next/link";
 import { adjustInventoryAction } from "@/features/admin/catalog-actions";
 import { requireAdminPage } from "@/features/admin/auth/authorization";
 import { InventoryAdjustmentType, type Prisma } from "@/generated/prisma/client";
+import { stockNotCounted } from "@/lib/admin/stock-count";
 import { db } from "@/lib/db/client";
 
 const PAGE_SIZE = 25;
-const views = [["", "All items"], ["in", "In stock"], ["low", "Low or out"], ["out", "Out of stock"]] as const;
+const views = [["", "All items"], ["in", "In stock"], ["low", "Low or out"], ["out", "Out of stock"], ["uncounted", "Not counted yet"]] as const;
 const adjustmentTypes = [[InventoryAdjustmentType.RECEIPT, "Stock received"], [InventoryAdjustmentType.CORRECTION, "Stock count correction"], [InventoryAdjustmentType.DAMAGE, "Damaged stock"]] as const;
-const statusLabels = { in: "In stock", low: "Low stock", out: "Out of stock", inactive: "Not on sale" };
+const statusLabels = { in: "In stock", low: "Low stock", out: "Out of stock", uncounted: "Not counted", inactive: "Not on sale" };
 
 type SearchParams = { q?: string; view?: string; page?: string; adjusted?: string };
 
@@ -36,13 +37,13 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
 
   const stock = await db.inventory.findMany({
     where,
-    select: { id: true, quantityOnHand: true, quantityReserved: true, lowStockThreshold: true, variant: { select: { active: true, product: { select: { status: true } } } } },
+    select: { id: true, quantityOnHand: true, quantityReserved: true, lowStockThreshold: true, updatedAt: true, variant: { select: { active: true, product: { select: { status: true, technicalSpecs: true } } } } },
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
   });
   const items = stock.map((item) => {
     const available = item.quantityOnHand.minus(item.quantityReserved);
     const onSale = item.variant.active && item.variant.product.status === "ACTIVE";
-    const status: keyof typeof statusLabels = !onSale ? "inactive" : available.lte(0) ? "out" : available.lte(item.lowStockThreshold) ? "low" : "in";
+    const status: keyof typeof statusLabels = !onSale ? "inactive" : stockNotCounted(item.variant.product.technicalSpecs, item.updatedAt) ? "uncounted" : available.lte(0) ? "out" : available.lte(item.lowStockThreshold) ? "low" : "in";
     return { id: item.id, available, status };
   });
   const matches = (status: string, selected: string) => !selected || status === selected || (selected === "low" && status === "out");
