@@ -1,12 +1,17 @@
 {
-  "checkedAt": "2026-12-29T07:19:52.000Z",
+  "checkedAt": "2026-12-29T16:37:53.486Z",
   "mappedSources": 25,
   "monitoredProducts": 15,
-  "observedSources": 25,
+  "observedSources": 24,
   "publishedProducts": 1,
   "comparisonProducts": 14,
   "state": "PARTIAL",
   "errors": [
+    {
+      "sku": "INV-C17DA6216F",
+      "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=1l-can",
+      "error": "The operation was aborted due to timeout"
+    },
     {
       "sku": "INV-A5522C0380",
       "error": "Retailer prices differ more than 2x; mapping needs review"

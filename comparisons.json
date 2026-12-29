@@ -5,17 +5,17 @@
     "observations": [
       {
         "priceLkr": "15300.00",
-        "checkedAt": "2026-12-29T07:19:07.418Z",
+        "checkedAt": "2026-12-29T16:36:51.346Z",
         "sourceUrl": "https://lubricant.lk/product/castrol-gtx-20w-50/?attribute_pa_liter=4l"
       },
       {
         "priceLkr": "15350.00",
-        "checkedAt": "2026-12-29T07:19:08.805Z",
+        "checkedAt": "2026-12-29T16:36:52.619Z",
         "sourceUrl": "https://oilmart.lk/shop/1204-castrol-gtx-20w50-4l"
       },
       {
         "priceLkr": "15699.00",
-        "checkedAt": "2026-12-29T07:19:11.649Z",
+        "checkedAt": "2026-12-29T16:36:55.063Z",
         "sourceUrl": "https://cartek.lk/products/castrol-20w50slcf-4lsp4"
       }
     ]
@@ -26,12 +26,12 @@
     "observations": [
       {
         "priceLkr": "3950.00",
-        "checkedAt": "2026-12-29T07:19:12.385Z",
+        "checkedAt": "2026-12-29T16:36:56.114Z",
         "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=1l"
       },
       {
         "priceLkr": "3600.00",
-        "checkedAt": "2026-12-29T07:19:34.454Z",
+        "checkedAt": "2026-12-29T16:37:35.958Z",
         "sourceUrl": "https://oilmart.lk/shop/1645-toyota-10w30-sp-1l"
       }
     ]
@@ -42,12 +42,12 @@
     "observations": [
       {
         "priceLkr": "11000.00",
-        "checkedAt": "2026-12-29T07:19:14.345Z",
+        "checkedAt": "2026-12-29T16:36:57.909Z",
         "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=3l"
       },
       {
         "priceLkr": "9990.00",
-        "checkedAt": "2026-12-29T07:19:35.984Z",
+        "checkedAt": "2026-12-29T16:37:37.484Z",
         "sourceUrl": "https://oilmart.lk/shop/1666-toyota-10w30-sp-3l"
       }
     ]
@@ -58,12 +58,12 @@
     "observations": [
       {
         "priceLkr": "14500.00",
-        "checkedAt": "2026-12-29T07:19:16.316Z",
+        "checkedAt": "2026-12-29T16:37:00.517Z",
         "sourceUrl": "https://lubricant.lk/product/toyota-api-sp-10w-30-motor-oil/?attribute_pa_liter=4l"
       },
       {
         "priceLkr": "13250.00",
-        "checkedAt": "2026-12-29T07:19:37.989Z",
+        "checkedAt": "2026-12-29T16:37:39.492Z",
         "sourceUrl": "https://oilmart.lk/shop/1641-toyota-10w30-sp-4l"
       }
     ]
@@ -74,7 +74,7 @@
     "observations": [
       {
         "priceLkr": "3500.00",
-        "checkedAt": "2026-12-29T07:19:18.334Z",
+        "checkedAt": "2026-12-29T16:37:02.792Z",
         "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=1l"
       }
     ]
@@ -85,12 +85,12 @@
     "observations": [
       {
         "priceLkr": "14000.00",
-        "checkedAt": "2026-12-29T07:19:20.306Z",
+        "checkedAt": "2026-12-29T16:37:04.470Z",
         "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-30/?attribute_pa_liter=4l"
       },
       {
         "priceLkr": "13250.00",
-        "checkedAt": "2026-12-29T07:19:39.993Z",
+        "checkedAt": "2026-12-29T16:37:41.493Z",
         "sourceUrl": "https://oilmart.lk/shop/1425-mobil-super-10w30-sp-4l"
       }
     ]
@@ -101,12 +101,12 @@
     "observations": [
       {
         "priceLkr": "4600.00",
-        "checkedAt": "2026-12-29T07:19:22.293Z",
+        "checkedAt": "2026-12-29T16:37:06.009Z",
         "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=1l"
       },
       {
         "priceLkr": "3850.00",
-        "checkedAt": "2026-12-29T07:19:41.998Z",
+        "checkedAt": "2026-12-29T16:37:43.534Z",
         "sourceUrl": "https://oilmart.lk/shop/1414-mobil-super-2000-10w40-1l"
       }
     ]
@@ -117,29 +117,13 @@
     "observations": [
       {
         "priceLkr": "15650.00",
-        "checkedAt": "2026-12-29T07:19:24.234Z",
+        "checkedAt": "2026-12-29T16:37:07.827Z",
         "sourceUrl": "https://lubricant.lk/product/mobil-super-friction-fighter-10w-40/?attribute_pa_liter=4l"
       },
       {
         "priceLkr": "14000.00",
-        "checkedAt": "2026-12-29T07:19:43.988Z",
+        "checkedAt": "2026-12-29T16:37:45.483Z",
         "sourceUrl": "https://oilmart.lk/shop/1427-mobil-super-2000-10w40-4l"
-      }
-    ]
-  },
-  {
-    "sku": "INV-C17DA6216F",
-    "currency": "LKR",
-    "observations": [
-      {
-        "priceLkr": "725.00",
-        "checkedAt": "2026-12-29T07:19:25.496Z",
-        "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=1l-can"
-      },
-      {
-        "priceLkr": "1300.00",
-        "checkedAt": "2026-12-29T07:19:45.979Z",
-        "sourceUrl": "https://oilmart.lk/shop/1184-caltex-coolant-xli-1l-green"
       }
     ]
   },
@@ -149,7 +133,7 @@
     "observations": [
       {
         "priceLkr": "2315.00",
-        "checkedAt": "2026-12-29T07:19:27.524Z",
+        "checkedAt": "2026-12-29T16:37:29.640Z",
         "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-pre-mixed-1liter-green/?attribute_pa_packaging=4l-can"
       }
     ]
@@ -160,7 +144,7 @@
     "observations": [
       {
         "priceLkr": "2315.00",
-        "checkedAt": "2026-12-29T07:19:31.506Z",
+        "checkedAt": "2026-12-29T16:37:33.000Z",
         "sourceUrl": "https://greasemonkey.lk/product/cx-havoline-xli-red-premixed/?attribute_pa_packaging=4l-can"
       }
     ]
@@ -171,8 +155,19 @@
     "observations": [
       {
         "priceLkr": "4245.00",
-        "checkedAt": "2026-12-29T07:19:33.466Z",
+        "checkedAt": "2026-12-29T16:37:34.964Z",
         "sourceUrl": "https://greasemonkey.lk/product/caltex-delo-gold-ultra-15w-40-copy/?attribute_pa_packaging=1l-can"
+      }
+    ]
+  },
+  {
+    "sku": "INV-C17DA6216F",
+    "currency": "LKR",
+    "observations": [
+      {
+        "priceLkr": "1300.00",
+        "checkedAt": "2026-12-29T16:37:47.489Z",
+        "sourceUrl": "https://oilmart.lk/shop/1184-caltex-coolant-xli-1l-green"
       }
     ]
   },
@@ -182,7 +177,7 @@
     "observations": [
       {
         "priceLkr": "4080.00",
-        "checkedAt": "2026-12-29T07:19:49.983Z",
+        "checkedAt": "2026-12-29T16:37:51.481Z",
         "sourceUrl": "https://oilmart.lk/shop/1684-valvoline-max-life-atf-1l"
       }
     ]
@@ -193,7 +188,7 @@
     "observations": [
       {
         "priceLkr": "2150.00",
-        "checkedAt": "2026-12-29T07:19:51.999Z",
+        "checkedAt": "2026-12-29T16:37:53.485Z",
         "sourceUrl": "https://oilmart.lk/shop/1124-caltex-havoline-super-4t-10w30-1l"
       }
     ]
