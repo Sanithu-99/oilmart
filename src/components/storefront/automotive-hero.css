@@ -11,6 +11,11 @@
 .om-landing:lang(si) .om-fleet-hero h1 { font-family: var(--font-noto-sans-sinhala), sans-serif; }
 .om-landing:lang(ta) .om-fleet-hero h1 { font-family: var(--font-noto-sans-tamil), sans-serif; }
 .om-fleet-description { max-width: min(33vw, 480px); color: #c9c9c9; font-size: clamp(15px, 1.45vw, 21px); line-height: 1.5; }
+.om-fleet-shop { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 14px; max-width: 100%; margin-top: 28px; border: 1px solid #f3cf7c; border-radius: 8px; background: linear-gradient(180deg, #f3cc77, #d79c35); padding: 13px 22px; color: #1a1205; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; transition: background .2s, box-shadow .2s; }
+.om-fleet-shop svg { flex-shrink: 0; }
+.om-fleet-shop:hover { background: #f3cc77; box-shadow: 0 4px 20px #e0a63c40; }
+.om-fleet-shop:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .om-fleet-shop { transition: none; } }
 .om-fleet-copy ul { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 30px; color: #b98f45; font-size: clamp(11px, 1vw, 14px); letter-spacing: .04em; text-transform: uppercase; }
 .om-fleet-copy li:not(:last-child)::after { margin-left: 10px; content: "•"; }
 @media (min-width: 861px) { .om-fleet-copy ul { max-width: 40vw; } }
