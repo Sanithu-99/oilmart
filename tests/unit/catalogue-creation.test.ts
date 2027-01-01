@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   admin: vi.fn(), audit: vi.fn(), transaction: vi.fn(),
   tx: {
-    product: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+    product: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn(), create: vi.fn(), update: vi.fn() },
     category: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
     slugRedirect: { findUnique: vi.fn(), upsert: vi.fn() },
-    productVariant: { create: vi.fn(), findFirst: vi.fn(), update: vi.fn() },
+    productVariant: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn() },
     inventory: { create: vi.fn() }, looseOilConfig: { deleteMany: vi.fn() },
     priceHistory: { create: vi.fn() },
   },
@@ -17,7 +17,7 @@ vi.mock("@/features/admin/auth/authorization", () => ({ requireAdmin: mocks.admi
 vi.mock("@/features/admin/audit", () => ({ writeAudit: mocks.audit }));
 vi.mock("@/lib/db/client", () => ({ db: { $transaction: mocks.transaction } }));
 vi.mock("@/features/admin/product-photos", () => ({ addProductPhoto: vi.fn() }));
-import { saveCategoryAction, saveProductAction, saveProductFormAction } from "@/features/admin/catalog-actions";
+import { saveCategoryAction, saveProductAction, saveProductFormAction, updateProductPriceAction } from "@/features/admin/catalog-actions";
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -35,6 +35,7 @@ beforeEach(() => {
   mocks.tx.category.create.mockImplementation(async ({ data }) => ({ id: "category", ...data }));
   mocks.tx.category.update.mockImplementation(async ({ data }) => ({ id: "category", ...data }));
   mocks.tx.productVariant.create.mockResolvedValue({ id: "variant" });
+  mocks.tx.productVariant.findMany.mockResolvedValue([]);
 });
 
 describe("simplified catalogue creation", () => {
@@ -52,6 +53,46 @@ describe("simplified catalogue creation", () => {
     await expect(saveProductAction(form({ ...productFields, id: "product", name: "Updated product" }))).rejects.toThrow("Redirect:");
     expect(mocks.tx.product.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ slug: "original-url", sku: "ORIGINAL-SKU", name: "Updated product" }) }));
     expect(mocks.tx.priceHistory.create).not.toHaveBeenCalled();
+  });
+
+  it("saves retail to the single active pack so its old override cannot mask an admin update", async () => {
+    mocks.tx.product.findUnique.mockResolvedValue({ id: "product", slug: "oil", sku: "OIL", standardPriceMinor: 10000n, loyaltyPriceMinor: null });
+    mocks.tx.productVariant.findMany.mockResolvedValue([{ id: "pack", priceOverrideMinor: 9000n, loyaltyPriceMinor: null }]);
+    await expect(saveProductAction(form({ ...productFields, id: "product", standardPrice: "120", priceReason: "Owner price revision" }))).rejects.toThrow("Redirect:");
+    expect(mocks.tx.productVariant.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "pack" }, data: expect.objectContaining({ priceOverrideMinor: 12000n }) }));
+    expect(mocks.tx.priceHistory.create).toHaveBeenCalledOnce();
+    expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ metadata: { syncedVariant: { id: "pack", beforeRetailMinor: "9000", afterRetailMinor: "12000" } } }));
+  });
+
+  it("requires a reason when correcting an override even if the base retail price stays the same", async () => {
+    mocks.tx.product.findUnique.mockResolvedValue({ id: "product", slug: "oil", sku: "OIL", standardPriceMinor: 10000n, loyaltyPriceMinor: null });
+    mocks.tx.productVariant.findMany.mockResolvedValue([{ id: "pack", priceOverrideMinor: 9000n, loyaltyPriceMinor: null }]);
+    await expect(saveProductAction(form({ ...productFields, id: "product" }))).rejects.toThrow("A reason is required");
+  });
+
+  it("preserves individually priced packs when a product has multiple active variants", async () => {
+    mocks.tx.product.findUnique.mockResolvedValue({ id: "product", slug: "oil", sku: "OIL", standardPriceMinor: 10000n, loyaltyPriceMinor: null });
+    mocks.tx.productVariant.findMany.mockResolvedValue([{ id: "one-litre", priceOverrideMinor: 9000n }, { id: "four-litre", priceOverrideMinor: 30000n }]);
+    await expect(saveProductAction(form({ ...productFields, id: "product", standardPrice: "120", priceReason: "Base price revision" }))).rejects.toThrow("Redirect:");
+    expect(mocks.tx.productVariant.update.mock.calls[0][0].data).not.toHaveProperty("priceOverrideMinor");
+  });
+
+  it("rejects a retail reduction below a single pack's loyalty price", async () => {
+    mocks.tx.product.findUnique.mockResolvedValue({ id: "product", slug: "oil", sku: "OIL", standardPriceMinor: 20000n, loyaltyPriceMinor: null });
+    mocks.tx.productVariant.findMany.mockResolvedValue([{ id: "pack", priceOverrideMinor: 20000n, loyaltyPriceMinor: 15000n }]);
+    const state = await saveProductFormAction({}, form({ ...productFields, id: "product", priceReason: "Price reduction" }));
+    expect(state.error).toMatch(/variant loyalty price/);
+    expect(mocks.tx.productVariant.update).not.toHaveBeenCalled();
+  });
+
+  it("records a quick-price correction when only the storefront variant price changes", async () => {
+    const updatedAt = new Date("2027-01-01T12:00:00Z");
+    mocks.tx.product.findUniqueOrThrow.mockResolvedValue({ id: "product", slug: "oil", standardPriceMinor: 10000n, loyaltyPriceMinor: null, variants: [{ id: "pack", priceOverrideMinor: 9000n, loyaltyPriceMinor: null }] });
+    mocks.tx.product.updateMany.mockResolvedValue({ count: 1 });
+    await updateProductPriceAction(form({ productId: "product", expectedUpdatedAt: updatedAt.toISOString(), standardPrice: "100", priceReason: "Correct old pack price" }));
+    expect(mocks.tx.productVariant.update).toHaveBeenCalledWith(expect.objectContaining({ data: { priceOverrideMinor: 10000n } }));
+    expect(mocks.tx.priceHistory.create).toHaveBeenCalledOnce();
+    expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ metadata: expect.objectContaining({ propagatedVariantId: "pack", beforeVariantRetailMinor: "9000" }) }));
   });
 
   it("creates a category from its name and skips an old redirect URL", async () => {

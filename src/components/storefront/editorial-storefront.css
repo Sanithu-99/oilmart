@@ -1,5 +1,5 @@
 .oilmart-refresh { --om-ink: #171717; --om-muted: #656565; --om-gold: #d7a82d; --om-line: #e4e9e9; --store-warm-ivory: #faf9f6; --store-ink: #171717; --store-deep: #171717; --store-accent: #946b08; --store-accent-strong: #795607; --store-soft-accent: #f3efdf; --store-soft-border: #e6dbc1; background: var(--theme-surface, #fff); font-family: var(--font-om-sans), var(--font-noto-sans), sans-serif; }
-.oilmart-refresh .site-header { background: var(--theme-surface, #fffffff2); border-bottom: 1px solid var(--theme-line, #e4e9e970); backdrop-filter: blur(18px); color: var(--theme-text, var(--om-ink)); }
+.oilmart-refresh .site-header { position: sticky; top: 0; background: var(--theme-surface, #fff); border-bottom: 1px solid var(--theme-line, #e4e9e9); box-shadow: 0 8px 32px #0000000a, inset 0 1px 0 #ffffff66; color: var(--theme-text, var(--om-ink)); }
 .oilmart-refresh .header-main-row { min-height: 96px; background: transparent; }
 .oilmart-refresh .brand-lockup, .oilmart-refresh .nav-link, .oilmart-refresh .header-quick-link, .oilmart-refresh .header-language-links { color: var(--theme-text, var(--om-ink)); }
 .oilmart-refresh .brand-lockup strong { font-family: var(--font-om-sans), var(--font-noto-sans), sans-serif; font-size: 21px; letter-spacing: -.8px; }
@@ -9,6 +9,10 @@
 .oilmart-refresh .header-search-field { background: var(--theme-surface, #f5f7f6); color: var(--theme-text, var(--om-ink)); border-color: var(--theme-line, #e6eae7); }
 .oilmart-refresh .header-actions .icon-button { color: var(--theme-text, var(--om-ink)); border-color: var(--theme-line, #dce3e1); background: transparent; }
 .oilmart-refresh .mobile-menu-panel { background: var(--theme-surface, white); color: var(--theme-text, var(--om-ink)); border-color: var(--om-line); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .oilmart-refresh .site-header { background: color-mix(in srgb, var(--theme-surface, #fff) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); }
+  .oilmart-refresh .mobile-menu-panel { background: color-mix(in srgb, var(--theme-surface, #fff) 92%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+}
 .oilmart-refresh .mobile-primary-nav a, .oilmart-refresh .mobile-menu-utilities a { color: var(--theme-text, var(--om-ink)); }
 .om-header-shop { display: inline-flex; align-items: center; gap: 14px; padding: 12px 17px; background: var(--om-ink); color: var(--theme-surface, white); border-radius: 5px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .om-landing { color: var(--theme-text, var(--om-ink)); background: var(--theme-surface, white); font-family: var(--font-om-sans), var(--font-noto-sans), sans-serif; }
@@ -52,7 +56,7 @@
 .om-story { padding-block: 110px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 100px; }
 .om-landing h2 { font-size: clamp(25px, 3.3vw, 45px); line-height: 1.25; letter-spacing: -.05em; margin-top: 19px; font-weight: 400; }
 .om-lead { color: var(--theme-muted, #687b83); font-size: 14px; line-height: 1.9; max-width: 43em; }
-.om-live-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 38px; padding-top: 25px; border-top: 1px solid var(--om-line); }
+.om-live-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; margin-top: 38px; padding-top: 25px; border-top: 1px solid var(--om-line); }
 .om-live-stats strong { display: block; font-size: 38px; font-weight: 600; letter-spacing: -.06em; }
 .om-live-stats span { font-size: 12px; color: var(--theme-muted, #799099); display: block; margin-top: 3px; }
 .om-spotlight { overflow: hidden; background: linear-gradient(125deg, var(--theme-surface, #f3f7f6), var(--theme-surface, #f8fafb) 70%, var(--theme-surface-muted, #f3f4ed)); padding-block: 60px; }

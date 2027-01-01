@@ -73,7 +73,7 @@ export async function confirmRetailImportAction(_previous:RetailImportState,form
       }
       return {count:changed.length,slugs:products.map(product=>product.slug)};
     },{isolationLevel:"Serializable",maxWait:10000,timeout:60000});
-    for(const locale of ["en","si","ta"]){revalidatePath(`/${locale}`);revalidatePath(`/${locale}/products`);revalidatePath(`/${locale}/cart`);for(const slug of result.slugs)revalidatePath(`/${locale}/products/${slug}`);}
+    for(const locale of ["en","si","ta"]) revalidatePath(`/${locale}`, "layout");
     revalidatePath("/admin","layout");
     return {message:result.count?`${result.count} retail/loyalty price rows saved atomically. Variant overrides changed only where explicitly listed.`:"No price values changed. Nothing was written."};
   }catch(error){return {error:error instanceof PriceImportError?error.message:"Import failed. No partial batch was saved. Preview again and check the prices."};}

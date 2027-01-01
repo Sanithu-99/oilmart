@@ -102,6 +102,7 @@ export async function saveProductFormAction(_previous: ProductFormState, form: F
         "Loyalty price must be positive and lower than the retail price.",
         "Enter a valid official manufacturer URL.",
         "A reason is required when changing a retail price",
+        "Update the variant loyalty price before reducing retail below it.",
         "Technical specifications must be a JSON object",
       ];
       if (expectedMessages.includes(error.message)) return { error: error.message };
@@ -146,6 +147,7 @@ export async function saveProductAction(form: FormData) {
 
   const savedProduct = await db.$transaction(async (tx) => {
     const before = parsed.id ? await tx.product.findUnique({ where: { id: parsed.id } }) : null;
+    let syncedVariant: { id: string; beforeRetailMinor: string } | undefined;
     const resolvedSlug = parsed.slug || before?.slug || await availableCatalogueSlug(parsed.name, async (value) => Boolean(
       await tx.product.findUnique({ where: { slug: value }, select: { id: true } }) ||
       await tx.slugRedirect.findUnique({ where: { entityType_fromSlug: { entityType: "product", fromSlug: value } }, select: { id: true } })
@@ -185,12 +187,18 @@ export async function saveProductAction(form: FormData) {
       });
       await tx.inventory.create({ data: { variantId: variant.id, lowStockThreshold: text(form, "lowStockThreshold") || "3" } });
     } else {
-      const variant = await tx.productVariant.findFirst({ where: { productId: product.id }, orderBy: { sortOrder: "asc" } });
+      const variants = await tx.productVariant.findMany({ where: { productId: product.id, active: true }, orderBy: { sortOrder: "asc" } });
+      const variant = variants[0];
       if (variant) {
+        // A single sellable pack must not retain an old price over the edited retail price.
+        // Multiple packs keep their individually maintained overrides.
+        const syncRetail = variants.length === 1 && variant.priceOverrideMinor != null && variant.priceOverrideMinor !== standardPriceMinor;
+        if (syncRetail && variant.loyaltyPriceMinor != null && variant.loyaltyPriceMinor >= standardPriceMinor) throw new Error("Update the variant loyalty price before reducing retail below it.");
         await tx.productVariant.update({
           where: { id: variant.id },
-          data: { minQuantity: minimum, quantityStep: increment },
+          data: { minQuantity: minimum, quantityStep: increment, ...(syncRetail ? { priceOverrideMinor: standardPriceMinor } : {}) },
         });
+        if (syncRetail) syncedVariant = { id: variant.id, beforeRetailMinor: variant.priceOverrideMinor!.toString() };
         if (text(form, "lowStockThreshold")) {
           await tx.inventory.updateMany({ where: { variantId: variant.id }, data: { lowStockThreshold: text(form, "lowStockThreshold") } });
         }
@@ -223,7 +231,7 @@ export async function saveProductAction(form: FormData) {
         update: { toSlug: product.slug },
       });
     }
-    const priceChanged = !before || before.standardPriceMinor !== standardPriceMinor || before.loyaltyPriceMinor !== loyaltyPriceMinor;
+    const priceChanged = !before || before.standardPriceMinor !== standardPriceMinor || before.loyaltyPriceMinor !== loyaltyPriceMinor || !!syncedVariant;
     const priceReason = text(form, "priceReason");
     if (before && priceChanged && !priceReason) throw new Error("A reason is required when changing a retail price");
     if (priceChanged) {
@@ -231,7 +239,7 @@ export async function saveProductAction(form: FormData) {
         data: { productId: product.id, actorId: actor.id, standardPriceMinor, loyaltyPriceMinor, reason: priceReason || "Initial price" },
       });
     }
-    await writeAudit(tx, actor, { action: before ? "PRODUCT_UPDATED" : "PRODUCT_CREATED", entityType: "Product", entityId: product.id, before, after: product });
+    await writeAudit(tx, actor, { action: before ? "PRODUCT_UPDATED" : "PRODUCT_CREATED", entityType: "Product", entityId: product.id, before, after: product, ...(syncedVariant ? { metadata: { syncedVariant: { ...syncedVariant, afterRetailMinor: standardPriceMinor.toString() } } } : {}) });
     return { id: product.id, slug: product.slug };
   });
   // The product is already saved, so a photo problem is reported on the next page instead of losing the form.
@@ -272,7 +280,7 @@ export async function updateProductPriceAction(form: FormData) {
       });
     }
     const after = await tx.product.findUniqueOrThrow({ where: { id: productId } });
-    const priceChanged = before.standardPriceMinor !== standardPriceMinor || before.loyaltyPriceMinor !== loyaltyPriceMinor;
+    const priceChanged = before.standardPriceMinor !== standardPriceMinor || before.loyaltyPriceMinor !== loyaltyPriceMinor || (defaultVariant?.priceOverrideMinor != null && defaultVariant.priceOverrideMinor !== standardPriceMinor);
     if (priceChanged) {
       await tx.priceHistory.create({
         data: { productId, actorId: actor.id, standardPriceMinor, loyaltyPriceMinor, reason },
@@ -283,7 +291,7 @@ export async function updateProductPriceAction(form: FormData) {
         entityId: productId,
         before: { standardPriceMinor: before.standardPriceMinor, loyaltyPriceMinor: before.loyaltyPriceMinor },
         after: { standardPriceMinor, loyaltyPriceMinor },
-        metadata: { reason, source: "admin-quick-price", propagatedVariantId: defaultVariant?.id ?? null },
+        metadata: { reason, source: "admin-quick-price", propagatedVariantId: defaultVariant?.id ?? null, beforeVariantRetailMinor: defaultVariant?.priceOverrideMinor?.toString() ?? null },
       });
     }
     return after;

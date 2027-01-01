@@ -10,6 +10,7 @@ vi.mock("@/lib/security/admin-rate-limit", () => ({ assertPersistentRateLimit: m
 vi.mock("@/lib/env", () => ({ getEnv: () => ({ AUTH_SECRET: "test-only-secret-for-signed-price-preview" }) }));
 vi.mock("@/lib/db/client", () => ({ db: { product: { findMany: mocks.products }, $transaction: mocks.transaction } }));
 import { confirmRetailImportAction, previewRetailImportAction } from "@/features/admin/price-import-actions";
+import { revalidatePath } from "next/cache";
 
 const csv = "sku,retail_price_lkr\nOIL-1,1200";
 const product = { id: "p1", sku: "OIL-1", slug: "oil", name: "Oil", standardPriceMinor: 100000n, loyaltyPriceMinor: null, updatedAt: new Date("2026-11-28T00:00:00Z"), variants: [] };
@@ -35,6 +36,7 @@ describe("authorized and signed retail batch confirmation", () => {
     expect(mocks.tx.product.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: { standardPriceMinor: 120000n } }));
     expect(mocks.tx.priceHistory.createMany).toHaveBeenCalledOnce(); expect(mocks.audit).toHaveBeenCalledOnce();
     expect(mocks.transaction).toHaveBeenCalledWith(expect.any(Function), expect.objectContaining({ isolationLevel: "Serializable" }));
+    for (const locale of ["en", "si", "ta"]) expect(revalidatePath).toHaveBeenCalledWith(`/${locale}`, "layout");
   });
   it("blocks unauthorized administrators before reading or modifying catalogue data", async () => {
     mocks.admin.mockRejectedValue(new Error("Forbidden"));
