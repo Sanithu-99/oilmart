@@ -1,8 +1,11 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo/metadata";
+import { requireLocale } from "@/lib/i18n/config";
 import { CopyAccountNumber } from "@/components/customer/copy-account";
 import { enabledPaymentMethods, getPaymentSettings } from "@/features/payments/settings";
 
-export const metadata: Metadata = { title: "Payment Information" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  return publicPageMetadata(requireLocale((await params).locale), "payment-information");
+}
 
 export default async function Page() {
   const settings = await getPaymentSettings(), methods = enabledPaymentMethods(settings);

@@ -1,9 +1,13 @@
 import { db } from "@/lib/db/client";
 import { requireLocale } from "@/lib/i18n/config";
+import { pageMetadata } from "@/lib/seo/metadata";
 export async function policyMetadata(policy:string,locale:string,title:string){
  const valid=requireLocale(locale);
  const row=await db.contentEntry.findUnique({where:{key_locale:{key:`policy.${policy}`,locale:valid.toUpperCase() as "EN"|"SI"|"TA"}}});
- return {title,robots:{index:row?.status==="ACTIVE"&&!!(row.data as {approvedAt?:string}|null)?.approvedAt,follow:true}};
+ const approved=row?.status==="ACTIVE"&&!!(row.data as {approvedAt?:string}|null)?.approvedAt;
+ const metadata=pageMetadata(valid,`/${policy}`,{title,description:approved && row.body ? row.body : `${title} for Saranankara Oil Mart. Contact the store for the current approved policy.`,noIndex:!approved});
+ // Translations may have different approval states; avoid language links to unapproved policies.
+ return {...metadata,alternates:{canonical:metadata.alternates?.canonical}};
 }
 export async function ManagedPolicy({policy,locale,title}:{policy:string;locale:string;title:string}){
  const valid=requireLocale(locale);

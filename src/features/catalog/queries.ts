@@ -203,6 +203,8 @@ export function presentProduct(product: ProductRecord, locale: StoreLocale, pric
     sku: product.sku,
     itemCode: product.itemCode,
     name: offerTitle(publicProductName(translation?.name ?? product.name, product.sku), product.technicalSpecs as Record<string, unknown> | null),
+    seoTitle: product.seoTitle,
+    seoDescription: product.seoDescription,
     shortDescription: translation?.shortDescription ?? product.shortDescription,
     description: withoutCompatibilityCopy(manufacturer && (!description || description.startsWith("Available from Saranankara")) ? manufacturer.description : description),
     manufacturerUrl: manufacturer?.url ?? null,

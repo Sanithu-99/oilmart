@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { localBusinessSchema, parseOpeningHours, productSchema } from "@/lib/seo/structured-data";
+import { localBusinessSchema, parseOpeningHours, productSchema, storefrontSchema } from "@/lib/seo/structured-data";
+import { businessSettingsSchema } from "@/features/business/rules";
 import { publicBrandName } from "@/lib/catalog/brand-names";
 import { officialProductImage } from "@/lib/catalog/official-images";
 import { manufacturerContent } from "@/lib/catalog/manufacturer-content";
@@ -46,6 +47,25 @@ describe("store and product structured data", () => {
     const schema = productSchema({ ...product, priceMinor: 9007199254740993n, inStock: false }, "en", "https://example.com");
     expect(schema.offers?.price).toBe("90071992547409.93");
     expect(schema.offers?.availability).toBe("https://schema.org/OutOfStock");
+  });
+  it("connects the website to the store and matches the schedule used by the contact page", () => {
+    const business = businessSettingsSchema.parse({ hours: [null, { opens: "08:30", closes: "19:30" }, null, null, null, null, null] });
+    const graph = storefrontSchema("https://example.com", business)["@graph"];
+    expect(graph[0]).toMatchObject({ "@id": "https://example.com/#store", openingHoursSpecification: [{ dayOfWeek: ["Monday"], opens: "08:30", closes: "19:30" }] });
+    expect(graph[1]).toMatchObject({ "@type": "WebSite", publisher: { "@id": "https://example.com/#store" } });
+    expect(graph[0]).not.toHaveProperty("aggregateRating");
+  });
+  it("does not assert stock for products awaiting confirmation and distinguishes preorders", () => {
+    expect(productSchema({ ...product, availability: "CONFIRMATION_REQUIRED" }, "en", "https://example.com").offers).not.toHaveProperty("availability");
+    expect(productSchema({ ...product, inStock: false, availability: "PREORDER_AVAILABLE" }, "en", "https://example.com").offers?.availability).toBe("https://schema.org/PreOrder");
+  });
+  it("publishes configured holiday closures and lets dated special hours override them", () => {
+    const business = businessSettingsSchema.parse({ holidays: [{ date: "2027-01-01", name: "Configured closure", closed: true }], specialHours: [{ date: "2027-01-01", hours: { opens: "10:00", closes: "14:00" } }, { date: "2027-01-02", hours: null }] });
+    const schema = localBusinessSchema("https://example.com", [], business);
+    expect(schema.specialOpeningHoursSpecification).toEqual([
+      { "@type": "OpeningHoursSpecification", validFrom: "2027-01-01", validThrough: "2027-01-01", opens: "10:00", closes: "14:00" },
+      { "@type": "OpeningHoursSpecification", validFrom: "2027-01-02", validThrough: "2027-01-02", opens: "00:00", closes: "00:00" },
+    ]);
   });
 });
 

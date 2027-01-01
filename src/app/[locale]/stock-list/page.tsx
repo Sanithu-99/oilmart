@@ -5,20 +5,15 @@ import { StockList } from "@/components/storefront/stock-list";
 import { getPublicStockList } from "@/features/catalog/stock-list-query";
 import { emptyStockFilters, type StockListFilters } from "@/lib/catalog/stock-list";
 import { requireLocale } from "@/lib/i18n/config";
-import { stockListCopy } from "@/lib/i18n/stock-list";
+import { hasCatalogFilters, publicPageMetadata } from "@/lib/seo/metadata";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const locale = requireLocale((await params).locale);
-  const title = `${stockListCopy(locale).nav} | Saranankara Oil Mart`;
-  const description = "Search current stock and unit prices at Saranankara Oil Mart. Filter by brand, category and availability, then share your list or enquire on WhatsApp.";
-  return {
-    title, description,
-    alternates: { canonical: `/${locale}/stock-list`, languages: { en: "/en/stock-list", si: "/si/stock-list", ta: "/ta/stock-list" } },
-    openGraph: { title, description, url: `/${locale}/stock-list`, type: "website" },
-  };
+  const query = await searchParams;
+  return publicPageMetadata(locale, "stock-list", hasCatalogFilters(query));
 }
 
 export default async function StockListPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SearchParams> }) {

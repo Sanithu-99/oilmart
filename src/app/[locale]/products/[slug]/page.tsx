@@ -2,7 +2,7 @@ import { availabilityLabels } from "@/features/catalog/availability";
 import { RetailPriceNote } from "@/components/storefront/retail-price-note";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, BadgeCheck, CheckCircle2, Clock3, Info, LockKeyhole, MessageCircle, PackageCheck, Phone, Truck } from "lucide-react";
 
 import { ItemCode } from "@/components/storefront/item-code";
@@ -20,6 +20,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { formatLkr } from "@/lib/pricing/money";
 import { resolveAppUrl } from "@/lib/config/app-url";
 import { productSchema, breadcrumbSchema } from "@/lib/seo/structured-data";
+import { pageMetadata, productMetaDescription } from "@/lib/seo/metadata";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -27,13 +28,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params;
   const locale = requireLocale(rawLocale);
   const result = await getProductBySlug(slug, locale);
-  if (!result) return { title: "Product not found" };
-  return {
-    title: result.product.name,
-    description: result.product.shortDescription ?? result.product.description ?? undefined,
-    alternates: { canonical: `/${locale}/products/${slug}`, languages: { en: `/en/products/${slug}`, si: `/si/products/${slug}`, ta: `/ta/products/${slug}` } },
-    openGraph: { title: result.product.name, description: result.product.shortDescription ?? undefined, images: result.product.images.filter(image => !image.representative).map(image => image.url) },
-  };
+  if (!result) return { title: "Product not found", robots: { index: false, follow: true } };
+  return pageMetadata(locale, `/products/${slug}`, {
+    title: result.product.seoTitle || result.product.name,
+    description: productMetaDescription(result.product, locale),
+    images: result.product.images.filter(image => !image.representative).map(image => image.url),
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
   const result = await getProductBySlug(slug, locale);
   if (!result) {
     const moved = await getProductSlugRedirect(slug);
-    if (moved) redirect(`/${locale}/products/${moved.toSlug}`);
+    if (moved) permanentRedirect(`/${locale}/products/${moved.toSlug}`);
     notFound();
   }
   const { product, related, sizes } = result;

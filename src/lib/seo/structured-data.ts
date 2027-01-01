@@ -1,5 +1,6 @@
 import { storeConfig } from "@/lib/config/store";
 import type { BusinessSettings } from "@/features/business/rules";
+import type { PublicAvailability } from "@/features/catalog/availability";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export type OpeningHours = { dayOfWeek: string[]; opens: string; closes: string };
@@ -21,17 +22,38 @@ export function parseOpeningHours(value: unknown): OpeningHours[] {
 
 export function localBusinessSchema(baseUrl: string, hours: OpeningHours[] = [], business?: BusinessSettings) {
   const url = new URL("/", baseUrl).href;
+  const schedule = business
+    ? business.temporarilyClosed ? [] : business.hours.flatMap((row, index) => row ? [{ dayOfWeek: [days[(index + 6) % 7]!], ...row }] : [])
+    : hours;
+  const exceptions = new Map<string, { opens: string; closes: string } | null>();
+  for (const holiday of business?.holidays ?? []) if (holiday.closed) exceptions.set(holiday.date, null);
+  for (const special of business?.specialHours ?? []) exceptions.set(special.date, special.hours);
   return {
     "@context": "https://schema.org", "@type": ["LocalBusiness", "AutoPartsStore"],
     "@id": `${url}#store`, url, name: storeConfig.name,
-    telephone: storeConfig.phone.replace(/\s/g, ""), hasMap: storeConfig.mapsUrl,
+    telephone: storeConfig.phone.replace(/\s/g, ""), hasMap: business ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.name)}&query_place_id=${business.placeId}` : storeConfig.mapsUrl,
+    description: "Automotive lubricants, engine oils, transmission fluids, filters and car-care products in Dehiwala, Sri Lanka.",
+    image: new URL("/images/storefront/hero-fleet-v2.webp", url).href,
+    knowsLanguage: ["English", "Sinhala", "Tamil"],
     currenciesAccepted: storeConfig.currency,
     address: {
       "@type": "PostalAddress", streetAddress: `${storeConfig.address.line1}, ${storeConfig.address.line2}`,
       addressLocality: storeConfig.address.city, postalCode: storeConfig.address.postalCode, addressCountry: storeConfig.address.countryCode,
     },
-    ...(hours.length ? { openingHoursSpecification: hours.map(row => ({ "@type": "OpeningHoursSpecification", ...row })) } : {}),
+    ...(schedule.length ? { openingHoursSpecification: schedule.map(row => ({ "@type": "OpeningHoursSpecification", ...row })) } : {}),
+    ...(exceptions.size ? { specialOpeningHoursSpecification: [...exceptions].map(([date, times]) => ({ "@type": "OpeningHoursSpecification", validFrom: date, validThrough: date, opens: times?.opens ?? "00:00", closes: times?.closes ?? "00:00" })) } : {}),
     ...(business ? { name: business.name, telephone: business.phone, email: business.email, address: { "@type": "PostalAddress", streetAddress: business.address, addressCountry: "LK" } } : {}),
+  };
+}
+
+export function storefrontSchema(baseUrl: string, business: BusinessSettings) {
+  const url = new URL("/", baseUrl).href;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      localBusinessSchema(baseUrl, [], business),
+      { "@type": "WebSite", "@id": `${url}#website`, url, name: business.name, inLanguage: ["en-LK", "si-LK", "ta-LK"], publisher: { "@id": `${url}#store` } },
+    ],
   };
 }
 export function breadcrumbSchema(baseUrl: string, entries: { name: string; path: string }[]) {
@@ -42,6 +64,9 @@ type SchemaProduct = {
   slug: string; sku: string; name: string; shortDescription: string | null; description: string | null;
   brand: { name: string } | null; images: { url: string; representative?: boolean }[];
   priceMinor: bigint; currency: string; inStock: boolean;
+  availability?: PublicAvailability;
+  itemCode?: string | null;
+  category?: { name: string };
 };
 
 export function productSchema(product: SchemaProduct, locale: string, baseUrl: string) {
@@ -50,13 +75,15 @@ export function productSchema(product: SchemaProduct, locale: string, baseUrl: s
   return {
     "@context": "https://schema.org", "@type": "Product", "@id": `${url}#product`, url,
     name: product.name, sku: product.sku,
+    ...(product.itemCode ? { identifier: { "@type": "PropertyValue", propertyID: "Shop item code", value: product.itemCode } } : {}),
+    ...(product.category ? { category: product.category.name } : {}),
     description: product.shortDescription || product.description || undefined,
     image: product.images.filter(image => !image.representative).map(image => new URL(image.url, baseUrl).href),
     ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
     ...(product.priceMinor > 0n ? { offers: {
       "@type": "Offer", url, priceCurrency: product.currency, price,
       itemCondition: "https://schema.org/NewCondition",
-      availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      ...(product.availability === "CONFIRMATION_REQUIRED" ? {} : { availability: product.availability === "PREORDER_AVAILABLE" ? "https://schema.org/PreOrder" : product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" }),
       seller: { "@type": "AutoPartsStore", "@id": `${new URL("/", baseUrl).href}#store`, name: storeConfig.name },
     } } : {}),
   };
